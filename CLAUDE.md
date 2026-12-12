@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Calculator Plus** is a single-module Android calculator app (package `com.gigaworks.tech.calculator`) supporting both a standard numpad and a scientific pad. Current release is **v3.0.0** (versionCode 75, targetSdk 36, minSdk 23).
+**Calculator Plus** is a single-module Android calculator app (package `com.gigaworks.tech.calculator`) supporting both a standard numpad and a scientific pad. Current release is **v3.3.0** (versionCode 92, compileSdk 37, targetSdk 36, minSdk 24).
 
 ---
 
@@ -13,7 +13,7 @@
 | Gradle | 9.4.1 |
 | Kotlin | 2.3.21 |
 | KSP | 2.3.8 |
-| AGP | 9.2.0 |
+| AGP | 9.2.1 |
 | Java compatibility | VERSION_17 |
 
 ### Key Gradle Commands
