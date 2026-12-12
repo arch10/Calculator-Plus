@@ -1,5 +1,31 @@
 # Changelog
 
+## v3.3.0
+
+### Build & Toolchain
+- **minSdk raised 23 → 24 (Android 7.0)**: `androidx.navigation` 2.10.2 and `play-services-ads` 25.5.0 both declare `minSdkVersion 24`, so manifest merging failed at 23. Android 6.0 devices no longer receive updates
+- **compileSdk 36 → 37**: `androidx.core` 1.19.1 requires dependants to compile against API 37. `targetSdk` stays at 36, so runtime behaviour is unchanged
+- **Kotlin compiler pinned to 2.3.21**: Firebase BOM 35.3.0 ships Kotlin 2.4 metadata, which the KGP bundled with AGP 9.2.1 (2.2.0) cannot read, so every `logEvent { param(...) }` call and the `firebase.analytics` imports in `BaseActivity`, `BaseFragment` and the screens using them failed to compile. AGP 9's built-in Kotlin takes its version from the buildscript classpath, not the `kotlin { version }` block, so `org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21` is now declared there in `build.gradle`
+- Hilt 2.59.2 → 2.61
+
+### Dependencies
+- `androidx.core:core-ktx` 1.18.0 → 1.19.1
+- `androidx.appcompat:appcompat` 1.7.1 → 1.8.0
+- `com.google.android.material:material` 1.13.0 → 1.14.0
+- `androidx.constraintlayout:constraintlayout` 2.2.1 → 2.2.2
+- `androidx.core:core-splashscreen` 1.0.1 → 1.2.0
+- `androidx.navigation` 2.9.2 → 2.10.2
+- `androidx.activity:activity-ktx` 1.10.1 → 1.13.0
+- `androidx.lifecycle` 2.10.0 → 2.11.1
+- `androidx.browser:browser` 1.8.0 → 1.10.0
+- `firebase-bom` 34.13.0 → 35.3.0
+- `androidx.room` 2.7.2 → 2.8.5
+- `play-services-ads` 24.8.0 → 25.5.0
+- `user-messaging-platform` 3.2.0 → 4.0.0
+- TapMind adapter moved from `io.github.tapmind-tech:customadapter-admob:3.0.2` to `com.tapmind:tapmindsdk-adapter-admob:1.4.0.1.0`. The new artifact still ships `com.tapmind.mediation.TapMindAdmobAdapter`, the class name mapped in the AdMob console, so the waterfall mapping is unchanged; the comment in `proguard-rules.pro` was updated to match
+
+---
+
 ## v3.2.0
 
 ### New Features
