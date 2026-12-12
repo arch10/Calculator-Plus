@@ -44,6 +44,6 @@
 -keep @dagger.hilt.android.HiltAndroidApp class * { *; }
 
 # ── TapMind AdMob mediation ──────────────────────────────────────────────────
-# Deliberately no keep rule: customadapter-admob and tapmindsdk both ship consumer
+# Deliberately no keep rule: tapmindsdk-adapter-admob and tapmindsdk both ship consumer
 # rules that already keep com.tapmind.mediation.TapMindAdmobAdapter (reflected by
 # name from the AdMob console mapping) and the com.tapminds.** SDK internals.

@@ -1,12 +1,14 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
-    ext.hilt_version = '2.59.2'
+    ext.hilt_version = '2.61'
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:9.2.1'
+        // AGP 9's built-in Kotlin defaults to its bundled KGP (2.2.x); pin it here to override.
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
         classpath 'com.google.gms:google-services:4.5.0'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.7'
