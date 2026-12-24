@@ -73,6 +73,12 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
         super.onDestroy()
     }
 
+    @Suppress("DEPRECATION") // overrideActivityTransition() requires API 34
+    override fun finish() {
+        super.finish()
+        overridePendingTransition(R.anim.hold, R.anim.slide_out_top)
+    }
+
     private fun enableAds() {
         googleMobileAdsConsentManager =
             GoogleMobileAdsConsentManager.getInstance(applicationContext)

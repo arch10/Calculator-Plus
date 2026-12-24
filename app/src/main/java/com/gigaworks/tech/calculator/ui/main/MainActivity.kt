@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.os.bundleOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.getkeepsafe.taptargetview.TapTarget
@@ -61,6 +62,7 @@ import com.gigaworks.tech.calculator.util.EVALUATE
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
+import com.gigaworks.tech.calculator.util.SWIPE_HISTORY
 import com.gigaworks.tech.calculator.util.getClassName
 import com.gigaworks.tech.calculator.util.logAdSource
 import com.gigaworks.tech.calculator.util.logD
@@ -473,6 +475,17 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             binding.scientificPad.arrow.animate().rotationBy(180F).setDuration(300).start()
         }
 
+        binding.resultPad.root.setOnSwipeDownListener {
+            logEvent(SWIPE_HISTORY)
+            openHistory()
+        }
+
+    }
+
+    private fun openHistory() {
+        val slideDown = ActivityOptionsCompat
+            .makeCustomAnimation(this, R.anim.slide_in_top, R.anim.hold)
+        startActivity(Intent(this, HistoryActivity::class.java), slideDown.toBundle())
     }
 
     /**
@@ -533,7 +546,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
             R.id.history -> {
                 logEvent(CLICK_HISTORY)
-                startActivity(Intent(this, HistoryActivity::class.java))
+                openHistory()
             }
 
             R.id.about -> {
