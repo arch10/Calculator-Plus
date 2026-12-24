@@ -10,6 +10,7 @@ import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.random.Random
 
 /** Evaluates expressions that were edited at the cursor instead of typed from left to right. */
@@ -165,6 +166,15 @@ class CursorEvaluationTest {
     }
 
     @Test
+    fun testMinusInsertedBeforePowerAndBrackets() {
+        assertEdit("|2^2", "−", expression = "−2^2", result = "-4")
+        assertEdit("5|2^2", "−", expression = "5−2^2", result = "1")
+        assertEdit("(|2)^2", "−", expression = "(−2)^2", result = "4")
+        assertEdit("5|(2−4)", "−", expression = "5−(2−4)", result = "7")
+        assertEdit("5−(|3)", "−", expression = "5−(−3)", result = "8")
+    }
+
+    @Test
     fun testIncompleteDecimals() {
         assertEdit("5|+3", ".", expression = "5.+3", result = "8")
         assertEdit("(5|)×2", ".", expression = "(5.)×2", result = "10")
@@ -237,7 +247,7 @@ class CursorEvaluationTest {
     @Test
     fun testRandomEditsMatchReferenceEvaluator() {
         val random = Random(SEED)
-        val keys = "0123456789.+−×÷()π".map { it.toString() }
+        val keys = "0123456789.+−×÷^()π".map { it.toString() }
         var compared = 0
         repeat(RANDOM_SESSIONS) {
             var input = ExpressionInput("", 0)
@@ -293,7 +303,7 @@ class CursorEvaluationTest {
     private fun String.isInsideFunctionName(index: Int) =
         FUNCTION.findAll(this).any { index in it.range }
 
-    /** Independent evaluator for numbers, π, brackets and + − × ÷; null if malformed. */
+    /** Independent evaluator for numbers, π, brackets and + − × ÷ ^; null if malformed. */
     private class ReferenceEvaluator(private val expression: String) {
         private var position = 0
         private val next get() = expression.getOrNull(position)
@@ -323,24 +333,29 @@ class CursorEvaluationTest {
                 value = when {
                     accept('×') -> value * signed()
                     accept('÷') -> value / signed().also { require(abs(it) > 1e-6) }
-                    next?.let { it.isDigit() || it in ".π(" } == true -> value * operand()
+                    next?.let { it.isDigit() || it in ".π(" } == true -> value * power()
                     else -> return value
                 }
             }
         }
 
-        private fun signed(): Double = if (accept('−')) -signed() else operand()
+        private fun signed(): Double = if (accept('−')) -signed() else power()
+
+        private fun power(): Double {
+            var value = operand()
+            while (accept('^')) {
+                val exponent = if (accept('−')) -operand() else operand()
+                // Large powers are slow to evaluate and leave the range compared by the test.
+                require(abs(exponent) <= 10 && abs(value) <= 1000)
+                value = value.pow(exponent)
+                require(value.isFinite())
+            }
+            return value
+        }
 
         private fun operand(): Double {
             if (accept('π')) return PI
-            val isNegated = expression.getOrNull(position - 1) == '−'
-            if (accept('(')) {
-                val value = sum()
-                require(accept(')'))
-                // Known limitation, unrelated to the cursor: the app reports "1−(2−5)" as an error.
-                require(!isNegated || value >= 0)
-                return value
-            }
+            if (accept('(')) return sum().also { require(accept(')')) }
             val start = position
             while (next?.let { it.isDigit() || it == '.' } == true) position++
             return requireNotNull(expression.substring(start, position).toDoubleOrNull())

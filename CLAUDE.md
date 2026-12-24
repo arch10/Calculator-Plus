@@ -89,6 +89,7 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 - Throws `CalculationException(msg: CalculationMessage)` for four error states: `INVALID_EXPRESSION`, `DIVIDE_BY_ZERO`, `VALUE_TOO_LARGE`, `DOMAIN_ERROR`.
 - `prepareExpression(expr)` normalises the string before evaluation (converts display symbols to math operators).
 - `tryBalancingBrackets(expr)` is called by `MainViewModel` when the expression is unbalanced and Smart Calculation is on.
+- A minus binds looser than `^`: `−2^2` is `−4` and `(−2)^2` is `4`.
 - Trig functions respect the `AngleType` (DEG/RAD) preference passed into `getResult(expression, angleType)`.
 
 **Never call the evaluator on the main thread for long expressions.** `MainViewModel.calculateExpression()` runs synchronously but is called from `afterTextChanged`; keep expression prep fast.

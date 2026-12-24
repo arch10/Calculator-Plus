@@ -67,6 +67,74 @@ class EvaluateUnitTest {
         assertEquals("5", roundMyAnswer(getResult("5+", deg)))
     }
 
+    private fun assertCalculated(expected: String, expression: String) {
+        val result = getResult(prepareExpression(expression), AngleType.DEG.name)
+        assertEquals(expression, expected, roundMyAnswer(result))
+    }
+
+    @Test
+    fun testMinusAppliesToTheWholePower() {
+        assertCalculated("-4", "−2^2")
+        assertCalculated("1", "5−2^2")
+        assertCalculated("1", "10−3^2")
+        assertCalculated("-18", "2×−3^2")
+        assertCalculated("-1.5", "6÷−2^2")
+        assertCalculated("-0.25", "−2^−2")
+        assertCalculated("0.25", "2^−2")
+        assertCalculated("-1.414214", "−2^0.5")
+        assertCalculated("-9.869604", "−π^2")
+        assertCalculated("-36", "−3!^2")
+        assertCalculated("-4", "−√4^2")
+        assertCalculated("-0.25", "−sin(30)^2")
+        assertCalculated("4", "(−2)^2")
+        assertCalculated("-8", "(−2)^3")
+        assertCalculated("-4", "−(2)^2")
+        assertCalculated("-4", "−(−2)^2")
+        assertCalculated("-3", "1−(−2)^2")
+    }
+
+    @Test
+    fun testMinusBeforeNegativeBracket() {
+        assertCalculated("7", "5−(2−4)")
+        assertCalculated("8", "5−(−3)")
+        assertCalculated("3", "−(−3)")
+        assertCalculated("-3", "−(−(−3))")
+        assertCalculated("2", "5−(3)")
+        assertCalculated("-15", "5×(−3)")
+        assertCalculated("-14", "−(3+4)×2")
+    }
+
+    @Test
+    fun testMinusBeforeFunctionsAndRoots() {
+        assertCalculated("-2", "−√4")
+        assertCalculated("3", "5−√4")
+        assertCalculated("-6", "3×−√4")
+        assertCalculated("0.25", "2^−√4")
+        assertCalculated("-2", "−∛8")
+        assertCalculated("-0.5", "−sin(30)")
+        assertCalculated("-2.5", "5×−cos(60)")
+        assertCalculated("3", "5−log(100)")
+        assertCalculated("-1", "−ln(e)")
+        assertCalculated("-90", "−sin⁻¹(1)")
+        assertCalculated("9", "10−tan(45)")
+        assertCalculated("-120", "−5!")
+        assertCalculated("-1", "5−3!")
+        assertCalculated("-6", "(−3)!")
+    }
+
+    @Test
+    fun testMinusWithPercent() {
+        assertCalculated("-0.1", "−10%")
+        assertCalculated("-0.5", "5×−10%")
+        assertCalculated("90", "100−10%")
+        assertCalculated("85", "100−10%−5")
+        assertCalculated("-110", "−100+10%")
+        assertCalculated("-90", "−100−10%")
+        assertCalculated("198", "200−sin(90)%")
+        assertCalculated("110", "100−(−10)%")
+        assertCalculated("-4.4", "−2^2+10%")
+    }
+
     @Test
     fun testPrepareIncompleteExpression() {
         assertEquals("5.0+3", prepareExpression("5.+3"))

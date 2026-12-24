@@ -90,7 +90,8 @@ fun getResult(expression: String, angleType: String): String {
     }
 
     if (exp[0] == '+' || exp[0] == '-') {
-        exp = "0$exp"
+        // The brackets keep a leading "-10%" from being read as a percentage of the added zero.
+        exp = "0+(${exp.trimStart('+')})"
     }
 
     val stack = Stack<String>()
