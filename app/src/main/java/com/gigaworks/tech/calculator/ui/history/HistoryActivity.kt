@@ -2,10 +2,12 @@ package com.gigaworks.tech.calculator.ui.history
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import com.gigaworks.tech.calculator.R
@@ -51,6 +53,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
     // defaults to false to match the layout's default state (rv visible, noHistory gone)
     // until the first historyList emission says otherwise
     private var isHistoryEmpty = false
+    private var isHistoryLoaded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +64,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
         // enable Google ads before the observables so the list adapter can host the inline ad
         enableAds()
         setupObservables()
+        holdFirstFrameUntilLoaded()
         setupEdgeToEdge(
             topInsetsView = binding.appBar,
             bottomInsetsView = binding.root
@@ -71,6 +75,33 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
         inlineAdView?.destroy()
         inlineAdView = null
         super.onDestroy()
+    }
+
+    /**
+     * The calculator is already showing a copy of this screen when it starts, so drawing an
+     * empty list before the query returns would show up as a flicker. The deadline keeps a slow
+     * or failed query from leaving the screen blank.
+     */
+    private fun holdFirstFrameUntilLoaded() {
+        val content = binding.root
+        val deadline = SystemClock.uptimeMillis() + FIRST_FRAME_TIMEOUT_MS
+        content.viewTreeObserver.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    val canDraw = isHistoryLoaded || SystemClock.uptimeMillis() >= deadline
+                    if (canDraw) {
+                        content.viewTreeObserver.removeOnPreDrawListener(this)
+                    }
+                    return canDraw
+                }
+            }
+        )
+    }
+
+    @Suppress("DEPRECATION") // overrideActivityTransition() requires API 34
+    override fun finish() {
+        super.finish()
+        overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_top)
     }
 
     private fun enableAds() {
@@ -161,6 +192,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
 
     private fun setupObservables() {
         viewModel.historyList.observe(this) { historyList ->
+            isHistoryLoaded = true
             isHistoryEmpty = historyList.isNullOrEmpty()
             if (!isHistoryEmpty) {
                 binding.noHistory.visible(false)
@@ -238,4 +270,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
 
     override fun getViewBinding(inflater: LayoutInflater) = ActivityHistoryBinding.inflate(inflater)
 
+    companion object {
+        private const val FIRST_FRAME_TIMEOUT_MS = 500L
+    }
 }

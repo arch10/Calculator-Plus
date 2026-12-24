@@ -10,4 +10,5 @@
     <dimen name="space_xxxxl">48dp</dimen>
     <dimen name="pad_page_margin">-24dp</dimen>
     <dimen name="banner_ad_height">50dp</dimen>
+    <dimen name="swipe_down_distance">48dp</dimen>
 </resources>

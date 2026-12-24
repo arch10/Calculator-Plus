@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.ActivityOptionsCompat
 import androidx.core.os.bundleOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.getkeepsafe.taptargetview.TapTarget
@@ -33,6 +34,7 @@ import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.history.HistoryActivity
+import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.handleClickAtCursor
@@ -61,6 +63,7 @@ import com.gigaworks.tech.calculator.util.EVALUATE
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
+import com.gigaworks.tech.calculator.util.SWIPE_HISTORY
 import com.gigaworks.tech.calculator.util.getClassName
 import com.gigaworks.tech.calculator.util.logAdSource
 import com.gigaworks.tech.calculator.util.logD
@@ -92,6 +95,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
+    private val historyViewModel: HistoryViewModel by viewModels()
+    private val historyPullDown by lazy {
+        HistoryPullDown(
+            calculator = binding.root,
+            lifecycleOwner = this,
+            historyViewModel = historyViewModel,
+            onSwipeOpen = { logEvent(SWIPE_HISTORY) },
+            onOpened = ::startHistoryActivity
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -473,6 +486,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             binding.scientificPad.arrow.animate().rotationBy(180F).setDuration(300).start()
         }
 
+        binding.resultPad.root.setOnSwipeDownListener(historyPullDown)
+
+    }
+
+    private fun startHistoryActivity() {
+        // historyPullDown has already animated to a matching frame
+        val noTransition = ActivityOptionsCompat.makeCustomAnimation(this, 0, 0)
+        startActivity(Intent(this, HistoryActivity::class.java), noTransition.toBundle())
     }
 
     /**
@@ -533,7 +554,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
             R.id.history -> {
                 logEvent(CLICK_HISTORY)
-                startActivity(Intent(this, HistoryActivity::class.java))
+                historyPullDown.open()
             }
 
             R.id.about -> {
@@ -885,8 +906,15 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         setExpression(formatExpression(viewModel.getSavedExpression()))
     }
 
+    override fun onResume() {
+        super.onResume()
+        // covers coming back from history before onStop() ran
+        historyPullDown.reset()
+    }
+
     override fun onStop() {
         super.onStop()
+        historyPullDown.reset()
         mCurrentAnimator?.end()
         val currentExpression = removeNumberSeparator(getExpression())
         viewModel.saveExpression(currentExpression)
