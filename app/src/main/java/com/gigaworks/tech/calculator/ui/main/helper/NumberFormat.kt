@@ -587,7 +587,7 @@ private fun solveRoots(stack: Stack<String>): Double {
 fun canPlaceDecimal(expression: String): Boolean {
     var j = expression.lastIndex
     var count = 0
-    while (j >= 0 && !expression[j].isOperator()) {
+    while (j >= 0 && (expression[j].isDigit() || expression[j] == '.')) {
         if (expression[j] == '.') {
             count++
             break

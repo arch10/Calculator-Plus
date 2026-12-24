@@ -67,4 +67,24 @@ class EvaluateUnitTest {
         assertEquals("5", roundMyAnswer(getResult("5+", deg)))
     }
 
+    @Test
+    fun testImplicitMultiplication() {
+        assertEquals("5*${Math.PI}", prepareExpression("5π"))
+        assertEquals("${Math.PI}*5", prepareExpression("π5"))
+        assertEquals("${Math.E}*${Math.PI}", prepareExpression("eπ"))
+        assertEquals("2*(3)*4", prepareExpression("2(3)4"))
+        assertEquals("(2)*(3)", prepareExpression("(2)(3)"))
+        assertEquals("5!*3", prepareExpression("5!3"))
+        assertEquals("5*√4", prepareExpression("5√4"))
+        assertEquals("2*sin⁻¹(1)", prepareExpression("2sin⁻¹(1)"))
+        assertEquals("sin(cos(1))", prepareExpression("sin(cos(1))"))
+        assertEquals("1.5E10", prepareExpression("1.5E10"))
+        assertEquals("1234.5", prepareExpression("1,234.5"))
+
+        val deg = AngleType.DEG.name
+        assertEquals("15.707963", roundMyAnswer(getResult(prepareExpression("5π"), deg)))
+        assertEquals("24", roundMyAnswer(getResult(prepareExpression("2(3)4"), deg)))
+        assertEquals("8", roundMyAnswer(getResult(prepareExpression("5.+3"), deg)))
+    }
+
 }

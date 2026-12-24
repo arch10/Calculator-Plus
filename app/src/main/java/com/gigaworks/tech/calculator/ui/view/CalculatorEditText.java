@@ -24,6 +24,8 @@ import android.graphics.Paint.FontMetricsInt;
 import android.graphics.Rect;
 import android.os.Parcelable;
 import android.text.TextPaint;
+import android.text.method.ArrowKeyMovementMethod;
+import android.text.method.MovementMethod;
 import android.text.method.ScrollingMovementMethod;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -36,6 +38,7 @@ import android.widget.TextView;
 import androidx.appcompat.widget.AppCompatEditText;
 
 import com.gigaworks.tech.calculator.R;
+import com.gigaworks.tech.calculator.ui.main.helper.ExpressionCursorKt;
 
 public class CalculatorEditText extends AppCompatEditText {
 
@@ -63,6 +66,15 @@ public class CalculatorEditText extends AppCompatEditText {
                 }
             };
 
+    // Disabling arbitrary selection leaves the draggable insertion handle but no text selection.
+    private static final MovementMethod CURSOR_MOVEMENT_METHOD = new ArrowKeyMovementMethod() {
+        @Override
+        public boolean canSelectArbitrarily() {
+            return false;
+        }
+    };
+
+    private final boolean mCursorEnabled;
     private final float mMaximumTextSize;
     private final float mMinimumTextSize;
     private final float mStepTextSize;
@@ -97,7 +109,13 @@ public class CalculatorEditText extends AppCompatEditText {
         a.recycle();
 
         setCustomSelectionActionModeCallback(NO_SELECTION_ACTION_MODE_CALLBACK);
-        if (isFocusable()) {
+        setCustomInsertionActionModeCallback(NO_SELECTION_ACTION_MODE_CALLBACK);
+        // Input comes from the calculator pads, never from the soft keyboard.
+        setShowSoftInputOnFocus(false);
+        mCursorEnabled = isCursorVisible();
+        if (mCursorEnabled) {
+            setMovementMethod(CURSOR_MOVEMENT_METHOD);
+        } else if (isFocusable()) {
             setMovementMethod(ScrollingMovementMethod.getInstance());
         }
         setTextSize(TypedValue.COMPLEX_UNIT_PX, mMaximumTextSize);
@@ -107,7 +125,7 @@ public class CalculatorEditText extends AppCompatEditText {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+        if (!mCursorEnabled && event.getActionMasked() == MotionEvent.ACTION_UP) {
             // Hack to prevent keyboard and insertion handle from showing.
             cancelLongPress();
         }
@@ -136,12 +154,27 @@ public class CalculatorEditText extends AppCompatEditText {
     protected void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
         super.onTextChanged(text, start, lengthBefore, lengthAfter);
 
-        final int textLength = text.length();
-        if (getSelectionStart() != textLength || getSelectionEnd() != textLength) {
-            // Pin the selection to the end of the current text.
-            setSelection(textLength);
-        }
         setTextSize(TypedValue.COMPLEX_UNIT_PX, getVariableTextSize(text.toString()));
+    }
+
+    @Override
+    public void setText(CharSequence text, BufferType type) {
+        super.setText(text, type);
+        if (getText() != null) {
+            setSelection(getText().length());
+        }
+    }
+
+    @Override
+    protected void onSelectionChanged(int selStart, int selEnd) {
+        super.onSelectionChanged(selStart, selEnd);
+        if (!mCursorEnabled || getText() == null || selEnd < 0 || selEnd > getText().length()) {
+            return;
+        }
+        final int cursor = ExpressionCursorKt.snapCursorToToken(getText().toString(), selEnd);
+        if (selStart != cursor || selEnd != cursor) {
+            setSelection(cursor);
+        }
     }
 
     @Override

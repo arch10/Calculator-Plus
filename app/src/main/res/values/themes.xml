@@ -138,6 +138,15 @@
         <item name="postSplashScreenTheme">@style/BaseTheme</item>
     </style>
 
+    <!-- CalculatorEditText skips the default editTextStyle, so everything the cursor needs is set here -->
+    <style name="Widget.CalculatorPlus.ExpressionInput" parent="android:Widget.TextView">
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:cursorVisible">true</item>
+        <item name="android:textCursorDrawable">@drawable/expression_cursor</item>
+        <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
+    </style>
+
     <style name="Widget.CalculatorPlus.Switch" parent="Widget.Material3.CompoundButton.Switch">
         <item name="materialThemeOverlay">@style/ThemeOverlay.CalculatorPlus.Switch</item>
     </style>

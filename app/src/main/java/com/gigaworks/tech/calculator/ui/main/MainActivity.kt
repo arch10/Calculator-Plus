@@ -33,12 +33,15 @@ import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.history.HistoryActivity
+import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
-import com.gigaworks.tech.calculator.ui.main.helper.handleClick
-import com.gigaworks.tech.calculator.ui.main.helper.handleConstantClick
-import com.gigaworks.tech.calculator.ui.main.helper.handleDelete
+import com.gigaworks.tech.calculator.ui.main.helper.handleClickAtCursor
+import com.gigaworks.tech.calculator.ui.main.helper.handleConstantClickAtCursor
+import com.gigaworks.tech.calculator.ui.main.helper.handleDeleteAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.isNumber
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.toDisplayedCursor
+import com.gigaworks.tech.calculator.ui.main.helper.toExpressionInput
 import com.gigaworks.tech.calculator.ui.main.viewmodel.MainViewModel
 import com.gigaworks.tech.calculator.ui.settings.SettingsActivity
 import com.gigaworks.tech.calculator.ui.view.CalculatorEditText
@@ -221,16 +224,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val buttonClick = View.OnClickListener {
         it.performAppHapticFeedback(viewModel.getHapticFeedback())
         val text = (it as Button).text.toString()
-        val expression = removeNumberSeparator(getExpression())
-        var newExpression = handleClick(expression, text, viewModel.isPrevResult)
+        editExpression { input -> handleClickAtCursor(input, text, viewModel.isPrevResult) }
         viewModel.isPrevResult = false
-        if (viewModel.getNumberSeparator() != NumberSeparator.OFF) {
-            newExpression = addNumberSeparator(
-                expression = newExpression,
-                isIndian = (viewModel.getNumberSeparator() == NumberSeparator.INDIAN)
-            )
-        }
-        setExpression(newExpression)
     }
 
     private val textSizeChangeListener =
@@ -373,19 +368,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         //delete onClick
         binding.numPad.delete.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val expression = removeNumberSeparator(getExpression())
-            if (expression.isEmpty()) {
-                return@setOnClickListener
-            }
-            val newExpression = if (viewModel.getNumberSeparator() != NumberSeparator.OFF) {
-                addNumberSeparator(
-                    expression = handleDelete(expression),
-                    isIndian = (viewModel.getNumberSeparator() == NumberSeparator.INDIAN)
-                )
-            } else {
-                handleDelete(expression)
-            }
-            setExpression(newExpression)
+            editExpression(::handleDeleteAtCursor)
         }
 
         //delete long click
@@ -457,16 +440,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.scientificPad.memoryRestore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
             val memory = viewModel.getMemory()
-            val expression = removeNumberSeparator(getExpression())
-            var newExpression = handleConstantClick(expression, memory, viewModel.isPrevResult)
-            viewModel.isPrevResult = false
-            if (viewModel.getNumberSeparator() != NumberSeparator.OFF) {
-                newExpression = addNumberSeparator(
-                    expression = newExpression,
-                    isIndian = (viewModel.getNumberSeparator() == NumberSeparator.INDIAN)
-                )
+            editExpression { input ->
+                handleConstantClickAtCursor(input, memory, viewModel.isPrevResult)
             }
-            setExpression(newExpression)
+            viewModel.isPrevResult = false
             logEvent(CLICK_MEMORY)
         }
 
@@ -515,6 +492,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         viewModel.updateLaunchStatistics()
         binding.resultPad.expression.setOnTextSizeChangeListener(textSizeChangeListener)
         binding.resultPad.expression.addTextChangedListener(expressionChangeListener)
+        // The cursor is only drawn while the field has focus.
+        binding.resultPad.expression.requestFocus()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -743,8 +722,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             viewModel.changeAngleType(AngleType.DEG)
             logEvent(CHANGE_ANGLE, bundleOf("type" to "DEG"))
         }
-        val currentExpression = getExpression()
-        setExpression(currentExpression)
+        // Re-set the text to recalculate the result with the new angle type.
+        setExpression(getExpression(), getExpressionEditText().selectionEnd)
     }
 
     private fun getResultTextColor(isError: Boolean = false): Int {
@@ -866,8 +845,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         return binding.resultPad.result
     }
 
-    private fun setExpression(expression: String) {
-        getExpressionEditText().setText(expression)
+    private fun setExpression(expression: String, cursor: Int = expression.length) {
+        with(getExpressionEditText()) {
+            setText(expression)
+            setSelection(cursor.coerceIn(0, expression.length))
+        }
+    }
+
+    private fun editExpression(edit: (ExpressionInput) -> ExpressionInput) {
+        val input = toExpressionInput(getExpression(), getExpressionEditText().selectionEnd)
+        val edited = edit(input)
+        val displayed = formatExpression(edited.expression)
+        setExpression(displayed, toDisplayedCursor(displayed, edited.cursor))
+    }
+
+    private fun formatExpression(expression: String): String {
+        val separator = viewModel.getNumberSeparator()
+        if (separator == NumberSeparator.OFF) return expression
+        return addNumberSeparator(
+            expression = expression,
+            isIndian = (separator == NumberSeparator.INDIAN)
+        )
     }
 
     private fun setResult(result: String) {
@@ -884,14 +882,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     override fun onStart() {
         super.onStart()
-        var savedExpression = viewModel.getSavedExpression()
-        if (viewModel.getNumberSeparator() != NumberSeparator.OFF) {
-            savedExpression = addNumberSeparator(
-                expression = savedExpression,
-                isIndian = (viewModel.getNumberSeparator() == NumberSeparator.INDIAN)
-            )
-        }
-        setExpression(savedExpression)
+        setExpression(formatExpression(viewModel.getSavedExpression()))
     }
 
     override fun onStop() {

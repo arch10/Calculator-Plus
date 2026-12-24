@@ -22,6 +22,8 @@ fun prepareExpression(expression: String): String {
     exp = exp.replace("+", "+")
     exp = exp.replace("−", "-")
 
+    exp = addImplicitMultiplication(exp)
+
     //replace constants with their values
     exp = exp.replace("e", Math.E.toString())
     exp = exp.replace("π", Math.PI.toString())
@@ -43,6 +45,29 @@ fun prepareExpression(expression: String): String {
     exp = exp.replace("^)", ")")
 
     return exp
+}
+
+// Editing at the cursor can leave two operands side by side, e.g. "5π" or "2(3)". Without an
+// explicit operator, "5π" would turn into "53.14..." once the constant is replaced.
+private fun addImplicitMultiplication(expression: String): String {
+    val builder = StringBuilder()
+    expression.forEachIndexed { index, char ->
+        if (index > 0 && isImplicitMultiplication(expression[index - 1], char)) builder.append('*')
+        builder.append(char)
+    }
+    return builder.toString()
+}
+
+private fun isImplicitMultiplication(left: Char, right: Char): Boolean {
+    val leftIsNumeral = left.isDigit() || left == '.'
+    val rightIsNumeral = right.isDigit() || right == '.'
+    if (leftIsNumeral && rightIsNumeral) return false
+
+    val endsOperand =
+        leftIsNumeral || left.isConstant() || left.isRightUnaryOperator() || left == ')'
+    val startsOperand = rightIsNumeral || right.isConstant() || right.isLeftUnaryOperator() ||
+            right.isTrigonometricChar() || right == '('
+    return endsOperand && startsOperand
 }
 
 //solves the given expression and returns the result

@@ -75,6 +75,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../util/Constants.kt` | Firebase Analytics event name constants |
 | `app/src/main/java/.../ui/main/helper/Evaluate.kt` | Core expression evaluator using `ch.obermuhlner:big-math` |
 | `app/src/main/java/.../ui/main/helper/HandleButtonClicks.kt` | Pure functions for expression string manipulation |
+| `app/src/main/java/.../ui/main/helper/ExpressionCursor.kt` | Applies button clicks and deletes at the cursor position |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
 | `app/src/main/java/.../util/GoogleMobileAdsConsentManager.kt` | GDPR/UMP consent flow wrapper |
 
@@ -162,10 +163,11 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `EvaluateUnitTest.kt` | Expression evaluation correctness |
 | `ExtensionUnitTest.kt` | String extension helpers |
 | `HandleButtonClickTest.kt` | Button click expression building |
+| `ExpressionCursorTest.kt` | Inserting and deleting at the cursor position |
 
 Framework: **JUnit 4**. No instrumentation or UI tests exist yet.
 
-**Run tests before any PR:** `./gradlew test`. All four test files must pass.
+**Run tests before any PR:** `./gradlew test`. All five test files must pass.
 
 **When adding new calculation features**, add corresponding test cases to `EvaluateUnitTest.kt` and `CalculationUnitTest.kt`.
 
