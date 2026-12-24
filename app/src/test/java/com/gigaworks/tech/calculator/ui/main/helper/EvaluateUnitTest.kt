@@ -68,6 +68,17 @@ class EvaluateUnitTest {
     }
 
     @Test
+    fun testPrepareIncompleteExpression() {
+        assertEquals("5.0+3", prepareExpression("5.+3"))
+        assertEquals("5+0.5", prepareExpression("5+.5"))
+        assertEquals("1.0E10", prepareExpression("1.E10"))
+        assertEquals("(5)+3", prepareExpression("(5-)+3"))
+        assertEquals("(5)", prepareExpression("(5*-)"))
+        assertEquals("(3)", prepareExpression("(+3)"))
+        assertEquals("(-3)", prepareExpression("(-3)"))
+    }
+
+    @Test
     fun testImplicitMultiplication() {
         assertEquals("5*${Math.PI}", prepareExpression("5π"))
         assertEquals("${Math.PI}*5", prepareExpression("π5"))

@@ -164,10 +164,11 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `ExtensionUnitTest.kt` | String extension helpers |
 | `HandleButtonClickTest.kt` | Button click expression building |
 | `ExpressionCursorTest.kt` | Inserting and deleting at the cursor position |
+| `CursorEvaluationTest.kt` | Results of expressions edited at the cursor, including seeded random edits |
 
 Framework: **JUnit 4**. No instrumentation or UI tests exist yet.
 
-**Run tests before any PR:** `./gradlew test`. All five test files must pass.
+**Run tests before any PR:** `./gradlew test`. All six test files must pass.
 
 **When adding new calculation features**, add corresponding test cases to `EvaluateUnitTest.kt` and `CalculationUnitTest.kt`.
 

@@ -7,6 +7,11 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.*
 
+// The cursor can leave numbers such as "5." and ".5", which not every operator accepts.
+private val MISSING_FRACTION = Regex("(\\d)\\.(?!\\d)")
+private val MISSING_INTEGER = Regex("(?<![\\d.])\\.(?=\\d)")
+private val DANGLING_OPERATORS = Regex("[+\\-*/^.]+\\)")
+
 //cleans up expression before evaluating
 fun prepareExpression(expression: String): String {
     if (expression.isEmpty()) return ""
@@ -22,12 +27,15 @@ fun prepareExpression(expression: String): String {
     exp = exp.replace("+", "+")
     exp = exp.replace("−", "-")
 
+    exp = exp.replace(MISSING_FRACTION, "$1.0")
+    exp = exp.replace(MISSING_INTEGER, "0.")
     exp = addImplicitMultiplication(exp)
 
     //replace constants with their values
     exp = exp.replace("e", Math.E.toString())
     exp = exp.replace("π", Math.PI.toString())
 
+    exp = exp.replace("--", "+")
     exp = exp.replace("-", "+-")
 
     //corrective replace
@@ -37,12 +45,8 @@ fun prepareExpression(expression: String): String {
     exp = exp.replace("/+", "/")
     exp = exp.replace("++", "+")
 
-    exp = exp.replace("+)", ")")
-    exp = exp.replace("-)", ")")
-    exp = exp.replace("/)", ")")
-    exp = exp.replace("*)", ")")
-    exp = exp.replace(".)", ")")
-    exp = exp.replace("^)", ")")
+    exp = exp.replace("(+", "(")
+    exp = exp.replace(DANGLING_OPERATORS, ")")
 
     return exp
 }
