@@ -10,6 +10,7 @@
 
     <com.gigaworks.tech.calculator.ui.view.CalculatorEditText
         android:id="@+id/expression"
+        style="@style/Widget.CalculatorPlus.ExpressionInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@null"
@@ -18,7 +19,6 @@
         android:paddingEnd="@dimen/space_xl"
         android:paddingBottom="@dimen/space_xl"
         android:singleLine="true"
-        android:cursorVisible="false"
         android:inputType="textNoSuggestions"
         android:textAppearance="@style/TextAppearance.CalculatorPlus.Headline3"
         custom:maxTextSize="50sp"

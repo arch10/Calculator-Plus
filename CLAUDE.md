@@ -75,6 +75,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../util/Constants.kt` | Firebase Analytics event name constants |
 | `app/src/main/java/.../ui/main/helper/Evaluate.kt` | Core expression evaluator using `ch.obermuhlner:big-math` |
 | `app/src/main/java/.../ui/main/helper/HandleButtonClicks.kt` | Pure functions for expression string manipulation |
+| `app/src/main/java/.../ui/main/helper/ExpressionCursor.kt` | Applies button clicks and deletes at the cursor position |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
 | `app/src/main/java/.../util/GoogleMobileAdsConsentManager.kt` | GDPR/UMP consent flow wrapper |
 
@@ -88,6 +89,7 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 - Throws `CalculationException(msg: CalculationMessage)` for four error states: `INVALID_EXPRESSION`, `DIVIDE_BY_ZERO`, `VALUE_TOO_LARGE`, `DOMAIN_ERROR`.
 - `prepareExpression(expr)` normalises the string before evaluation (converts display symbols to math operators).
 - `tryBalancingBrackets(expr)` is called by `MainViewModel` when the expression is unbalanced and Smart Calculation is on.
+- A minus binds looser than `^`: `−2^2` is `−4` and `(−2)^2` is `4`.
 - Trig functions respect the `AngleType` (DEG/RAD) preference passed into `getResult(expression, angleType)`.
 
 **Never call the evaluator on the main thread for long expressions.** `MainViewModel.calculateExpression()` runs synchronously but is called from `afterTextChanged`; keep expression prep fast.
@@ -162,10 +164,12 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `EvaluateUnitTest.kt` | Expression evaluation correctness |
 | `ExtensionUnitTest.kt` | String extension helpers |
 | `HandleButtonClickTest.kt` | Button click expression building |
+| `ExpressionCursorTest.kt` | Inserting and deleting at the cursor position |
+| `CursorEvaluationTest.kt` | Results of expressions edited at the cursor, including seeded random edits |
 
 Framework: **JUnit 4**. No instrumentation or UI tests exist yet.
 
-**Run tests before any PR:** `./gradlew test`. All four test files must pass.
+**Run tests before any PR:** `./gradlew test`. All six test files must pass.
 
 **When adding new calculation features**, add corresponding test cases to `EvaluateUnitTest.kt` and `CalculationUnitTest.kt`.
 

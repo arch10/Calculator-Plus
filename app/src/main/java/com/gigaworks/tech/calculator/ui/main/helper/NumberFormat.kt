@@ -169,23 +169,7 @@ fun solveExpression(
     expressionStack: Stack<String>,
     angleType: String = AngleType.DEG.name
 ): String {
-    var stack: Stack<String>
-
-    if (expressionStack.contains("-")) {
-        stack = Stack()
-        while (expressionStack.isNotEmpty()) {
-            if (expressionStack.peek() == "-") {
-                expressionStack.pop()
-                val negValue = "-${expressionStack.pop()}"
-                stack.push(negValue)
-                continue
-            }
-            stack.push(expressionStack.pop())
-        }
-        stack.reverse()
-    } else {
-        stack = expressionStack
-    }
+    var stack = expressionStack
 
     //check if solved
     if (stack.size == 1) return stack.pop()
@@ -210,6 +194,9 @@ fun solveExpression(
 
     stack = solvePower(stack)
 
+    //a minus applies to the whole power, so that 5-2^2 is 5-(2^2)
+    stack = solveNegation(stack)
+
     //check if solved
     if (stack.size == 1) return stack.pop()
 
@@ -229,6 +216,20 @@ fun solveExpression(
     if (stack.size == 1) return stack.pop()
 
     throw CalculationException(INVALID_EXPRESSION)
+}
+
+private fun solveNegation(stack: Stack<String>): Stack<String> {
+    val tempStack = Stack<String>()
+    while (stack.isNotEmpty()) {
+        val temp = stack.pop()
+        tempStack.push(if (temp == "-") negate(stack.pop()) else temp)
+    }
+    tempStack.reverse()
+    return tempStack
+}
+
+private fun negate(number: String): String {
+    return if (number.startsWith("-")) number.drop(1) else "-$number"
 }
 
 fun solveAddition(stack: Stack<String>): Stack<String> {
@@ -297,7 +298,7 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
     while (stack.isNotEmpty()) {
         temp = stack.pop()
         when (temp) {
-            "sin", "-sin" -> {
+            "sin" -> {
                 var num = stack.pop().toDouble()
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
@@ -314,11 +315,9 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
                     }
                 }
                 num = sin(num)
-                if (temp == "-sin")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "cos", "-cos" -> {
+            "cos" -> {
                 var num = stack.pop().toDouble()
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
@@ -335,11 +334,9 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
                     }
                 }
                 num = cos(num)
-                if (temp == "-cos")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "tan", "-tan" -> {
+            "tan" -> {
                 var num = stack.pop().toDouble()
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
@@ -358,11 +355,9 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
                         throw CalculationException(DOMAIN_ERROR)
                 }
                 num = tan(num)
-                if (temp == "-tan")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "sin⁻¹", "-sin⁻¹" -> {
+            "sin⁻¹" -> {
                 var num = stack.pop().toDouble()
                 if (num > 1 || num < -1)
                     throw CalculationException(DOMAIN_ERROR)
@@ -373,11 +368,9 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
                 } else {
                     asin(num)
                 }
-                if (temp == "-sin⁻¹")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "cos⁻¹", "-cos⁻¹" -> {
+            "cos⁻¹" -> {
                 var num = stack.pop().toDouble()
                 if (num > 1 || num < -1)
                     throw CalculationException(DOMAIN_ERROR)
@@ -386,11 +379,9 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
                 } else {
                     acos(num)
                 }
-                if (temp == "-cos⁻¹")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "tan⁻¹", "-tan⁻¹" -> {
+            "tan⁻¹" -> {
                 var num = stack.pop().toDouble()
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
@@ -399,30 +390,24 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
                 } else {
                     atan(num)
                 }
-                if (temp == "-tan⁻¹")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "log", "-log" -> {
+            "log" -> {
                 var num = stack.pop().toDouble()
                 if (num < 0)
                     throw CalculationException(DOMAIN_ERROR)
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
                 num = log10(num)
-                if (temp == "-log")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
-            "ln", "-ln" -> {
+            "ln" -> {
                 var num = stack.pop().toDouble()
                 if (num < 0)
                     throw CalculationException(DOMAIN_ERROR)
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
                 num = ln(num)
-                if (temp == "-ln")
-                    num = num.unaryMinus()
                 tempStack.push(num.toString())
             }
             else -> tempStack.push(temp)
@@ -438,7 +423,7 @@ private fun solveLeftUnary(stack: Stack<String>): Stack<String> {
     while (stack.isNotEmpty()) {
         temp = stack.pop()
         when (temp) {
-            "√", "-√", "∛", "-∛" -> {
+            "√", "∛" -> {
                 var nextToken = stack.peek()
                 val num = if (nextToken[0].isLeftUnaryOperator()) {
                     val gg = Stack<String>()
@@ -450,7 +435,7 @@ private fun solveLeftUnary(stack: Stack<String>): Stack<String> {
                     if (stack.peek().isNumber()) {
                         gg.push(stack.pop())
                     }
-                    if (temp == "∛" || temp == "-∛") {
+                    if (temp == "∛") {
                         cbrt(solveRoots(gg)).toString()
                     } else {
                         sqrt(solveRoots(gg)).toString()
@@ -459,16 +444,13 @@ private fun solveLeftUnary(stack: Stack<String>): Stack<String> {
                     val number = stack.pop().toDouble()
                     if (!number.isFinite())
                         throw CalculationException(VALUE_TOO_LARGE)
-                    if (temp == "∛" || temp == "-∛") {
+                    if (temp == "∛") {
                         cbrt(number).toString()
                     } else {
                         sqrt(number).toString()
                     }
                 }
-                if (temp == "-√" || temp == "-∛")
-                    tempStack.push("-$num")
-                else
-                    tempStack.push(num)
+                tempStack.push(num)
             }
             else -> tempStack.push(temp)
         }
@@ -486,6 +468,12 @@ private fun solveRightUnary(stack: Stack<String>): Stack<String> {
             "%" -> {
                 val precision = MathContext(20)
                 var num = BigDecimalMath.toBigDecimal(tempStack.pop())
+                val isSubtracted = tempStack.size >= 3 && tempStack.peek() == "-" &&
+                        tempStack[tempStack.size - 2] == "+"
+                if (isSubtracted) {
+                    tempStack.pop()
+                    num = num.negate()
+                }
                 num = if (tempStack.size >= 2 && tempStack.peek() == "+") {
                     tempStack.pop()
                     val s = Stack<String>()
@@ -534,7 +522,9 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
         if (temp == "^") {
             val precision = MathContext(20)
             val num1 = BigDecimalMath.toBigDecimal(tempStack.pop())
-            val num2 = BigDecimalMath.toBigDecimal(stack.pop())
+            var exponent = stack.pop()
+            if (exponent == "-") exponent = negate(stack.pop())
+            val num2 = BigDecimalMath.toBigDecimal(exponent)
             if (num2.compareTo(BigDecimal.ONE) == 0) {
                 tempStack.push(num1.toString())
             } else {
@@ -587,7 +577,7 @@ private fun solveRoots(stack: Stack<String>): Double {
 fun canPlaceDecimal(expression: String): Boolean {
     var j = expression.lastIndex
     var count = 0
-    while (j >= 0 && !expression[j].isOperator()) {
+    while (j >= 0 && (expression[j].isDigit() || expression[j] == '.')) {
         if (expression[j] == '.') {
             count++
             break
