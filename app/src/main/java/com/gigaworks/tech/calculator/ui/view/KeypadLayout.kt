@@ -29,6 +29,7 @@ import kotlin.math.roundToInt
  *
  * The scientific pad is hidden at rest. Expanding it, by dragging down or through [setExpanded],
  * squeezes the numpad until the rows of both pads are equally tall and read as a single grid.
+ * This view always has its expanded size. At rest the pads leave [restingInset] free at the top.
  * A scientific pad with only one row is too small to be worth hiding and always shows.
  */
 class KeypadLayout @JvmOverloads constructor(
@@ -36,14 +37,24 @@ class KeypadLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : ViewGroup(context, attrs) {
 
+    // setShapeAppearance is the only way to give a button back a shape that reacts to presses
+    @SuppressLint("RestrictedApi")
     private class Key(val button: MaterialButton) {
         val defaultTextSize = button.textSize
+        private val pressableShape = button.shapeAppearance
+        private val restingShape = button.shapeAppearanceModel
+
+        fun setPressable(isPressable: Boolean) {
+            val shape = if (isPressable) pressableShape else restingShape
+            if (button.shapeAppearance !== shape) button.shapeAppearance = shape
+        }
     }
 
     private lateinit var scientificPad: ViewGroup
     private lateinit var numPad: View
     private lateinit var scientificRows: List<View>
-    private lateinit var keys: List<Key>
+    private lateinit var scientificKeys: List<Key>
+    private lateinit var numPadKeys: List<Key>
 
     // twice the usual distance, because a sloppy tap on a key must still type it
     private val dragSlop = 2 * ViewConfiguration.get(context).scaledTouchSlop
@@ -75,18 +86,34 @@ class KeypadLayout @JvmOverloads constructor(
             value?.invoke(expansion)
         }
 
-    private val numPadTop
-        get() = if (isExpandable) (scientificPad.measuredHeight * expansion).roundToInt()
-        else scientificPad.measuredHeight
+    /** Share of the parent's height that the hidden scientific pad leaves to the view above. */
+    var restingInset = 0f
+        set(value) {
+            field = value
+            requestLayout()
+        }
+
+    private val restingTop get() = (parent as? View)?.height?.times(restingInset) ?: 0f
+
+    /** How far the numpad moves between hidden and expanded. */
+    private val travel get() = (scientificPad.height - restingTop).coerceAtLeast(1f)
 
     override fun onFinishInflate() {
         super.onFinishInflate()
         scientificPad = getChildAt(0) as ViewGroup
         numPad = getChildAt(1)
         scientificRows = scientificPad.children.toList()
-        keys = descendants.filterIsInstance<MaterialButton>().map(::Key).toList()
-        if (isExpandable) applyExpansion(0f)
+        scientificKeys = scientificPad.keys()
+        numPadKeys = (numPad as ViewGroup).keys()
+        if (isExpandable) {
+            // fading a row through an offscreen buffer is only needed for children that overlap
+            scientificRows.forEach { it.forceHasOverlappingRendering(false) }
+            applyExpansion(0f)
+        }
     }
+
+    private fun ViewGroup.keys() =
+        descendants.filterIsInstance<MaterialButton>().map(::Key).toList()
 
     fun toggle() = setExpanded(!isExpanded)
 
@@ -107,10 +134,10 @@ class KeypadLayout @JvmOverloads constructor(
             spring = SpringForce(if (expanded) 1f else 0f)
                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)
                 .setStiffness(SETTLE_STIFFNESS)
-            minimumVisibleChange = 1f / scientificPad.height.coerceAtLeast(1)
+            minimumVisibleChange = 1f / travel
             setMinValue(0f)
             setMaxValue(1f)
-            setStartVelocity(velocity / scientificPad.height.coerceAtLeast(1))
+            setStartVelocity(velocity / travel)
             addUpdateListener { _, value, _ -> applyExpansion(value) }
             start()
         }
@@ -124,56 +151,68 @@ class KeypadLayout @JvmOverloads constructor(
             it.alpha = value
             it.translationY = -(1f - value) * it.height * PARALLAX
         }
-        requestLayout()
+        val isMoving = value > 0f && value < 1f
+        // A pressable shape starts a dozen springs per key whenever the key is resized, and its
+        // corners then trail behind the key.
+        if (isMoving) numPadKeys.forEach { it.setPressable(false) }
+        // a layout pass would measure the whole window again, which is too slow to do every frame
+        if (isLaidOut && !isLayoutRequested) placePads() else requestLayout()
+        if (!isMoving) numPadKeys.forEach { it.setPressable(true) }
         onExpansionChanged?.invoke(value)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
-        val exactWidth = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
-        if (isExpandable) {
-            val rows = scientificRows.size + NUM_PAD_ROWS
-            val rowHeight = (height - 2 * padding) / rows
-            scientificPad.measure(
-                exactWidth,
-                MeasureSpec.makeMeasureSpec(
-                    padding + rowHeight * scientificRows.size,
-                    MeasureSpec.EXACTLY
-                )
+        val scientificHeightSpec = if (isExpandable) {
+            val rowHeight = (height - 2 * padding) / (scientificRows.size + NUM_PAD_ROWS)
+            scientificKeys.fitText(rowHeight)
+            MeasureSpec.makeMeasureSpec(
+                padding + rowHeight * scientificRows.size,
+                MeasureSpec.EXACTLY
             )
         } else {
-            scientificPad.measure(
-                exactWidth,
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            )
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         }
-        val numPadHeight = (height - numPadTop).coerceAtLeast(0)
-        // the gap above the numpad closes as the two pads merge
-        if (isExpandable) numPad.updatePadding(top = (padding * (1f - expansion)).roundToInt())
-        fitText((numPadHeight - numPad.paddingTop - numPad.paddingBottom) / NUM_PAD_ROWS)
-        numPad.measure(
-            exactWidth,
-            MeasureSpec.makeMeasureSpec(numPadHeight, MeasureSpec.EXACTLY)
+        scientificPad.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            scientificHeightSpec
         )
         setMeasuredDimension(width, height)
     }
 
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        scientificPad.layout(0, 0, r - l, scientificPad.measuredHeight)
+        placePads()
+    }
+
+    /** The scientific pad only moves; the numpad is resized to fill what is left below it. */
+    private fun placePads() {
+        val scientificTop = if (isExpandable) restingTop * (1f - expansion) else 0f
+        val shownHeight = scientificPad.height * if (isExpandable) expansion else 1f
+        val numPadTop = (scientificTop + shownHeight).roundToInt()
+        scientificPad.translationY = scientificTop
+        // the gap above the numpad closes as the two pads merge
+        if (isExpandable) numPad.updatePadding(top = (padding * (1f - expansion)).roundToInt())
+        val numPadHeight = (height - numPadTop).coerceAtLeast(0)
+        numPadKeys.fitText((numPadHeight - numPad.paddingTop - numPad.paddingBottom) / NUM_PAD_ROWS)
+        numPad.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(numPadHeight, MeasureSpec.EXACTLY)
+        )
+        // drawn over the scientific pad, which it uncovers as it moves down
+        numPad.layout(0, numPadTop, width, height)
+    }
+
     // A label taller than its key is clipped rather than centered, so it has to shrink with the row.
-    private fun fitText(rowHeight: Int) {
+    private fun List<Key>.fitText(rowHeight: Int) {
         val maxTextSize = ((rowHeight - 2 * keyInset) * MAX_TEXT_TO_KEY_RATIO).coerceAtLeast(1f)
-        keys.forEach {
+        forEach {
             val textSize = it.defaultTextSize.coerceAtMost(maxTextSize)
             if (it.button.textSize != textSize) {
                 it.button.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
             }
         }
-    }
-
-    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        scientificPad.layout(0, 0, r - l, scientificPad.measuredHeight)
-        // drawn over the scientific pad, which it uncovers as it moves down
-        numPad.layout(0, numPadTop, r - l, b - t)
     }
 
     // The keys consume touches, so a drag that starts on one has to be intercepted.
@@ -191,22 +230,23 @@ class KeypadLayout @JvmOverloads constructor(
     private fun handleTouch(event: MotionEvent) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                isTracking = isExpandable
+                // touches above the pads belong to the view that shows there
+                isTracking = isExpandable && event.y >= scientificPad.y
                 isDragging = false
                 if (!isTracking) return
-                downX = event.rawX
-                downY = event.rawY
+                downX = event.x
+                downY = event.y
                 velocityTracker?.recycle()
                 velocityTracker = VelocityTracker.obtain()
-                trackVelocity(event)
+                velocityTracker?.addMovement(event)
             }
 
             MotionEvent.ACTION_MOVE -> {
                 if (!isTracking) return
-                trackVelocity(event)
+                velocityTracker?.addMovement(event)
                 if (!isDragging) detectDrag(event)
                 if (isDragging) {
-                    val dragged = (event.rawY - dragStartY) / scientificPad.height.coerceAtLeast(1)
+                    val dragged = (event.y - dragStartY) / travel
                     applyExpansion((dragStartExpansion + dragged).coerceIn(0f, 1f))
                 }
             }
@@ -219,8 +259,8 @@ class KeypadLayout @JvmOverloads constructor(
     }
 
     private fun detectDrag(event: MotionEvent) {
-        val dx = abs(event.rawX - downX)
-        val dy = event.rawY - downY
+        val dx = abs(event.x - downX)
+        val dy = event.y - downY
         if (dx > dragSlop && dx >= abs(dy)) {
             isTracking = false
         } else if (abs(dy) > dragSlop) {
@@ -242,17 +282,9 @@ class KeypadLayout @JvmOverloads constructor(
 
     private fun currentVelocity(event: MotionEvent): Float {
         val tracker = velocityTracker ?: return 0f
-        trackVelocity(event)
+        tracker.addMovement(event)
         tracker.computeCurrentVelocity(1000)
         return tracker.yVelocity
-    }
-
-    // The top edge can move while expanding, which would distort view-relative coordinates.
-    private fun trackVelocity(event: MotionEvent) {
-        val screenEvent = MotionEvent.obtain(event)
-        screenEvent.offsetLocation(event.rawX - event.x, event.rawY - event.y)
-        velocityTracker?.addMovement(screenEvent)
-        screenEvent.recycle()
     }
 
     override fun onDetachedFromWindow() {

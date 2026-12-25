@@ -1,33 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- KeypadLayout resizes this on every frame of a drag, so it has to be cheap to measure. With exact
+     0dp sizes the nested weights still measure each key only once, unlike nested constraints. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface"
+    android:orientation="vertical"
     android:paddingStart="@dimen/num_pad_padding"
     android:paddingTop="@dimen/num_pad_padding"
     android:paddingEnd="@dimen/num_pad_padding"
-    android:paddingBottom="@dimen/num_pad_padding">
+    android:paddingBottom="@dimen/num_pad_padding"
+    tools:ignore="NestedWeights">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/firstRow"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/secondRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/percent"
             style="@style/Widget.CalculatorPlus.Key.Function"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="%"
-            app:layout_constraintEnd_toStartOf="@id/openBracket"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -35,10 +35,8 @@
             style="@style/Widget.CalculatorPlus.Key.Function"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="("
-            app:layout_constraintEnd_toStartOf="@id/closeBracket"
-            app:layout_constraintStart_toEndOf="@id/percent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -46,10 +44,8 @@
             style="@style/Widget.CalculatorPlus.Key.Function"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text=")"
-            app:layout_constraintEnd_toStartOf="@id/delete"
-            app:layout_constraintStart_toEndOf="@id/openBracket"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -57,33 +53,27 @@
             style="@style/Widget.CalculatorPlus.Key.Function"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:contentDescription="@string/delete_button"
             app:icon="@drawable/delete"
-            app:iconSize="24dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/closeBracket"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:iconSize="24dp" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/secondRow"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/thirdRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/firstRow">
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/seven"
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="7"
-            app:layout_constraintEnd_toStartOf="@id/eight"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -91,10 +81,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="8"
-            app:layout_constraintEnd_toStartOf="@id/nine"
-            app:layout_constraintStart_toEndOf="@id/seven"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -102,10 +90,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="9"
-            app:layout_constraintEnd_toStartOf="@id/divide"
-            app:layout_constraintStart_toEndOf="@id/eight"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -113,32 +99,26 @@
             style="@style/Widget.CalculatorPlus.Key.Operator"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="÷"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/nine"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/thirdRow"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/fourthRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/secondRow">
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/four"
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="4"
-            app:layout_constraintEnd_toStartOf="@id/five"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -146,10 +126,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="5"
-            app:layout_constraintEnd_toStartOf="@id/six"
-            app:layout_constraintStart_toEndOf="@id/four"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -157,10 +135,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="6"
-            app:layout_constraintEnd_toStartOf="@id/multiply"
-            app:layout_constraintStart_toEndOf="@id/five"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -168,32 +144,26 @@
             style="@style/Widget.CalculatorPlus.Key.Operator"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="×"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/six"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/fourthRow"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/fifthRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/thirdRow">
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/one"
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="1"
-            app:layout_constraintEnd_toStartOf="@id/two"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -201,10 +171,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="2"
-            app:layout_constraintEnd_toStartOf="@id/three"
-            app:layout_constraintStart_toEndOf="@id/one"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -212,10 +180,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="3"
-            app:layout_constraintEnd_toStartOf="@id/plus"
-            app:layout_constraintStart_toEndOf="@id/two"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -223,32 +189,26 @@
             style="@style/Widget.CalculatorPlus.Key.Operator"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="+"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/three"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/fifthRow"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/fourthRow">
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/decimal"
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="."
-            app:layout_constraintEnd_toStartOf="@id/zero"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -256,10 +216,8 @@
             style="@style/Widget.CalculatorPlus.Key.Digit"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="0"
-            app:layout_constraintEnd_toStartOf="@id/equal"
-            app:layout_constraintStart_toEndOf="@id/decimal"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -267,10 +225,8 @@
             style="@style/Widget.CalculatorPlus.Key.Equal"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="="
-            app:layout_constraintEnd_toStartOf="@id/minus"
-            app:layout_constraintStart_toEndOf="@id/zero"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
         <com.google.android.material.button.MaterialButton
@@ -278,13 +234,11 @@
             style="@style/Widget.CalculatorPlus.Key.Operator"
             android:layout_width="0dp"
             android:layout_height="match_parent"
+            android:layout_weight="1"
             android:text="−"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/equal"
-            app:layout_constraintTop_toTopOf="parent"
             tools:ignore="HardcodedText" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
 

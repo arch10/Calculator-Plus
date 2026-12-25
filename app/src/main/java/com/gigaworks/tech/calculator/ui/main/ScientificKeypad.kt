@@ -30,7 +30,10 @@ internal fun ActivityMainBinding.setupScientificKeypad(onKeyClick: (View) -> Uni
     }
     ViewCompat.setAccessibilityDelegate(toggle, ToggleAccessibilityDelegate(keypad))
 
+    if (!keypad.isExpandable) return
     val restingPercent = (guideline.layoutParams as ConstraintLayout.LayoutParams).guidePercent
+    keypadTop?.setGuidelinePercent(restingPercent - DISPLAY_SHRINK)
+    keypad.restingInset = DISPLAY_SHRINK
     keypad.onExpansionChanged = { expansion ->
         toggle.icon?.level = (expansion * MAX_DRAWABLE_LEVEL).roundToInt()
         guideline.setGuidelinePercent(restingPercent - DISPLAY_SHRINK * expansion)
