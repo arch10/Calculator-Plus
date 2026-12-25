@@ -75,4 +75,7 @@
     <string name="hidden_settings">Configuraciones ocultas</string>
     <string name="hidden_disable_ads">Desactivar los anuncios</string>
     <string name="hidden_disable_ads_desc">Esto desactivará todos los anuncios en la aplicación.</string>
+    <string name="decimal_separator">Separador decimal</string>
+    <string name="decimal_point">Punto</string>
+    <string name="decimal_comma">Coma</string>
 </resources>

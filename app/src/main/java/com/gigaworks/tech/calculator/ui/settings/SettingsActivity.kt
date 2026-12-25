@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import com.gigaworks.tech.calculator.BuildConfig
@@ -24,6 +25,7 @@ import com.gigaworks.tech.calculator.util.AccentTheme
 import com.gigaworks.tech.calculator.util.AdPlacement
 import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.CHANGE_ACCENT_COLOR
+import com.gigaworks.tech.calculator.util.CHANGE_DECIMAL_SEPARATOR
 import com.gigaworks.tech.calculator.util.CHANGE_DISABLE_ADS
 import com.gigaworks.tech.calculator.util.CHANGE_HAPTIC_FEEDBACK
 import com.gigaworks.tech.calculator.util.CHANGE_HISTORY_DELETE
@@ -33,6 +35,7 @@ import com.gigaworks.tech.calculator.util.CHANGE_SMART_CALCULATION
 import com.gigaworks.tech.calculator.util.CHANGE_THEME
 import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.CLICK_ABOUT
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.FOLLOW_ME
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
@@ -80,6 +83,13 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
     private val hapticItems by lazy {
         arrayOf("Follow system", "Enabled", "Disabled")
+    }
+
+    private val decimalSeparatorItems by lazy {
+        arrayOf(
+            "${getString(R.string.decimal_point)} (1,234.56)",
+            "${getString(R.string.decimal_comma)} (1.234,56)"
+        )
     }
 
     private val viewModel by viewModels<SettingsViewModel>()
@@ -238,6 +248,9 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             binding.numberSeparatorSubtitle.text =
                 it.name.lowercase(Locale.ROOT).capitalize()
         }
+        viewModel.decimalSeparator.observe(this) {
+            binding.decimalSeparatorSubtitle.text = decimalSeparatorItems[it.ordinal]
+        }
         viewModel.autoDeleteHistory.observe(this) {
             binding.deleteHistorySubtitle.text = it.getString()
         }
@@ -346,6 +359,18 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                 .setNegativeButton(getString(R.string.cancel)) { dialog, _ ->
                     dialog.dismiss()
                 }.show()
+        }
+
+        binding.decimalSeparatorCard.setOnClickListener {
+            showChoiceDialog(
+                R.string.decimal_separator,
+                decimalSeparatorItems,
+                viewModel.decimalSeparator.value?.ordinal ?: 0
+            ) {
+                val decimalSeparator = DecimalSeparator.entries[it]
+                viewModel.setDecimalSeparator(decimalSeparator)
+                logEvent(CHANGE_DECIMAL_SEPARATOR, bundleOf("value" to decimalSeparator.name))
+            }
         }
 
         binding.deleteHistoryCard.setOnClickListener {
@@ -460,6 +485,21 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             logEvent(CHANGE_DISABLE_ADS, bundleOf("value" to isChecked))
             viewModel.setDisableAds(isChecked)
         }
+    }
+
+    private fun showChoiceDialog(
+        @StringRes title: Int,
+        items: Array<String>,
+        selected: Int,
+        onConfirm: (index: Int) -> Unit
+    ) {
+        var choice = selected
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(items, selected) { _, which -> choice = which }
+            .setPositiveButton(R.string.ok) { _, _ -> onConfirm(choice) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun applyAccent(accent: AccentTheme) {

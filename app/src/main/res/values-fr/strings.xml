@@ -75,4 +75,7 @@
     <string name="hidden_settings">Paramètres masqués</string>
     <string name="hidden_disable_ads">Désactiver les publicités</string>
     <string name="hidden_disable_ads_desc">Cela désactivera toutes les publicités dans l\'application</string>
+    <string name="decimal_separator">Séparateur décimal</string>
+    <string name="decimal_point">Point</string>
+    <string name="decimal_comma">Virgule</string>
 </resources>

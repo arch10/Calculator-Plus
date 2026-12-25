@@ -10,12 +10,15 @@ import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.HistoryAdItemBinding
 import com.gigaworks.tech.calculator.databinding.HistoryItemBinding
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
+import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.HISTORY_INLINE_AD_POSITION
 import com.gigaworks.tech.calculator.util.visible
 import com.google.android.gms.ads.AdView
 
 class HistoryAdapter(
     private val historyList: List<HistoryAdapterItem>,
+    private val decimalSeparator: DecimalSeparator,
     private val clickListener: OnHistoryClickListener,
     inlineAdView: AdView? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -90,8 +93,8 @@ class HistoryAdapter(
             with(binding) {
                 date.visible(!history.isPrevSame)
                 date.text = history.date
-                expression.text = history.expression
-                result.text = history.result
+                expression.text = applyDecimalSeparator(history.expression, decimalSeparator)
+                result.text = applyDecimalSeparator(history.result, decimalSeparator)
                 val resources = root.resources
                 val outerRadius = resources.getDimension(R.dimen.list_group_radius)
                 val innerRadius = resources.getDimension(R.dimen.list_row_radius)

@@ -4,6 +4,7 @@ import ch.obermuhlner.math.big.BigDecimalMath
 import com.gigaworks.tech.calculator.util.AngleType
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage.*
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import java.lang.Math.cbrt
 import java.math.BigDecimal
 import java.math.MathContext
@@ -35,6 +36,22 @@ fun addNumberSeparator(
     val stringBuilder = StringBuilder()
     expressionList.forEach { stringBuilder.append(it) }
     return stringBuilder.toString()
+}
+
+/**
+ * Converts between the app's internal form, which always uses "," for grouping and "." for
+ * decimals, and the text on screen. The conversion is its own inverse and keeps every character
+ * in place, so cursor positions stay valid.
+ */
+fun applyDecimalSeparator(text: String, decimalSeparator: DecimalSeparator): String {
+    if (decimalSeparator == DecimalSeparator.POINT) return text
+    return text.map {
+        when (it) {
+            '.' -> ','
+            ',' -> '.'
+            else -> it
+        }
+    }.joinToString("")
 }
 
 private fun addSeparator(string: String, separator: Char, isIndian: Boolean): String {

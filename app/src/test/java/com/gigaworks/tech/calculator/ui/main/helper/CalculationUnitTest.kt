@@ -1,6 +1,7 @@
 package com.gigaworks.tech.calculator.ui.main.helper
 
 import ch.obermuhlner.math.big.BigDecimalMath
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
@@ -29,6 +30,15 @@ class CalculationUnitTest {
             "6,66,566+65,688",
             addNumberSeparator(expression = "666566+65688", isIndian = true)
         )
+    }
+
+    @Test
+    fun testDecimalSeparator() {
+        val internal = "1,234.5×sin⁻¹(0.5)"
+        assertEquals(internal, applyDecimalSeparator(internal, DecimalSeparator.POINT))
+        val displayed = applyDecimalSeparator(internal, DecimalSeparator.COMMA)
+        assertEquals("1.234,5×sin⁻¹(0,5)", displayed)
+        assertEquals(internal, applyDecimalSeparator(displayed, DecimalSeparator.COMMA))
     }
 
     @Test

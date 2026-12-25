@@ -19,6 +19,7 @@ import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -152,6 +153,13 @@ class MainViewModel @Inject constructor(
         )
         return NumberSeparator.entries.find { it.name == numberSeparator }
             ?: NumberSeparator.INTERNATIONAL
+    }
+
+    fun getDecimalSeparator(): DecimalSeparator {
+        return appPreference.getEnumPreference(
+            AppPreference.DECIMAL_SEPARATOR,
+            DecimalSeparator.POINT
+        )
     }
 
     fun getAngleType(): String {

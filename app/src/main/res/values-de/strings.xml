@@ -75,4 +75,7 @@
     <string name="hidden_settings">Versteckte Einstellungen</string>
     <string name="hidden_disable_ads">Werbungen ausschalten</string>
     <string name="hidden_disable_ads_desc">Dadurch werden alle Anzeigen in der App deaktiviert</string>
+    <string name="decimal_separator">Dezimaltrennzeichen</string>
+    <string name="decimal_point">Punkt</string>
+    <string name="decimal_comma">Komma</string>
 </resources>

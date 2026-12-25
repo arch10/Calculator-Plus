@@ -30,6 +30,12 @@ class SettingsViewModel @Inject constructor(
     val numberSeparator: LiveData<NumberSeparator>
         get() = _numberSeparator
 
+    private val _decimalSeparator = MutableLiveData(
+        appPreference.getEnumPreference(AppPreference.DECIMAL_SEPARATOR, DecimalSeparator.POINT)
+    )
+    val decimalSeparator: LiveData<DecimalSeparator>
+        get() = _decimalSeparator
+
     private val _autoDeleteHistory = MutableLiveData(getAutoDeleteHistory())
     val autoDeleteHistory: LiveData<HistoryAutoDelete>
         get() = _autoDeleteHistory
@@ -150,6 +156,11 @@ class SettingsViewModel @Inject constructor(
     fun changeNumberSeparator(numberSeparator: NumberSeparator) {
         _numberSeparator.value = numberSeparator
         appPreference.setStringPreference(AppPreference.NUMBER_SEPARATOR, numberSeparator.name)
+    }
+
+    fun setDecimalSeparator(decimalSeparator: DecimalSeparator) {
+        _decimalSeparator.value = decimalSeparator
+        appPreference.setStringPreference(AppPreference.DECIMAL_SEPARATOR, decimalSeparator.name)
     }
 
     fun getDisableAds(): Boolean {

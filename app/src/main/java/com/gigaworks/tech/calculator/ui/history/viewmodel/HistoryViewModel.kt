@@ -7,6 +7,7 @@ import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
 import com.gigaworks.tech.calculator.repository.HistoryRepository
 import com.gigaworks.tech.calculator.ui.settings.helper.getDays
 import com.gigaworks.tech.calculator.util.AppPreference
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -78,6 +79,13 @@ class HistoryViewModel @Inject constructor(
 
     fun saveExpression(value: String) {
         appPreference.setStringPreference(AppPreference.EXPRESSION, value)
+    }
+
+    fun getDecimalSeparator(): DecimalSeparator {
+        return appPreference.getEnumPreference(
+            AppPreference.DECIMAL_SEPARATOR,
+            DecimalSeparator.POINT
+        )
     }
 
     fun getDisableAds(): Boolean {

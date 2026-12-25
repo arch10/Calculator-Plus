@@ -89,6 +89,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 import androidx.core.view.isGone
+import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 
 
 @AndroidEntryPoint
@@ -240,7 +241,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val buttonClick = View.OnClickListener {
         it.performAppHapticFeedback(viewModel.getHapticFeedback())
-        val text = (it as Button).text.toString()
+        val text = toInternal((it as Button).text)
         editExpression { input -> handleClickAtCursor(input, text, viewModel.isPrevResult) }
         viewModel.isPrevResult = false
     }
@@ -277,8 +278,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         override fun afterTextChanged(s: Editable?) {
             setResult("")
             getResultEditText().setTextColor(getResultTextColor())
-            if (!removeNumberSeparator(s.toString()).isNumber()) {
-                viewModel.calculateExpression(s.toString())
+            val expression = toInternal(s)
+            if (!removeNumberSeparator(expression).isNumber()) {
+                viewModel.calculateExpression(expression)
             }
         }
 
@@ -378,7 +380,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                         if (errorStringId == -1) {
                             setResult("")
                         } else {
-                            setResult(getString(errorStringId))
+                            getResultEditText().setText(errorStringId)
                             getResultEditText().startAnimation(shake)
                         }
                     }
@@ -406,7 +408,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.scientificPad.memoryStore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
             toMemoryValue(getMemoryOperand())?.let { memory ->
-                Toast.makeText(this, memory, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, toDisplayed(memory), Toast.LENGTH_SHORT).show()
                 viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
@@ -686,7 +688,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 ""
             } else {
                 val expression = viewModel.getCalculatedExpression()
-                "$expression = $result"
+                toDisplayed("$expression = $result")
             }
         }
         return ""
@@ -750,7 +752,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         // accounting for how the scale will affect the final position of the text.
         val expression = getExpressionEditText()
         val result = getResultEditText()
-        val resultScale = expression.getVariableTextSize(answer) / result.textSize
+        val displayedAnswer = toDisplayed(answer)
+        val resultScale = expression.getVariableTextSize(displayedAnswer) / result.textSize
         val resultTranslationX = (1.0f - resultScale) * (result.width / 2.0f - result.paddingEnd)
         val resultTranslationY = (1.0f - resultScale) *
                 (result.height / 2.0f - result.paddingBottom) +
@@ -790,7 +793,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 expression.translationY = 0.0f
 
                 // Finally update the formula to use the current result.
-                expression.setText(answer)
+                expression.setText(displayedAnswer)
                 result.setText("")
                 mCurrentAnimator = null
             }
@@ -829,7 +832,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private fun setExpression(expression: String, cursor: Int = expression.length) {
         with(getExpressionEditText()) {
-            setText(expression)
+            setText(toDisplayed(expression))
             setSelection(cursor.coerceIn(0, expression.length))
         }
     }
@@ -850,16 +853,24 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         )
     }
 
+    private fun toDisplayed(text: String): String {
+        return applyDecimalSeparator(text, viewModel.getDecimalSeparator())
+    }
+
+    private fun toInternal(displayed: CharSequence?): String {
+        return applyDecimalSeparator(displayed?.toString().orEmpty(), viewModel.getDecimalSeparator())
+    }
+
     private fun setResult(result: String) {
-        getResultEditText().setText(result)
+        getResultEditText().setText(toDisplayed(result))
     }
 
     private fun getExpression(): String {
-        return binding.resultPad.expression.text.toString().trim()
+        return toInternal(binding.resultPad.expression.text).trim()
     }
 
     private fun getResult(): String {
-        return binding.resultPad.result.text.toString().trim()
+        return toInternal(binding.resultPad.result.text).trim()
     }
 
     // The result is empty while the expression is a plain number, e.g. right after "=".
@@ -869,6 +880,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     override fun onStart() {
         super.onStart()
+        binding.numPad.decimal.text = toDisplayed(".")
         setExpression(formatExpression(viewModel.getSavedExpression()))
     }
 

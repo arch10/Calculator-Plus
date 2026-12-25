@@ -39,6 +39,9 @@ const val CHANGE_SMART_CALCULATION = "change_smart_calculation"
 //change number separator
 const val CHANGE_NUMBER_SEPARATOR = "change_number_separator"
 
+//change decimal separator
+const val CHANGE_DECIMAL_SEPARATOR = "change_decimal_separator"
+
 //change answer precision
 const val CHANGE_PRECISION = "change_precision"
 

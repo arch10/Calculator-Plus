@@ -40,10 +40,17 @@ class AppPreference(context: Context) {
         return sharedPreferences.getBoolean(key, def)
     }
 
+    /** Falls back to [def] for a value that no longer exists. */
+    inline fun <reified T : Enum<T>> getEnumPreference(key: String, def: T): T {
+        val name = getStringPreference(key, def.name)
+        return enumValues<T>().find { it.name == name } ?: def
+    }
+
     companion object {
         private const val SHARED_PREF = BuildConfig.APPLICATION_ID
         const val ANGLE_TYPE = "app_angle_type"
         const val NUMBER_SEPARATOR = "app_number_separator"
+        const val DECIMAL_SEPARATOR = "app_decimal_separator"
         const val SMART_CALCULATION = "app_smart_calculation"
         const val ANSWER_PRECISION = "app_answer_precision"
         const val MEMORY = "app_memory_store"
