@@ -17,9 +17,9 @@ import kotlin.math.*
 
 private val EXPONENT_AT_END = Regex("E[+-]?\\d*$")
 
-// The result of a larger factorial has more digits than the exponent of a BigDecimal can count.
-private val MAX_FACTORIAL = BigDecimal(250_000_000)
-private const val STEPS_BETWEEN_TIME_CHECKS = 1024
+// Results are calculated on the main thread on every edit, so a larger factorial, such as 12!!,
+// would freeze the app.
+private val MAX_FACTORIAL = BigDecimal(100_000)
 
 // BigDecimalMath.pow writes out every digit of numbers beyond this, which can take forever.
 private const val MAX_POWER_MAGNITUDE = 1000L
@@ -195,8 +195,7 @@ fun canBeLastChar(char: Char): Boolean {
 
 fun solveExpression(
     expressionStack: Stack<String>,
-    angleType: String = AngleType.DEG.name,
-    timeLimit: TimeLimit = TimeLimit()
+    angleType: String = AngleType.DEG.name
 ): String {
     var stack = expressionStack
 
@@ -216,7 +215,7 @@ fun solveExpression(
     if (stack.size == 1) return stack.pop()
 
     //solve right unary operators
-    stack = solveRightUnary(stack, timeLimit)
+    stack = solveRightUnary(stack)
 
     //check if solved
     if (stack.size == 1) return stack.pop()
@@ -478,7 +477,7 @@ private fun solveRoot(stack: Stack<String>): Double {
     }
 }
 
-private fun solveRightUnary(stack: Stack<String>, timeLimit: TimeLimit): Stack<String> {
+private fun solveRightUnary(stack: Stack<String>): Stack<String> {
     val tempStack = Stack<String>()
     var temp: String
     while (stack.isNotEmpty()) {
@@ -499,7 +498,7 @@ private fun solveRightUnary(stack: Stack<String>, timeLimit: TimeLimit): Stack<S
                     while (tempStack.isNotEmpty()) {
                         s.push(tempStack.pop())
                     }
-                    val stepResult = BigDecimalMath.toBigDecimal(solveExpression(s, timeLimit = timeLimit))
+                    val stepResult = BigDecimalMath.toBigDecimal(solveExpression(s))
                     num = num.divide(BigDecimal.valueOf(100), precision)
                     num = num.multiply(stepResult, precision)
                     num.add(stepResult, precision)
@@ -520,10 +519,10 @@ private fun solveRightUnary(stack: Stack<String>, timeLimit: TimeLimit): Stack<S
                 val result = if (number.startsWith("-")) {
                     number = number.substring(1)
                     val num = BigDecimalMath.toBigDecimal(number)
-                    "-${factorial(num, timeLimit)}"
+                    "-${factorial(num)}"
                 } else {
                     val num = BigDecimalMath.toBigDecimal(number)
-                    factorial(num, timeLimit).toString()
+                    factorial(num).toString()
                 }
                 tempStack.push(result)
             }
@@ -536,11 +535,10 @@ private fun solveRightUnary(stack: Stack<String>, timeLimit: TimeLimit): Stack<S
     return tempStack
 }
 
-// BigDecimalMath.factorial keeps every digit until the end, and nothing can stop it.
-private fun factorial(number: BigDecimal, timeLimit: TimeLimit): BigDecimal {
+// BigDecimalMath.factorial keeps every digit until the end, which is much slower.
+private fun factorial(number: BigDecimal): BigDecimal {
     var result = BigDecimal.ONE
     for (factor in 1..number.intValueExact()) {
-        if (factor % STEPS_BETWEEN_TIME_CHECKS == 1) timeLimit.check()
         result = result.multiply(BigDecimal.valueOf(factor.toLong()), MathContext.DECIMAL128)
     }
     return result.round(MathContext(20))

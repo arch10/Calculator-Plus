@@ -7,8 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.repository.HistoryRepository
-import com.gigaworks.tech.calculator.ui.main.helper.CALCULATION_TIMEOUT
-import com.gigaworks.tech.calculator.ui.main.helper.TimeLimit
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.formatResult
 import com.gigaworks.tech.calculator.ui.main.helper.getResult
@@ -29,14 +27,8 @@ import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.ResultFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
-
-private const val MAIN_THREAD_BUDGET = 50L
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -46,13 +38,7 @@ class MainViewModel @Inject constructor(
 
     var isPrevResult: Boolean = false
 
-    /** Whether the result of the current expression is still being calculated in the background. */
-    var isCalculating: Boolean = false
-        private set
-
-    private var calculationJob: Job? = null
     private var calculatedExpression: String = ""
-    private var answer: String = ""
 
     private val _result = MutableLiveData<String>()
     val result: LiveData<String>
@@ -81,14 +67,7 @@ class MainViewModel @Inject constructor(
         appPreference.setLongPreference(AppPreference.LAUNCH_COUNT, launchCount)
     }
 
-    /**
-     * Almost every result is ready within [MAIN_THREAD_BUDGET] and is set before this returns. A
-     * slower calculation starts over in the background, until it is done, [CALCULATION_TIMEOUT]
-     * is over or the expression changes.
-     */
     fun calculateExpression(expression: String) {
-        cancelCalculation()
-        answer = ""
         val balanced = balanceBrackets(expression)
         val exp = if (balanced != null) {
             setError(-1)
@@ -98,36 +77,8 @@ class MainViewModel @Inject constructor(
             setError(R.string.invalid)
             ""
         }
-        val calculation = calculate(exp, TimeLimit(MAIN_THREAD_BUDGET))
-        if (calculation.error != R.string.timeout) {
-            show(calculation)
-            return
-        }
-        isCalculating = true
-        setResult("")
-        calculationJob = viewModelScope.launch {
-            val slowCalculation = withContext(Dispatchers.Default) {
-                calculate(exp, TimeLimit { !isActive })
-            }
-            isCalculating = false
-            show(slowCalculation)
-        }
-    }
-
-    fun cancelCalculation() {
-        calculationJob?.cancel()
-        isCalculating = false
-    }
-
-    private fun show(calculation: Calculation) {
-        answer = calculation.answer
-        calculation.error?.let(::setError)
-        setResult(calculation.result)
-    }
-
-    private fun calculate(expression: String, timeLimit: TimeLimit): Calculation {
-        return try {
-            val rawResult = getResult(expression, getAngleType(), timeLimit)
+        try {
+            val rawResult = getResult(exp)
             val result = formatResult(rawResult, getAnswerPrecision(), getResultFormat())
             val formattedResult = if (getNumberSeparator() != NumberSeparator.OFF) {
                 addNumberSeparator(
@@ -137,26 +88,22 @@ class MainViewModel @Inject constructor(
             } else {
                 result
             }
-            Calculation(answer = rawResult, result = formattedResult)
+            setResult(formattedResult)
         } catch (e: CalculationException) {
             val errorMessage = when (e.msg) {
                 CalculationMessage.INVALID_EXPRESSION -> R.string.invalid
                 CalculationMessage.DIVIDE_BY_ZERO -> R.string.divide_by_zero
                 CalculationMessage.VALUE_TOO_LARGE -> R.string.value_too_large
                 CalculationMessage.DOMAIN_ERROR -> R.string.domain_error
-                CalculationMessage.TIMEOUT -> R.string.timeout
             }
-            Calculation(error = errorMessage)
+            setError(errorMessage)
+            setResult("")
         } catch (e: Exception) {
-            Calculation(error = R.string.error)
+            setError(R.string.error)
+            setResult("")
         }
-    }
 
-    private class Calculation(
-        val answer: String = "",
-        val result: String = "",
-        val error: Int? = null
-    )
+    }
 
     private fun balanceBrackets(expression: String): String? {
         if (isExpressionBalanced(expression)) return expression
@@ -169,12 +116,7 @@ class MainViewModel @Inject constructor(
         if (removeNumberSeparator(expression).isNumber()) return expression
         val balanced = balanceBrackets(expression) ?: return ""
         return try {
-            val value = if (expression == calculatedExpression && answer.isNotEmpty()) {
-                answer
-            } else {
-                getResult(prepareExpression(balanced), getAngleType(), TimeLimit(MAIN_THREAD_BUDGET))
-            }
-            roundMyAnswer(value, getAnswerPrecision())
+            roundMyAnswer(getResult(prepareExpression(balanced)), getAnswerPrecision())
         } catch (e: Exception) {
             ""
         }
@@ -182,6 +124,10 @@ class MainViewModel @Inject constructor(
 
     private fun getResultFormat(): ResultFormat {
         return appPreference.getEnumPreference(AppPreference.RESULT_FORMAT, ResultFormat.NORMAL)
+    }
+
+    private fun getResult(expression: String): String {
+        return getResult(expression, getAngleType())
     }
 
     fun getAppTheme(): String {

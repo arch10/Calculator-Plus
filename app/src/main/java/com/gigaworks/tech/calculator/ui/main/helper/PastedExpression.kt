@@ -6,7 +6,6 @@ import com.gigaworks.tech.calculator.util.CalculationMessage
 import com.gigaworks.tech.calculator.util.DecimalSeparator
 
 private const val MAX_PASTE_LENGTH = 500
-private const val MAX_CHECK_MILLIS = 50L
 private const val SPACE = "[\\s\\u00a0\\u2009\\u202f]"
 
 private val SPACES = Regex(SPACE)
@@ -107,8 +106,7 @@ private fun canBeCalculated(expression: String): Boolean {
     val balanced = if (isExpressionBalanced(expression)) expression else tryBalancingBrackets(expression)
     if (!isExpressionBalanced(balanced)) return false
     return try {
-        val timeLimit = TimeLimit(MAX_CHECK_MILLIS)
-        roundMyAnswer(getResult(prepareExpression(balanced), AngleType.DEG.name, timeLimit)).isNotEmpty()
+        roundMyAnswer(getResult(prepareExpression(balanced), AngleType.DEG.name)).isNotEmpty()
     } catch (e: CalculationException) {
         e.msg != CalculationMessage.INVALID_EXPRESSION
     } catch (e: Exception) {
