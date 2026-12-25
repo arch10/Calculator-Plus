@@ -50,7 +50,7 @@ private fun AccentSheetBinding.showAccents(
         .associateWith { AccentPalette(context, it) }
     val items = palettes.mapValues { (accent, palette) ->
         AccentItemBinding.inflate(inflater, accentRow, true).apply {
-            label.text = accent.label
+            label.setText(accent.label)
             swatch.background = AccentSwatchDrawable(palette, density)
             swatch.imageTintList = ColorStateList.valueOf(palette.onPrimary)
         }

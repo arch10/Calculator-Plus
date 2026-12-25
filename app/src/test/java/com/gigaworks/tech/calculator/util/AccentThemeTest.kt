@@ -29,7 +29,7 @@ class AccentThemeTest {
         listOf("values", "values-night").forEach { folder ->
             val colors = readColors(folder)
             staticAccents.forEach { accent ->
-                val suffix = if (accent == AccentTheme.BLUE) "" else accent.label
+                val suffix = if (accent == AccentTheme.BLUE) "" else accent.name.lowercase().capitalize()
                 pairs.forEach { role ->
                     val name = role + suffix
                     val onName = "on" + role.capitalize() + suffix

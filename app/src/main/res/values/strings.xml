@@ -107,4 +107,27 @@
     <string name="copy_result">Copy result</string>
     <string name="copied">Copied</string>
     <string name="paste_error">Can’t paste this as a calculation</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="days_count">%d Days</string>
+    <string name="haptic_follow_system">Follow system</string>
+    <string name="haptic_enabled">Enabled</string>
+    <string name="haptic_disabled">Disabled</string>
+    <string name="separator_off">Off</string>
+    <string name="separator_international">International</string>
+    <string name="separator_indian">Indian</string>
+    <string name="insert_result">Insert result</string>
+    <string name="accent_dynamic">Dynamic</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_olive">Olive</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_red">Red</string>
+    <string name="accent_pink">Pink</string>
+    <string name="accent_magenta">Magenta</string>
+    <string name="accent_purple">Purple</string>
+    <string name="accent_grey">Grey</string>
+    <string name="accent_mono">Mono</string>
 </resources>

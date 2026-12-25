@@ -1,7 +1,9 @@
 package com.gigaworks.tech.calculator.ui.history.viewmodel
 
+import android.content.res.Resources
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
 import com.gigaworks.tech.calculator.repository.HistoryRepository
@@ -50,16 +52,16 @@ class HistoryViewModel @Inject constructor(
         }
     }
 
-    fun transformHistory(historyList: List<History>): List<HistoryAdapterItem> {
+    fun transformHistory(historyList: List<History>, resources: Resources): List<HistoryAdapterItem> {
         val newList = mutableListOf<HistoryAdapterItem>()
         var isPrev: Boolean
         var isNext: Boolean
         var prevDate = ""
         for (i in historyList.indices) {
-            val todayDate = getFormattedDate(historyList[i].date)
+            val todayDate = getFormattedDate(historyList[i].date, resources)
             isPrev = todayDate == prevDate
             isNext = if (i < historyList.lastIndex) {
-                getFormattedDate(historyList[i + 1].date) == todayDate
+                getFormattedDate(historyList[i + 1].date, resources) == todayDate
             } else {
                 false
             }
@@ -97,7 +99,7 @@ class HistoryViewModel @Inject constructor(
         return HistoryAutoDelete.entries.find { it.days == days } ?: HistoryAutoDelete.NEVER
     }
 
-    private fun getFormattedDate(timeInMillis: Long): String {
+    private fun getFormattedDate(timeInMillis: Long, resources: Resources): String {
         val thenCalender = Calendar.getInstance()
         thenCalender.timeInMillis = timeInMillis
 
@@ -114,10 +116,10 @@ class HistoryViewModel @Inject constructor(
         return if (nowYear == thenYear && nowMonth == thenMonth) {
             when {
                 nowDate == thenDate -> {
-                    "Today"
+                    resources.getString(R.string.today)
                 }
                 nowDate - thenDate == 1 -> {
-                    "Yesterday"
+                    resources.getString(R.string.yesterday)
                 }
                 else -> {
                     DateFormat.getDateInstance().format(Date(timeInMillis))

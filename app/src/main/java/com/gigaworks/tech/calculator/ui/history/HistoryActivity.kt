@@ -201,7 +201,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
             if (!isHistoryEmpty) {
                 binding.noHistory.visible(false)
                 binding.rv.visible(true)
-                val list = viewModel.transformHistory(historyList!!.map { it.toDomain() })
+                val list = viewModel.transformHistory(historyList!!.map { it.toDomain() }, resources)
                 val adapter = HistoryAdapter(
                     list,
                     viewModel.getDecimalSeparator(),

@@ -182,7 +182,7 @@ class HistoryPullDown(
         preview.noHistory.isVisible = rows.isEmpty()
         preview.rv.swapAdapter(
             HistoryAdapter(
-                historyViewModel.transformHistory(rows.map { it.toDomain() }),
+                historyViewModel.transformHistory(rows.map { it.toDomain() }, calculator.resources),
                 decimalSeparator,
                 object : HistoryAdapter.OnHistoryClickListener {
                     override fun onHistoryClick(history: HistoryAdapterItem) = Unit

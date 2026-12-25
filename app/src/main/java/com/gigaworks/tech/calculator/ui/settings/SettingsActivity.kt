@@ -19,7 +19,7 @@ import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.main.MainActivity
 import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.formatResult
-import com.gigaworks.tech.calculator.ui.settings.helper.getString
+import com.gigaworks.tech.calculator.ui.settings.helper.getLabel
 import com.gigaworks.tech.calculator.ui.settings.viewmodel.SettingsViewModel
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
 import com.gigaworks.tech.calculator.util.ADS_ENABLED
@@ -56,7 +56,6 @@ import com.gigaworks.tech.calculator.util.SETTINGS_AD_ID
 import com.gigaworks.tech.calculator.util.SETTINGS_INLINE_AD_ID
 import com.gigaworks.tech.calculator.util.SHARE_APP
 import com.gigaworks.tech.calculator.util.TRIGGER_STORE_FEEDBACK
-import com.gigaworks.tech.calculator.util.capitalize
 import com.gigaworks.tech.calculator.util.createInlineAdView
 import com.gigaworks.tech.calculator.util.getClassName
 import com.gigaworks.tech.calculator.util.logAdSource
@@ -76,7 +75,6 @@ import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.get
 import com.google.firebase.remoteconfig.remoteConfig
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.Locale
 
 @AndroidEntryPoint
 class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
@@ -90,7 +88,19 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
     }
 
     private val hapticItems by lazy {
-        arrayOf("Follow system", "Enabled", "Disabled")
+        arrayOf(
+            getString(R.string.haptic_follow_system),
+            getString(R.string.haptic_enabled),
+            getString(R.string.haptic_disabled)
+        )
+    }
+
+    private val numberSeparatorItems by lazy {
+        arrayOf(
+            getString(R.string.separator_off),
+            getString(R.string.separator_international),
+            getString(R.string.separator_indian)
+        )
     }
 
     private val decimalSeparatorItems by lazy {
@@ -264,14 +274,13 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             binding.smartCalculationSwitch.isChecked = it
         }
         viewModel.numberSeparator.observe(this) {
-            binding.numberSeparatorSubtitle.text =
-                it.name.lowercase(Locale.ROOT).capitalize()
+            binding.numberSeparatorSubtitle.text = numberSeparatorItems[it.ordinal]
         }
         viewModel.decimalSeparator.observe(this) {
             binding.decimalSeparatorSubtitle.text = decimalSeparatorItems[it.ordinal]
         }
         viewModel.autoDeleteHistory.observe(this) {
-            binding.deleteHistorySubtitle.text = it.getString()
+            binding.deleteHistorySubtitle.text = it.getLabel(this)
         }
         viewModel.resultFormat.observe(this) {
             binding.resultFormatSubtitle.setText(resultFormatNames.getValue(it))
@@ -281,7 +290,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             binding.precisionSubtitle.text = precisionSubtitle
         }
         viewModel.accentTheme.observe(this) {
-            binding.colorSubtitle.text = it.label
+            binding.colorSubtitle.setText(it.label)
         }
         viewModel.disableAds.observe(this) {
             binding.disableAdsSwitch.isChecked = it
@@ -369,10 +378,6 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
         binding.numberSeparatorCard.setOnClickListener {
             var numberSeparator = viewModel.getNumberSeparator()
-            val list =
-                NumberSeparator.entries
-                    .map { it.name.lowercase(Locale.ROOT).capitalize() }
-                    .toTypedArray()
             dialog = MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.choose_number_separator))
                 .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
@@ -381,7 +386,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                     dialog.dismiss()
                 }
                 .setSingleChoiceItems(
-                    list,
+                    numberSeparatorItems,
                     viewModel.numberSeparator.value!!.ordinal
                 ) { _, which ->
                     numberSeparator = NumberSeparator.entries.find { it.ordinal == which }
@@ -448,7 +453,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         binding.deleteHistoryCard.setOnClickListener {
             var deleteHistory = viewModel.getAutoDeleteHistory()
             val list =
-                HistoryAutoDelete.entries.map { it.getString() }.toTypedArray()
+                HistoryAutoDelete.entries.map { it.getLabel(this) }.toTypedArray()
             dialog = MaterialAlertDialogBuilder(this)
                 .setTitle(getString(R.string.delete_history))
                 .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
