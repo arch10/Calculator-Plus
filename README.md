@@ -8,7 +8,7 @@
 
 A Simple Calculator with rich features for daily use.
 
-The Calculator Plus provides simple and advanced mathematical functions for day to day use. It is packed with multiple features like smart calculations, number seperator, answer precision etc. Calculator Plus comes with Light and Dark Theme and can also adapt to system theme if configured. Its design is inspired by Material Design. It is very efficient calculator with advanced error handling. It is designed to handle errors intelligently.
+The Calculator Plus provides simple and advanced mathematical functions for day to day use. It is packed with multiple features like smart calculations, number separators, answer precision, fractions and a history of your calculations. Calculator Plus comes with Light and Dark Theme, can adapt to the system theme and lets you pick an accent color. Its design is based on Material 3. It is a very efficient calculator with advanced error handling. It is designed to handle errors intelligently.
 
 ## Screenshots 📱 
 
@@ -22,13 +22,13 @@ The Calculator Plus provides simple and advanced mathematical functions for day 
 
 ## Why use Calculator Plus ❓ 
 1. **Light weight**  
-It is very light app, only 5 MB of size.
+It is a very light app, only about 6 MB in size.
 
 2. **User friendly design**  
-User friendly design using Material Theme.
+User friendly design using Material 3, with light and dark themes and a choice of accent colors.
 
-3. **No Ads whatsoever**  
-Free to use with no hidden charges or ads.
+3. **Free to use**  
+Free to use with no hidden charges.
 
 4. **Smart calculations**  
 It uses smart calculations to figure out what you are typing and automatically finds the result.
@@ -43,10 +43,10 @@ Very flexible design and can be easily used on any display size.
 It gives you precise results up to 10 decimal places
 
 8. **Updated regularly**  
-It is updated regularly with new designs and features, adapting new android versions.
+It is updated regularly with new designs and features, adapting to new Android versions.
 
 9. **Very robust**  
-It has a strong error handling methods which doesn't allow it it fail easily.
+It has strong error handling, which doesn't allow it to fail easily.
 
 10. **Battery friendly**  
 It is very efficient battery wise. It uses about 20% less battery compared to a normal calculator
@@ -63,7 +63,7 @@ See [Contributing Guidelines](./CONTRIBUTING.md).
 [![Telegram](https://img.shields.io/badge/-Telegram-gray?style=for-the-badge&logo=telegram)](https://t.me/arch1824)
 
 ## Donation 💰
-This app is totally free with no ads whatsoever. If you like this project and want to support me, please consider donating to this project.
+This app is free to use. If you like this project and want to support me, please consider donating to this project.
 
 [![Support](https://img.shields.io/badge/-Support-gray?style=for-the-badge&logo=Paypal)](https://paypal.me/arch10)
 
@@ -75,7 +75,7 @@ Download the latest Version of the app from the play store.
 ```
     Apache 2.0 License
     
-    Copyright 2018-2021 Gigaworks Tech
+    Copyright 2018-2026 Gigaworks Tech
     
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
