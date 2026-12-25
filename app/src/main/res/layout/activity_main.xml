@@ -55,7 +55,7 @@
         app:layout_constraintBottom_toTopOf="@id/adViewContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/guideline">
+        app:layout_constraintTop_toTopOf="@+id/keypadTop">
 
         <include
             android:id="@+id/scientificPad"
@@ -90,6 +90,15 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/guideline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.45" />
+
+    <!-- Raised by setupScientificKeypad() to where the expanded keypad begins, so that the keypad
+         never has to be resized while it expands -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/keypadTop"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
