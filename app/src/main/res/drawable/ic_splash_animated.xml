@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Animated splash icon: white calculator symbols (+, -, ×, =) on a primary-color circle.
+    Animated splash icon: the calculator symbols (+, -, ×, =) of the launcher icon.
 
     First frame: all symbols at scale 1.0 — looks correct as a static image on pre-API-31 devices
     (the compat splashscreen library only shows the first frame on Android < 12).
@@ -9,8 +9,8 @@
     staggered cascade, +150 ms apart, giving a lively "calculator booting up" feel.
 
     Pivot points are at each symbol's visual centre:
-      plus  → (42, 42)   minus  → (66, 42)
-      times → (42, 66)   equals → (66, 66)
+      plus  → (41.4, 41.4)   minus  → (66.6, 41.4)
+      times → (41.4, 66.6)   equals → (66.6, 66.6)
 -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
@@ -22,65 +22,60 @@
             android:viewportWidth="108"
             android:viewportHeight="108">
 
-            <!-- Plus sign — top left, pivot (42, 42) -->
+            <!-- Plus sign — top left, pivot (41.4, 41.4) -->
             <group
                 android:name="plus"
-                android:pivotX="42"
-                android:pivotY="42"
+                android:pivotX="41.4"
+                android:pivotY="41.4"
                 android:scaleX="1"
                 android:scaleY="1">
-                <!-- horizontal bar -->
                 <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M33,42L33,42A2.25,2.25 0,0 1,35.25 39.75L48.75,39.75A2.25,2.25 0,0 1,51 42L51,42A2.25,2.25 0,0 1,48.75 44.25L35.25,44.25A2.25,2.25 0,0 1,33 42z" />
-                <!-- vertical bar -->
-                <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M42,33L42,33A2.25,2.25 0,0 1,44.25 35.25L44.25,48.75A2.25,2.25 0,0 1,42 51L42,51A2.25,2.25 0,0 1,39.75 48.75L39.75,35.25A2.25,2.25 0,0 1,42 33z" />
+                    android:pathData="M34.3,41.4h14.2M41.4,34.3v14.2"
+                    android:strokeWidth="5.2"
+                    android:strokeColor="@color/splashIcon"
+                    android:strokeLineCap="round" />
             </group>
 
-            <!-- Minus sign — top right, pivot (66, 42) -->
+            <!-- Minus sign — top right, pivot (66.6, 41.4) -->
             <group
                 android:name="minus"
-                android:pivotX="66"
-                android:pivotY="42"
+                android:pivotX="66.6"
+                android:pivotY="41.4"
                 android:scaleX="1"
                 android:scaleY="1">
                 <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M58.5,42L58.5,42A2.25,2.25 0,0 1,60.75 39.75L71.25,39.75A2.25,2.25 0,0 1,73.5 42L73.5,42A2.25,2.25 0,0 1,71.25 44.25L60.75,44.25A2.25,2.25 0,0 1,58.5 42z" />
+                    android:pathData="M59.5,41.4h14.2"
+                    android:strokeWidth="5.2"
+                    android:strokeColor="@color/splashIcon"
+                    android:strokeLineCap="round" />
             </group>
 
-            <!-- Multiply sign — bottom left, pivot (42, 66) -->
+            <!-- Multiply sign — bottom left, pivot (41.4, 66.6) -->
             <group
                 android:name="multiply"
-                android:pivotX="42"
-                android:pivotY="66"
+                android:pivotX="41.4"
+                android:pivotY="66.6"
                 android:scaleX="1"
                 android:scaleY="1">
                 <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M48.36,59.64L48.36,59.64A2.25,2.25 96.83,0 1,48.36 62.82L38.82,72.36A2.25,2.25 94.89,0 1,35.64 72.36L35.64,72.36A2.25,2.25 94.89,0 1,35.64 69.18L45.18,59.64A2.25,2.25 96.83,0 1,48.36 59.64z" />
-                <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M35.64,59.64L35.64,59.64A2.25,2.25 0,0 1,38.82 59.64L48.36,69.18A2.25,2.25 107.48,0 1,48.36 72.36L48.36,72.36A2.25,2.25 107.48,0 1,45.18 72.36L35.64,62.82A2.25,2.25 0,0 1,35.64 59.64z" />
+                    android:pathData="M35.72,60.92l11.36,11.36M47.08,60.92l-11.36,11.36"
+                    android:strokeWidth="5.2"
+                    android:strokeColor="@color/splashIcon"
+                    android:strokeLineCap="round" />
             </group>
 
-            <!-- Equals sign — bottom right, pivot (66, 66) -->
+            <!-- Equals sign — bottom right, pivot (66.6, 66.6) -->
             <group
                 android:name="equals"
-                android:pivotX="66"
-                android:pivotY="66"
+                android:pivotX="66.6"
+                android:pivotY="66.6"
                 android:scaleX="1"
                 android:scaleY="1">
-                <!-- top bar -->
                 <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M58.5,62.63L58.5,62.63A1.88,1.88 0,0 1,60.38 60.75L71.63,60.75A1.88,1.88 0,0 1,73.5 62.63L73.5,62.63A1.88,1.88 0,0 1,71.63 64.5L60.38,64.5A1.88,1.88 0,0 1,58.5 62.63z" />
-                <!-- bottom bar -->
-                <path
-                    android:fillColor="@color/splashIcon"
-                    android:pathData="M58.5,69.38L58.5,69.38A1.88,1.88 0,0 1,60.38 67.5L71.63,67.5A1.88,1.88 0,0 1,73.5 69.38L73.5,69.38A1.88,1.88 0,0 1,71.63 71.25L60.38,71.25A1.88,1.88 0,0 1,58.5 69.38z" />
+                    android:pathData="M59.5,62.15h14.2M59.5,71.05h14.2"
+                    android:strokeWidth="4.7"
+                    android:strokeColor="@color/splashIcon"
+                    android:strokeLineCap="round" />
             </group>
         </vector>
     </aapt:attr>
