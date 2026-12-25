@@ -43,7 +43,6 @@ import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
 import com.gigaworks.tech.calculator.ui.main.helper.handleClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleConstantClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleDeleteAtCursor
-import com.gigaworks.tech.calculator.ui.main.helper.isNumber
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.subtractFromMemory
 import com.gigaworks.tech.calculator.ui.main.helper.toDisplayedCursor
@@ -90,6 +89,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 import androidx.core.view.isGone
 import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.isResult
+import com.gigaworks.tech.calculator.ui.main.helper.isValue
+import com.gigaworks.tech.calculator.ui.main.helper.resultToExpression
 
 
 @AndroidEntryPoint
@@ -279,7 +281,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             setResult("")
             getResultEditText().setTextColor(getResultTextColor())
             val expression = toInternal(s)
-            if (!removeNumberSeparator(expression).isNumber()) {
+            if (!isValue(expression)) {
                 viewModel.calculateExpression(expression)
             }
         }
@@ -365,7 +367,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             val expression = removeNumberSeparator(getExpression())
             val result = getResult()
             if (expression.isNotEmpty()) {
-                if (result.isEmpty() || !removeNumberSeparator(result).isNumber()) {
+                if (!isResult(result)) {
                     if (isCompactMode) {
                         val errorStringId = viewModel.error.value ?: R.string.invalid
                         if (errorStringId != -1) {
@@ -394,10 +396,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     viewModel.insertHistory(history)
                     viewModel.isPrevResult = true
                     if (isCompactMode) {
-                        setExpression(result)
+                        setExpression(resultToExpression(result))
                         setResult("")
                     } else {
-                        setExpressionAfterEqual(result)
+                        setExpressionAfterEqual(resultToExpression(result))
                     }
                     logEvent(EVALUATE)
                 }
@@ -407,7 +409,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         //memory store click
         binding.scientificPad.memoryStore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            toMemoryValue(getMemoryOperand())?.let { memory ->
+            toMemoryValue(viewModel.getDisplayedValue(getExpression()))?.let { memory ->
                 Toast.makeText(this, toDisplayed(memory), Toast.LENGTH_SHORT).show()
                 viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
@@ -429,7 +431,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         binding.scientificPad.memoryAdd.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            addToMemory(viewModel.getMemory(), getMemoryOperand())?.let { memory ->
+            addToMemory(viewModel.getMemory(), viewModel.getDisplayedValue(getExpression()))?.let { memory ->
                 viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
@@ -437,7 +439,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         binding.scientificPad.memorySub.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            subtractFromMemory(viewModel.getMemory(), getMemoryOperand())?.let { memory ->
+            subtractFromMemory(viewModel.getMemory(), viewModel.getDisplayedValue(getExpression()))?.let { memory ->
                 viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
@@ -684,7 +686,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private fun getShareEquation(): String {
         if (getExpression().isNotEmpty()) {
             val result = getResult()
-            return if (result == "" || !removeNumberSeparator(result).isNumber()) {
+            return if (!isResult(result)) {
                 ""
             } else {
                 val expression = viewModel.getCalculatedExpression()
@@ -871,11 +873,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private fun getResult(): String {
         return toInternal(binding.resultPad.result.text).trim()
-    }
-
-    // The result is empty while the expression is a plain number, e.g. right after "=".
-    private fun getMemoryOperand(): String {
-        return getResult().ifEmpty { getExpression() }
     }
 
     override fun onStart() {

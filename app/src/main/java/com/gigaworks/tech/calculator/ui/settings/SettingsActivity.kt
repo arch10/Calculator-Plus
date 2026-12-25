@@ -17,6 +17,8 @@ import com.gigaworks.tech.calculator.databinding.PrecisionDialogBinding
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.main.MainActivity
+import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.formatResult
 import com.gigaworks.tech.calculator.ui.settings.helper.getString
 import com.gigaworks.tech.calculator.ui.settings.viewmodel.SettingsViewModel
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
@@ -31,6 +33,7 @@ import com.gigaworks.tech.calculator.util.CHANGE_HAPTIC_FEEDBACK
 import com.gigaworks.tech.calculator.util.CHANGE_HISTORY_DELETE
 import com.gigaworks.tech.calculator.util.CHANGE_NUMBER_SEPARATOR
 import com.gigaworks.tech.calculator.util.CHANGE_PRECISION
+import com.gigaworks.tech.calculator.util.CHANGE_RESULT_FORMAT
 import com.gigaworks.tech.calculator.util.CHANGE_SMART_CALCULATION
 import com.gigaworks.tech.calculator.util.CHANGE_THEME
 import com.gigaworks.tech.calculator.util.HapticFeedback
@@ -43,6 +46,7 @@ import com.gigaworks.tech.calculator.util.INLINE_ADS_ENABLED
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.RATE_APP
 import com.gigaworks.tech.calculator.util.REPORT_PROBLEM
+import com.gigaworks.tech.calculator.util.ResultFormat
 import com.gigaworks.tech.calculator.util.SEND_FEEDBACK
 import com.gigaworks.tech.calculator.util.SETTINGS_AD_ID
 import com.gigaworks.tech.calculator.util.SETTINGS_INLINE_AD_ID
@@ -91,6 +95,13 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             "${getString(R.string.decimal_comma)} (1.234,56)"
         )
     }
+
+    private val resultFormatNames = mapOf(
+        ResultFormat.NORMAL to R.string.format_normal,
+        ResultFormat.SCIENTIFIC to R.string.format_scientific,
+        ResultFormat.ENGINEERING to R.string.format_engineering,
+        ResultFormat.FRACTION to R.string.format_fraction
+    )
 
     private val viewModel by viewModels<SettingsViewModel>()
     private var dialog: AlertDialog? = null
@@ -254,6 +265,9 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         viewModel.autoDeleteHistory.observe(this) {
             binding.deleteHistorySubtitle.text = it.getString()
         }
+        viewModel.resultFormat.observe(this) {
+            binding.resultFormatSubtitle.setText(resultFormatNames.getValue(it))
+        }
         viewModel.precision.observe(this) {
             val precisionSubtitle = "${getString(R.string.precision)}: $it"
             binding.precisionSubtitle.text = precisionSubtitle
@@ -373,6 +387,18 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             }
         }
 
+        binding.resultFormatCard.setOnClickListener {
+            showChoiceDialog(
+                R.string.result_format,
+                ResultFormat.entries.map(::describeResultFormat).toTypedArray(),
+                viewModel.resultFormat.value?.ordinal ?: 0
+            ) {
+                val resultFormat = ResultFormat.entries[it]
+                viewModel.setResultFormat(resultFormat)
+                logEvent(CHANGE_RESULT_FORMAT, bundleOf("value" to resultFormat.name))
+            }
+        }
+
         binding.deleteHistoryCard.setOnClickListener {
             var deleteHistory = viewModel.getAutoDeleteHistory()
             val list =
@@ -487,6 +513,14 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
     }
 
+    private fun describeResultFormat(resultFormat: ResultFormat): String {
+        val example = applyDecimalSeparator(
+            formatResult(RESULT_FORMAT_EXAMPLE, viewModel.getAnswerPrecision(), resultFormat),
+            viewModel.decimalSeparator.value ?: DecimalSeparator.POINT
+        )
+        return "${getString(resultFormatNames.getValue(resultFormat))} ($example)"
+    }
+
     private fun showChoiceDialog(
         @StringRes title: Int,
         items: Array<String>,
@@ -547,6 +581,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         ActivitySettingsBinding.inflate(inflater)
 
     companion object {
+        private const val RESULT_FORMAT_EXAMPLE = "12345.5"
         const val DOWNLOAD_LINK =
             "https://play.google.com/store/apps/details?id=com.gigaworks.tech.calculator"
         const val REPORT_BUG_LINK =

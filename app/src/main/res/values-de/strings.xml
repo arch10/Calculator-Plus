@@ -78,4 +78,9 @@
     <string name="decimal_separator">Dezimaltrennzeichen</string>
     <string name="decimal_point">Punkt</string>
     <string name="decimal_comma">Komma</string>
+    <string name="result_format">Ergebnisformat</string>
+    <string name="format_normal">Normal</string>
+    <string name="format_scientific">Wissenschaftlich</string>
+    <string name="format_engineering">Technisch</string>
+    <string name="format_fraction">Bruch</string>
 </resources>

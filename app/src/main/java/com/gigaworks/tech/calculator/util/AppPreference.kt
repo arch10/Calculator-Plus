@@ -51,6 +51,7 @@ class AppPreference(context: Context) {
         const val ANGLE_TYPE = "app_angle_type"
         const val NUMBER_SEPARATOR = "app_number_separator"
         const val DECIMAL_SEPARATOR = "app_decimal_separator"
+        const val RESULT_FORMAT = "app_result_format"
         const val SMART_CALCULATION = "app_smart_calculation"
         const val ANSWER_PRECISION = "app_answer_precision"
         const val MEMORY = "app_memory_store"

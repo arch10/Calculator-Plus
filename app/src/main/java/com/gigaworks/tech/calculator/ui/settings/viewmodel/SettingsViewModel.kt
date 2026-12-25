@@ -44,6 +44,12 @@ class SettingsViewModel @Inject constructor(
     val precision: LiveData<Int>
         get() = _precision
 
+    private val _resultFormat = MutableLiveData(
+        appPreference.getEnumPreference(AppPreference.RESULT_FORMAT, ResultFormat.NORMAL)
+    )
+    val resultFormat: LiveData<ResultFormat>
+        get() = _resultFormat
+
     private val _accentTheme = MutableLiveData(getAccentTheme())
     val accentTheme: LiveData<AccentTheme>
         get() = _accentTheme
@@ -133,6 +139,11 @@ class SettingsViewModel @Inject constructor(
             _precision.value = precision
             appPreference.setIntPreference(AppPreference.ANSWER_PRECISION, precision)
         }
+    }
+
+    fun setResultFormat(resultFormat: ResultFormat) {
+        _resultFormat.value = resultFormat
+        appPreference.setStringPreference(AppPreference.RESULT_FORMAT, resultFormat.name)
     }
 
     fun getSmartCalculation(): Boolean {

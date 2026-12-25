@@ -45,6 +45,9 @@ const val CHANGE_DECIMAL_SEPARATOR = "change_decimal_separator"
 //change answer precision
 const val CHANGE_PRECISION = "change_precision"
 
+//change result format
+const val CHANGE_RESULT_FORMAT = "change_result_format"
+
 //change auto delete history
 const val CHANGE_HISTORY_DELETE = "change_history_delete"
 

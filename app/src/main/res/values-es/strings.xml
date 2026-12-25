@@ -78,4 +78,9 @@
     <string name="decimal_separator">Separador decimal</string>
     <string name="decimal_point">Punto</string>
     <string name="decimal_comma">Coma</string>
+    <string name="result_format">Formato del resultado</string>
+    <string name="format_normal">Normal</string>
+    <string name="format_scientific">Científico</string>
+    <string name="format_engineering">Ingeniería</string>
+    <string name="format_fraction">Fracción</string>
 </resources>

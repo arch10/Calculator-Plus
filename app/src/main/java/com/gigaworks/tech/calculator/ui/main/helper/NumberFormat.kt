@@ -15,6 +15,8 @@ import java.util.*
 import java.util.regex.Pattern
 import kotlin.math.*
 
+private val EXPONENT_AT_END = Regex("E[+-]?\\d*$")
+
 fun removeNumberSeparator(expression: String, separator: Char = ','): String {
     return expression.replace(separator.toString(), "")
 }
@@ -570,6 +572,7 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
 }
 
 fun canPlaceDecimal(expression: String): Boolean {
+    if (EXPONENT_AT_END.containsMatchIn(expression)) return false
     var j = expression.lastIndex
     var count = 0
     while (j >= 0 && (expression[j].isDigit() || expression[j] == '.')) {

@@ -83,4 +83,9 @@
     <string name="decimal_separator">Decimal Separator</string>
     <string name="decimal_point">Point</string>
     <string name="decimal_comma">Comma</string>
+    <string name="result_format">Result Format</string>
+    <string name="format_normal">Normal</string>
+    <string name="format_scientific">Scientific</string>
+    <string name="format_engineering">Engineering</string>
+    <string name="format_fraction">Fraction</string>
 </resources>
