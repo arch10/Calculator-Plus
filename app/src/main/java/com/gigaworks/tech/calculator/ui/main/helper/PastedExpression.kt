@@ -16,8 +16,10 @@ private val EXPONENT = Regex("(?<=[\\d.,])[eE]([+\\-−]?)(\\d{1,4})(?!\\d)")
 private val MINUS_SIGN = Regex("(?<!E)[-–]")
 private val INVERSE_FUNCTION = Regex("(?:arc|a)(sin|cos|tan)|(sin|cos|tan)\\^[-−]1")
 private val NUMBER = Regex("[\\d.,]*\\d[\\d.,]*")
+// The possessive "++" is needed: with "+", Android's regex engine tries every way to split a long
+// number before it rejects the text, which freezes the app. The JVM engine in unit tests does not.
 private val SUPPORTED_EXPRESSION = Regex(
-    "(?:(?:\\d+\\.?\\d*|\\.\\d+)(?:E-?\\d+)?|[+−×÷^%!()√∛πe]|(?:sin|cos|tan)(?:⁻¹)?\\(|(?:log|ln)\\()+"
+    "(?:(?:\\d+\\.?\\d*|\\.\\d+)(?:E-?\\d+)?|[+−×÷^%!()√∛πe]|(?:sin|cos|tan)(?:⁻¹)?\\(|(?:log|ln)\\()++"
 )
 
 /**
