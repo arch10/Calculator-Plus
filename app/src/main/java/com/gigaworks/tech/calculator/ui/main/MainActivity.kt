@@ -39,13 +39,16 @@ import com.gigaworks.tech.calculator.ui.history.HistoryActivity
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
 import com.gigaworks.tech.calculator.ui.main.helper.handleClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleConstantClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleDeleteAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.isNumber
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.subtractFromMemory
 import com.gigaworks.tech.calculator.ui.main.helper.toDisplayedCursor
 import com.gigaworks.tech.calculator.ui.main.helper.toExpressionInput
+import com.gigaworks.tech.calculator.ui.main.helper.toMemoryValue
 import com.gigaworks.tech.calculator.ui.main.viewmodel.MainViewModel
 import com.gigaworks.tech.calculator.ui.settings.SettingsActivity
 import com.gigaworks.tech.calculator.ui.view.CalculatorEditText
@@ -402,10 +405,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         //memory store click
         binding.scientificPad.memoryStore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val result = removeNumberSeparator(getResult())
-            if (result.isNumber()) {
-                Toast.makeText(this, result, Toast.LENGTH_SHORT).show()
-                viewModel.setMemory(result)
+            toMemoryValue(getMemoryOperand())?.let { memory ->
+                Toast.makeText(this, memory, Toast.LENGTH_SHORT).show()
+                viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
         }
@@ -414,31 +416,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.scientificPad.memoryRestore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
             val memory = viewModel.getMemory()
-            editExpression { input ->
-                handleConstantClickAtCursor(input, memory, viewModel.isPrevResult)
+            if (memory.isNotEmpty()) {
+                editExpression { input ->
+                    handleConstantClickAtCursor(input, memory, viewModel.isPrevResult)
+                }
+                viewModel.isPrevResult = false
+                logEvent(CLICK_MEMORY)
             }
-            viewModel.isPrevResult = false
-            logEvent(CLICK_MEMORY)
         }
 
         binding.scientificPad.memoryAdd.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val memory = viewModel.getMemory()
-            val result = removeNumberSeparator(getResult())
-            if (result.isNumber() && memory.isNumber()) {
-                val newMemory = memory.toDouble() + result.toDouble()
-                viewModel.setMemory(newMemory.toString())
+            addToMemory(viewModel.getMemory(), getMemoryOperand())?.let { memory ->
+                viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
         }
 
         binding.scientificPad.memorySub.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val memory = viewModel.getMemory()
-            val result = removeNumberSeparator(getResult())
-            if (result.isNumber() && memory.isNumber()) {
-                val newMemory = memory.toDouble() - result.toDouble()
-                viewModel.setMemory(newMemory.toString())
+            subtractFromMemory(viewModel.getMemory(), getMemoryOperand())?.let { memory ->
+                viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
         }
@@ -862,6 +860,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private fun getResult(): String {
         return binding.resultPad.result.text.toString().trim()
+    }
+
+    // The result is empty while the expression is a plain number, e.g. right after "=".
+    private fun getMemoryOperand(): String {
+        return getResult().ifEmpty { getExpression() }
     }
 
     override fun onStart() {

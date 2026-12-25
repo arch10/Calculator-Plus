@@ -76,6 +76,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/Evaluate.kt` | Core expression evaluator using `ch.obermuhlner:big-math` |
 | `app/src/main/java/.../ui/main/helper/HandleButtonClicks.kt` | Pure functions for expression string manipulation |
 | `app/src/main/java/.../ui/main/helper/ExpressionCursor.kt` | Applies button clicks and deletes at the cursor position |
+| `app/src/main/java/.../ui/main/helper/Memory.kt` | Decimal arithmetic and storage format of the memory keys |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
 | `app/src/main/java/.../util/GoogleMobileAdsConsentManager.kt` | GDPR/UMP consent flow wrapper |
 
@@ -184,6 +185,7 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `HandleButtonClickTest.kt` | Button click expression building |
 | `ExpressionCursorTest.kt` | Inserting and deleting at the cursor position |
 | `CursorEvaluationTest.kt` | Results of expressions edited at the cursor, including seeded random edits |
+| `MemoryTest.kt` | Memory store, add and subtract |
 
 `util/AccentThemeTest.kt` checks that every accent resolves to its style and has readable colors in light and dark.
 
