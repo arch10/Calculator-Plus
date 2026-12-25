@@ -31,6 +31,7 @@
 
     <com.gigaworks.tech.calculator.ui.view.CalculatorEditText
         android:id="@+id/result"
+        style="@style/Widget.CalculatorPlus.ResultDisplay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@null"

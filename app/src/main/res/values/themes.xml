@@ -248,6 +248,14 @@
         <item name="android:cursorVisible">true</item>
         <item name="android:textCursorDrawable">@drawable/expression_cursor</item>
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <!-- No parent, so that only the font changes -->
+    <style name="Widget.CalculatorPlus.ResultDisplay" parent="">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
     <!-- Text Styles — M3 type scale parents. They set fontFamily, which wins over

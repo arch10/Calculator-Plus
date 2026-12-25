@@ -158,6 +158,7 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 
 - Google Sans Flex (rounded), bundled in `res/font/` as `google_sans_flex` (regular and bold) and `google_sans_flex_medium`. `docs/fonts/build_fonts.py` builds the files: they hold only the characters the app shows, and `π` and `∛` are drawn by the script.
 - A text style must set **both** `fontFamily` and `android:fontFamily`. The Material parents set `fontFamily`, which wins, so setting only the other keeps the system font.
+- Keys, the expression, the result and history entries use medium. Titles and body text use regular.
 
 ### Keypad
 
