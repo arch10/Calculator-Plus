@@ -3,13 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/space_xxl">
+    android:padding="@dimen/space_xl">
 
     <FrameLayout
         android:id="@+id/color_default"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/primary"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/accent_swatch"
+        android:backgroundTint="@color/primary"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/color_green"
         app:layout_constraintTop_toTopOf="parent">
@@ -20,15 +21,17 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
-            app:tint="@color/white" />
+            app:tint="@color/onPrimary" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/color_green"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/primaryGreen"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/accent_swatch"
+        android:backgroundTint="@color/primaryGreen"
         app:layout_constraintEnd_toStartOf="@id/color_purple"
         app:layout_constraintStart_toEndOf="@+id/color_default"
         app:layout_constraintTop_toTopOf="@+id/color_default">
@@ -39,15 +42,17 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
-            app:tint="@color/white" />
+            app:tint="@color/onPrimaryGreen" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/color_purple"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/primaryPurple"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/accent_swatch"
+        android:backgroundTint="@color/primaryPurple"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/color_green"
         app:layout_constraintTop_toTopOf="@+id/color_default">
@@ -58,15 +63,17 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
-            app:tint="@color/white" />
+            app:tint="@color/onPrimaryPurple" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/color_pink"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/primaryPink"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/accent_swatch"
+        android:backgroundTint="@color/primaryPink"
         android:layout_marginTop="@dimen/space_xl"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/color_red"
@@ -78,15 +85,17 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
-            app:tint="@color/white" />
+            app:tint="@color/onPrimaryPink" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/color_red"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/primaryRed"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/accent_swatch"
+        android:backgroundTint="@color/primaryRed"
         app:layout_constraintEnd_toStartOf="@id/color_grey"
         app:layout_constraintStart_toEndOf="@+id/color_pink"
         app:layout_constraintTop_toTopOf="@+id/color_pink">
@@ -97,15 +106,17 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
-            app:tint="@color/white" />
+            app:tint="@color/onPrimaryRed" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/color_grey"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:background="@color/primaryGrey"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/accent_swatch"
+        android:backgroundTint="@color/primaryGrey"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/color_red"
         app:layout_constraintTop_toTopOf="@+id/color_pink">
@@ -116,14 +127,15 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
-            app:tint="@color/white" />
+            app:tint="@color/onPrimaryGrey" />
     </FrameLayout>
 
     <FrameLayout
         android:id="@+id/color_dynamic"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_marginTop="@dimen/space_xl"
         android:background="@drawable/color_dynamic_gradient"
         android:visibility="gone"
@@ -136,9 +148,10 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_gravity="center"
+            android:contentDescription="@null"
             android:src="@drawable/check"
             android:visibility="invisible"
-            app:tint="@color/white" />
+            app:tint="#FFFFFF" />
     </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

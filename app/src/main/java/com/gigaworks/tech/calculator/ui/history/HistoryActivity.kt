@@ -37,6 +37,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.get
 import com.google.firebase.remoteconfig.remoteConfig
@@ -255,9 +256,19 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.history_trash -> viewModel.clearHistory()
+            R.id.history_trash -> confirmClearHistory()
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun confirmClearHistory() {
+        if (isHistoryEmpty) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.clear_history)
+            .setMessage(R.string.clear_history_desc)
+            .setPositiveButton(R.string.clear) { _, _ -> viewModel.clearHistory() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun setupView() {

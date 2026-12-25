@@ -40,10 +40,6 @@
         <activity android:name=".ui.history.HistoryActivity" />
         <activity android:name=".ui.about.AboutActivity" />
 
-        <meta-data
-            android:name="preloaded_fonts"
-            android:resource="@array/preloaded_fonts" />
-
     </application>
 
 </manifest>

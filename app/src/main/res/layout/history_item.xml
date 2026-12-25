@@ -1,59 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
-    android:paddingTop="@dimen/space_l">
+    android:paddingStart="@dimen/space_l"
+    android:paddingEnd="@dimen/space_l">
 
     <TextView
         android:id="@+id/date"
+        style="@style/Widget.CalculatorPlus.ListHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="Yesterday"
-        android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
-        android:textColor="?attr/colorPrimary"
-        android:gravity="start"
-        android:layout_marginStart="@dimen/space_xl"
-        android:layout_marginEnd="@dimen/space_xl" />
+        android:layout_marginStart="@dimen/space_l"
+        android:layout_marginTop="@dimen/space_l"
+        android:layout_marginEnd="@dimen/space_l"
+        android:layout_marginBottom="@dimen/space_m"
+        tools:text="Yesterday" />
 
-    <TextView
-        android:id="@+id/expression"
+    <!-- The adapter rounds the outer corners of each day's first and last card -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card"
+        style="@style/Widget.CalculatorPlus.ListGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        tools:text="3+3"
-        android:textColor="?attr/textPrimary"
-        android:textAppearance="@style/TextAppearance.CalculatorPlus.Headline3"
-        android:singleLine="true"
-        android:background="@null"
-        android:focusable="false"
-        android:gravity="end"
-        android:scrollHorizontally="true"
-        android:layout_marginStart="@dimen/space_xl"
-        android:layout_marginEnd="@dimen/space_xl"
-        android:layout_marginTop="@dimen/space_m" />
+        android:layout_marginBottom="2dp">
 
-    <TextView
-        android:id="@+id/result"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        tools:text="6"
-        android:textColor="?attr/textDisable"
-        android:textAppearance="@style/TextAppearance.CalculatorPlus.Headline4"
-        android:singleLine="true"
-        android:background="@null"
-        android:focusable="false"
-        android:gravity="end"
-        android:scrollHorizontally="true"
-        android:layout_marginStart="@dimen/space_xl"
-        android:layout_marginEnd="@dimen/space_xl"
-        android:layout_marginTop="@dimen/space_sm"
-        android:layout_marginBottom="@dimen/space_m" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="@dimen/space_l"
+            android:paddingEnd="20dp"
+            android:paddingBottom="@dimen/space_l">
 
-    <View
-        android:id="@+id/border"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?attr/border" />
+            <TextView
+                android:id="@+id/expression"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/google_sans_flex_medium"
+                android:gravity="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="3+3" />
+
+            <TextView
+                android:id="@+id/result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:ellipsize="end"
+                android:fontFamily="@font/google_sans_flex_medium"
+                android:gravity="end"
+                android:singleLine="true"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.Headline4"
+                tools:text="6" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

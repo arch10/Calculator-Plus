@@ -291,6 +291,18 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                 checkAccentTheme(AccentTheme.DYNAMIC, colorDialog)
             }
         }
+        // the swatches carry no text, so name them the way the setting's subtitle does
+        mapOf(
+            colorDialog.colorDefault to AccentTheme.BLUE,
+            colorDialog.colorGreen to AccentTheme.GREEN,
+            colorDialog.colorPurple to AccentTheme.PURPLE,
+            colorDialog.colorPink to AccentTheme.PINK,
+            colorDialog.colorRed to AccentTheme.RED,
+            colorDialog.colorGrey to AccentTheme.GREY,
+            colorDialog.colorDynamic to AccentTheme.DYNAMIC
+        ).forEach { (swatch, accent) ->
+            swatch.contentDescription = accent.name.lowercase().capitalize()
+        }
         binding.colorCard.setOnClickListener {
             if (colorDialog.root.parent != null) {
                 ((colorDialog.root.parent) as ViewGroup).removeView(colorDialog.root)

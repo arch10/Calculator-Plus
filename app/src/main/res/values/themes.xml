@@ -1,138 +1,241 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme -->
+    <!-- Base application theme, also the BLUE accent. Light and dark share this one definition:
+         only the @color values it points at differ, in values-night/colors.xml. -->
     <style name="BaseTheme" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Primary brand color -->
+        <!-- Accent roles — every static accent below overrides these six -->
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Color Themes — M3 semantic tokens with static-accent values as defaults -->
+        <item name="colorOnPrimary">@color/onPrimary</item>
+        <item name="colorPrimaryContainer">@color/primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainer</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainer</item>
+        <item name="colorSecondary">?attr/colorPrimary</item>
+        <item name="colorOnSecondary">?attr/colorOnPrimary</item>
+        <!-- Neutral roles -->
         <item name="colorSurface">@color/surface</item>
-        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerLowest">@color/surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/surfaceContainer</item>
         <item name="colorSurfaceContainerHigh">@color/surfaceContainerHigh</item>
-        <item name="colorOnSurface">@color/textPrimary</item>
-        <item name="colorOnSurfaceVariant">@color/textSecondary</item>
-        <item name="colorOutlineVariant">@color/border</item>
+        <item name="colorSurfaceContainerHighest">@color/surfaceContainerHighest</item>
+        <item name="colorOnSurface">@color/onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/onSurfaceVariant</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outlineVariant</item>
         <item name="colorError">@color/error</item>
-        <item name="android:colorBackground">@color/background</item>
-        <item name="colorOnError">?attr/colorOnPrimary</item>
-        <!-- Custom attrs re-pointed to M3 tokens so Dynamic Colors works for free -->
+        <item name="colorOnError">@color/onError</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <!-- Custom attrs point at M3 roles so Dynamic Colors reaches them too -->
         <item name="textPrimary">?attr/colorOnSurface</item>
-        <item name="textSecondary">?attr/colorOnSurfaceVariant</item>
-        <item name="textAccent">?attr/colorOnPrimary</item>
-        <item name="border">?attr/colorOutlineVariant</item>
-        <item name="textDisable">@color/textDisable</item>
-        <item name="numPadPrimary">?attr/colorSurfaceContainerHigh</item>
-        <item name="operatorBtnColor">?attr/colorPrimary</item>
-        <item name="clearColor">@color/clear</item>
-        <item name="isLightTheme">true</item>
-        <!-- Widget Themes -->
-        <item name="materialAlertDialogTheme">
-            @style/ThemeOverlay.CalculatorPlus.MaterialAlertDialog
-        </item>
-        <item name="switchStyle">@style/Widget.CalculatorPlus.Switch</item>
+        <item name="textDisable">?attr/colorOnSurfaceVariant</item>
+        <!-- Brings the app font to dialogs, menus, buttons and other library views -->
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.CalculatorPlus.Role.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.CalculatorPlus.Role.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.CalculatorPlus.Role.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.CalculatorPlus.Role.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.CalculatorPlus.Role.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.CalculatorPlus.Role.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.CalculatorPlus.Role.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.CalculatorPlus.Role.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.CalculatorPlus.Role.LabelMedium</item>
         <!-- Edge-to-edge support -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar" tools:targetApi="m">?attr/isLightTheme</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">?attr/isLightTheme</item>
         <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
     </style>
 
     <style name="MaterialGreenTheme" parent="BaseTheme">
         <item name="colorPrimary">@color/primaryGreen</item>
-        <item name="clearColor">@color/primaryGreenClear</item>
+        <item name="colorOnPrimary">@color/onPrimaryGreen</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerGreen</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerGreen</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerGreen</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerGreen</item>
     </style>
 
     <style name="MaterialRedTheme" parent="BaseTheme">
         <item name="colorPrimary">@color/primaryRed</item>
-        <item name="clearColor">@color/primaryRedClear</item>
+        <item name="colorOnPrimary">@color/onPrimaryRed</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerRed</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerRed</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerRed</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerRed</item>
     </style>
 
     <style name="MaterialPurpleTheme" parent="BaseTheme">
         <item name="colorPrimary">@color/primaryPurple</item>
-        <item name="clearColor">@color/primaryPurpleClear</item>
+        <item name="colorOnPrimary">@color/onPrimaryPurple</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerPurple</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerPurple</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerPurple</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerPurple</item>
     </style>
 
     <style name="MaterialGreyTheme" parent="BaseTheme">
         <item name="colorPrimary">@color/primaryGrey</item>
-        <item name="clearColor">@color/primaryGreyClear</item>
+        <item name="colorOnPrimary">@color/onPrimaryGrey</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerGrey</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerGrey</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerGrey</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerGrey</item>
     </style>
 
     <style name="MaterialPinkTheme" parent="BaseTheme">
         <item name="colorPrimary">@color/primaryPink</item>
-        <item name="clearColor">@color/primaryPinkClear</item>
+        <item name="colorOnPrimary">@color/onPrimaryPink</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerPink</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerPink</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerPink</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerPink</item>
     </style>
 
-    <!-- Dynamic theme: operatorBtnColor chains through colorPrimary so DynamicColors overlay works.
-         clearColor chains to the M3 container token for the same reason — the static accents use
-         their own tinted @color/primary*Clear values, which the overlay never touches. -->
-    <style name="MaterialDynamicTheme" parent="BaseTheme">
-        <item name="clearColor">?attr/colorPrimaryContainer</item>
-    </style>
+    <!-- Dynamic: the DynamicColors overlay replaces every role above at runtime -->
+    <style name="MaterialDynamicTheme" parent="BaseTheme" />
 
-    <!-- Widget Styles -->
-    <!-- NumPad.Secondary — accent-filled buttons (scientific pad + equals key).
-         Explicit backgroundTint prevents transparent flash during ViewPager drag. -->
-    <style name="Widget.CalculatorPlus.NumPad.Secondary" parent="Widget.Material3.Button">
+    <!-- Calculator keys. The gap between keys is an inset, not a margin, so the touch targets
+         still meet edge to edge and a tap between two keys is never lost. -->
+    <style name="Widget.CalculatorPlus.Key" parent="Widget.Material3.Button">
         <item name="android:includeFontPadding">false</item>
-        <item name="cornerRadius">@dimen/button_corner_radius</item>
-        <item name="backgroundTint">?attr/colorPrimary</item>
-        <item name="android:textColor">?attr/colorOnPrimary</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:minHeight">0dp</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:maxLines">1</item>
-        <item name="iconPadding">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
-    </style>
-
-    <!-- NumPad.Primary — neutral fill for digit/utility buttons. -->
-    <style name="Widget.CalculatorPlus.NumPad.Primary" parent="Widget.Material3.Button">
-        <item name="android:includeFontPadding">false</item>
-        <item name="cornerRadius">@dimen/button_corner_radius</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="backgroundTint">?attr/colorSurfaceContainerHigh</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">@dimen/key_inset</item>
+        <item name="android:insetTop">@dimen/key_inset</item>
+        <item name="android:insetRight">@dimen/key_inset</item>
+        <item name="android:insetBottom">@dimen/key_inset</item>
         <!-- AppCompat's 48dp/88dp minimums exceed the row height the chain allocates in
              landscape, which overflows the pad and clips glyphs. -->
         <item name="android:minHeight">0dp</item>
         <item name="android:minWidth">0dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:maxLines">1</item>
         <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="shapeAppearance">@xml/key_shape</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <!-- NumPad.Operator — TextButton parent gives colorPrimary text via M3's own resolution
-         (same mechanism as backgroundTint on filled buttons, reliable across all devices).
-         backgroundTint tints the shape drawable to give a solid gray fill. -->
-    <style name="Widget.CalculatorPlus.NumPad.Operator" parent="Widget.Material3.Button.TextButton">
-        <item name="android:includeFontPadding">false</item>
-        <item name="cornerRadius">@dimen/button_corner_radius</item>
+    <style name="Widget.CalculatorPlus.Key.Digit">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Digit</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="backgroundTint">?attr/colorSurfaceContainerHigh</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:minHeight">0dp</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="iconPadding">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="rippleColor">@color/key_ripple</item>
     </style>
 
-    <style name="Widget.CalculatorPlus.NumPad.Primary.IconOnly" parent="Widget.CalculatorPlus.NumPad.Primary">
-        <item name="android:gravity">center</item>
-        <item name="android:background">@drawable/button_ripple</item>
+    <style name="Widget.CalculatorPlus.Key.Function">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Digit</item>
+        <item name="android:textColor">?attr/colorOnSecondaryContainer</item>
+        <item name="iconTint">?attr/colorOnSecondaryContainer</item>
+        <item name="backgroundTint">?attr/colorSecondaryContainer</item>
+        <item name="rippleColor">@color/key_ripple</item>
     </style>
 
-    <style name="ThemeOverlay.CalculatorPlus.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+    <style name="Widget.CalculatorPlus.Key.Operator">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Operator</item>
+        <item name="android:textColor">?attr/colorOnPrimaryContainer</item>
+        <item name="backgroundTint">?attr/colorPrimaryContainer</item>
+        <item name="rippleColor">@color/key_ripple</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.Key.Equal">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Operator</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="rippleColor">@color/key_ripple_on_primary</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.Key.Scientific" parent="Widget.CalculatorPlus.Key.Function">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Scientific</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.Key.Memory" parent="Widget.CalculatorPlus.Key.Digit">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Scientific</item>
+        <item name="backgroundTint">?attr/colorSurfaceContainerHighest</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.Key.Inverse" parent="Widget.CalculatorPlus.Key.Scientific">
+        <item name="android:checkable">true</item>
+        <item name="android:textColor">@color/key_inverse_content</item>
+        <item name="backgroundTint">@color/key_inverse_container</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ScientificToggle" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="iconSize">28dp</item>
+    </style>
+
+    <style name="ShapeAppearance.CalculatorPlus.Key" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="ShapeAppearance.CalculatorPlus.Key.Pressed">
+        <item name="cornerSize">25%</item>
+    </style>
+
+    <!-- Toolbars -->
+    <style name="Widget.CalculatorPlus.Toolbar.Main" parent="Widget.Material3.Toolbar">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.CalculatorPlus.Toolbar.Main</item>
+    </style>
+
+    <!-- DEG/RAD is the only text action, and the accent marks it as something to tap -->
+    <style name="ThemeOverlay.CalculatorPlus.Toolbar.Main" parent="ThemeOverlay.Material3.Toolbar.Surface">
+        <item name="actionMenuTextColor">?attr/colorPrimary</item>
+        <item name="actionMenuTextAppearance">@style/TextAppearance.CalculatorPlus.ToolbarAction</item>
+    </style>
+
+    <!-- Grouped lists: one rounded card per group, rows split by a hairline of the page color -->
+    <style name="Widget.CalculatorPlus.ListGroup" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="cardCornerRadius">@dimen/list_group_radius</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ListRow" parent="">
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/space_l</item>
+        <item name="android:paddingTop">@dimen/space_m</item>
+        <item name="android:paddingEnd">@dimen/space_l</item>
+        <item name="android:paddingBottom">@dimen/space_m</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ListRow.Icon" parent="">
+        <item name="android:layout_marginEnd">@dimen/space_l</item>
+        <item name="android:background">@drawable/icon_badge</item>
+        <item name="android:padding">10dp</item>
+        <item name="tint">?attr/colorOnSecondaryContainer</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ListRow.Title" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Body1</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ListRow.Subtitle" parent="">
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Body2</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ListHeader" parent="">
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Subtitle2</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 
     <!-- Splash screen — postSplashScreenTheme transitions to the user-chosen accent at runtime.
-         Icon uses @color/textPrimary so it reads against the app background in both light (#263238
-         on white) and dark (#FFFFFF on dark) without imposing any particular accent colour. -->
+         Icon uses @color/splashIcon, which reads against the app background in both light and dark. -->
     <style name="Theme.CalculatorPlus.SplashScreen" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/background</item>
+        <item name="windowSplashScreenBackground">@color/surface</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
         <item name="android:windowSplashScreenAnimationDuration">900</item>
         <item name="postSplashScreenTheme">@style/BaseTheme</item>
@@ -145,81 +248,143 @@
         <item name="android:cursorVisible">true</item>
         <item name="android:textCursorDrawable">@drawable/expression_cursor</item>
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
-    <style name="Widget.CalculatorPlus.Switch" parent="Widget.Material3.CompoundButton.Switch">
-        <item name="materialThemeOverlay">@style/ThemeOverlay.CalculatorPlus.Switch</item>
+    <!-- No parent, so that only the font changes -->
+    <style name="Widget.CalculatorPlus.ResultDisplay" parent="">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
-    <style name="ThemeOverlay.CalculatorPlus.Switch" parent="">
-        <item name="colorOnSurface">?attr/colorOnSurface</item>
-        <item name="colorSecondary">?attr/operatorBtnColor</item>
-    </style>
-
-    <!-- Text Styles — M3 type scale parents -->
+    <!-- Text Styles — M3 type scale parents. They set fontFamily, which wins over
+         android:fontFamily, so a style that sets only the latter silently keeps the system font. -->
     <style name="TextAppearance.CalculatorPlus.Headline2" parent="TextAppearance.Material3.DisplayMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.Headline3" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.Headline4" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Headline5" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Headline6" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Subtitle1" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Subtitle2" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Body1" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Body2" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Button" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Caption" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
-    <style name="TextAppearance.CalculatorPlus.NumPad.Digit" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/colorOnSurface</item>
+    <style name="TextAppearance.CalculatorPlus.Key.Digit" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:textSize">@dimen/key_text_size</item>
     </style>
 
-    <style name="TextAppearance.CalculatorPlus.NumPad.Operator" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/colorPrimary</item>
+    <style name="TextAppearance.CalculatorPlus.Key.Operator" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:textSize">@dimen/key_operator_text_size</item>
     </style>
 
-    <style name="TextAppearance.CalculatorPlus.Overline" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
-        <item name="android:textSize">12sp</item>
+    <style name="TextAppearance.CalculatorPlus.Key.Scientific" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:textSize">@dimen/key_scientific_text_size</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.ToolbarAction" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">?attr/textPrimary</item>
+    </style>
+
+    <!-- The M3 type scale in the app font, without a color so that library views keep their own -->
+    <style name="TextAppearance.CalculatorPlus.Role.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
 </resources>

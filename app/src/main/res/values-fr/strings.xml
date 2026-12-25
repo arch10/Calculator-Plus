@@ -52,9 +52,14 @@
     <string name="privacy_policy">Politique de confidentialité</string>
     <string name="version">Version</string>
     <string name="terms_of_use">Conditions d\'utilisation</string>
-    <string name="no_history">Histoire Non</string>
-    <string name="arrow">Flèche</string>
-    <string name="clear">Dégager</string>
+    <string name="no_history">Aucun historique</string>
+    <string name="no_history_desc">Vos calculs apparaîtront ici</string>
+    <string name="scientific_keypad">Clavier scientifique</string>
+    <string name="inverse_functions">Fonctions inverses</string>
+    <string name="clear">Effacer</string>
+    <string name="clear_history">Effacer l’historique ?</string>
+    <string name="clear_history_desc">Tous les calculs enregistrés seront supprimés. Cette action est irréversible.</string>
+    <string name="delete">Supprimer</string>
     <string name="divide_by_zero">Impossible de diviser par 0</string>
     <string name="value_too_large">Valeur trop grande</string>
     <string name="domain_error">erreur de domaine</string>

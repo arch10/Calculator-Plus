@@ -11,7 +11,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:backgroundTint="?attr/colorSurface">
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -34,7 +36,6 @@
         android:id="@+id/noHistory"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
         android:visibility="gone"
         app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
 
@@ -42,29 +43,37 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:layout_margin="@dimen/space_xl"
             android:orientation="vertical">
 
-            <LinearLayout
+            <ImageView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/icon_badge"
+                android:contentDescription="@null"
+                android:padding="28dp"
+                android:src="@drawable/history"
+                app:tint="?attr/colorOnSecondaryContainer" />
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/space_xl"
+                android:gravity="center"
+                android:text="@string/no_history"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.Headline6" />
 
-                <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/history"
-                    android:contentDescription="@string/no_history" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/no_history"
-                    android:layout_gravity="center"
-                    android:layout_marginStart="@dimen/space_l"
-                    android:textColor="?attr/textPrimary"
-                    android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1" />
-            </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_sm"
+                android:gravity="center"
+                android:text="@string/no_history_desc"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.Body2"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <LinearLayout
                 android:id="@+id/noHistoryAdContainer"

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The level follows the keypad's expansion. Each chevron turns around its own center, which takes
+     the icon from "unfold more" to "unfold less". -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <rotate
+            android:drawable="@drawable/unfold_up"
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="29.17%"
+            android:toDegrees="180" />
+    </item>
+    <item>
+        <rotate
+            android:drawable="@drawable/unfold_down"
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="70.83%"
+            android:toDegrees="-180" />
+    </item>
+</layer-list>
