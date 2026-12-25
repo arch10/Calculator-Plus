@@ -12,7 +12,6 @@ import androidx.core.os.bundleOf
 import com.gigaworks.tech.calculator.BuildConfig
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.ActivitySettingsBinding
-import com.gigaworks.tech.calculator.databinding.ColorDialogBinding
 import com.gigaworks.tech.calculator.databinding.PrecisionDialogBinding
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
@@ -247,8 +246,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             binding.precisionSubtitle.text = precisionSubtitle
         }
         viewModel.accentTheme.observe(this) {
-            val accentTheme = it.name.lowercase().capitalize()
-            binding.colorSubtitle.text = accentTheme
+            binding.colorSubtitle.text = it.label
         }
         viewModel.disableAds.observe(this) {
             binding.disableAdsSwitch.isChecked = it
@@ -266,79 +264,8 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        val colorDialog = ColorDialogBinding.inflate(layoutInflater, null, false)
-        colorDialog.colorDefault.setOnClickListener {
-            checkAccentTheme(AccentTheme.BLUE, colorDialog)
-        }
-        colorDialog.colorGreen.setOnClickListener {
-            checkAccentTheme(AccentTheme.GREEN, colorDialog)
-        }
-        colorDialog.colorPurple.setOnClickListener {
-            checkAccentTheme(AccentTheme.PURPLE, colorDialog)
-        }
-        colorDialog.colorPink.setOnClickListener {
-            checkAccentTheme(AccentTheme.PINK, colorDialog)
-        }
-        colorDialog.colorRed.setOnClickListener {
-            checkAccentTheme(AccentTheme.RED, colorDialog)
-        }
-        colorDialog.colorGrey.setOnClickListener {
-            checkAccentTheme(AccentTheme.GREY, colorDialog)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            colorDialog.colorDynamic.visible(true)
-            colorDialog.colorDynamic.setOnClickListener {
-                checkAccentTheme(AccentTheme.DYNAMIC, colorDialog)
-            }
-        }
-        // the swatches carry no text, so name them the way the setting's subtitle does
-        mapOf(
-            colorDialog.colorDefault to AccentTheme.BLUE,
-            colorDialog.colorGreen to AccentTheme.GREEN,
-            colorDialog.colorPurple to AccentTheme.PURPLE,
-            colorDialog.colorPink to AccentTheme.PINK,
-            colorDialog.colorRed to AccentTheme.RED,
-            colorDialog.colorGrey to AccentTheme.GREY,
-            colorDialog.colorDynamic to AccentTheme.DYNAMIC
-        ).forEach { (swatch, accent) ->
-            swatch.contentDescription = accent.name.lowercase().capitalize()
-        }
         binding.colorCard.setOnClickListener {
-            if (colorDialog.root.parent != null) {
-                ((colorDialog.root.parent) as ViewGroup).removeView(colorDialog.root)
-            }
-            checkAccentTheme(viewModel.selectedAccentTheme, colorDialog)
-            dialog = MaterialAlertDialogBuilder(this)
-                .setView(colorDialog.root)
-                .setTitle(getString(R.string.select_accent_color))
-                .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
-                    viewModel.setAccentTheme(viewModel.selectedAccentTheme)
-                    logEvent(
-                        CHANGE_ACCENT_COLOR,
-                        bundleOf("value" to viewModel.selectedAccentTheme.name)
-                    )
-                    dialog.dismiss()
-                    val intent = arrayOfNulls<Intent>(2)
-                    intent[1] = Intent(this, SettingsActivity::class.java)
-                    intent[0] = Intent(
-                        this,
-                        MainActivity::class.java
-                    ).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivities(intent)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        overrideActivityTransition(
-                            OVERRIDE_TRANSITION_OPEN,
-                            android.R.anim.fade_in,
-                            android.R.anim.fade_out
-                        )
-                    } else {
-                        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-                    }
-                    finish()
-                }
-                .setNegativeButton(getString(R.string.cancel)) { dialog, _ ->
-                    dialog.dismiss()
-                }.show()
+            showAccentSheet(this, viewModel.accentTheme.value ?: AccentTheme.BLUE, ::applyAccent)
         }
 
         val appVersion = "${getString(R.string.version)}: ${BuildConfig.VERSION_NAME}"
@@ -535,24 +462,26 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
     }
 
-    private fun checkAccentTheme(accentTheme: AccentTheme, colorDialog: ColorDialogBinding) {
-        colorDialog.defaultCheck.visible(false)
-        colorDialog.greenCheck.visible(false)
-        colorDialog.purpleCheck.visible(false)
-        colorDialog.pinkCheck.visible(false)
-        colorDialog.redCheck.visible(false)
-        colorDialog.greyCheck.visible(false)
-        colorDialog.dynamicCheck.visible(false)
-        when (accentTheme) {
-            AccentTheme.BLUE -> colorDialog.defaultCheck.visible(true)
-            AccentTheme.GREEN -> colorDialog.greenCheck.visible(true)
-            AccentTheme.PURPLE -> colorDialog.purpleCheck.visible(true)
-            AccentTheme.PINK -> colorDialog.pinkCheck.visible(true)
-            AccentTheme.RED -> colorDialog.redCheck.visible(true)
-            AccentTheme.GREY -> colorDialog.greyCheck.visible(true)
-            AccentTheme.DYNAMIC -> colorDialog.dynamicCheck.visible(true)
+    private fun applyAccent(accent: AccentTheme) {
+        viewModel.setAccentTheme(accent)
+        logEvent(CHANGE_ACCENT_COLOR, bundleOf("value" to accent.name))
+        val intent = arrayOfNulls<Intent>(2)
+        intent[1] = Intent(this, SettingsActivity::class.java)
+        intent[0] = Intent(
+            this,
+            MainActivity::class.java
+        ).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivities(intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(
+                OVERRIDE_TRANSITION_OPEN,
+                android.R.anim.fade_in,
+                android.R.anim.fade_out
+            )
+        } else {
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
-        viewModel.selectedAccentTheme = accentTheme
+        finish()
     }
 
     private fun askUserRating() {

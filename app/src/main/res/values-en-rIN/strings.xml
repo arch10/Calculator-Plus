@@ -37,6 +37,7 @@
     <string name="dark">Dark</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="apply">Apply</string>
     <string name="general">General</string>
     <string name="smart_calculation">Smart Calculation</string>
     <string name="smart_calculation_desc">Enables auto complete equation</string>

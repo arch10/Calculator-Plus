@@ -62,6 +62,54 @@
     <color name="secondaryContainerPink">#4F3438</color>
     <color name="onSecondaryContainerPink">#FFD9DE</color>
 
+    <!-- Teal -->
+    <color name="primaryTeal">#51DBCD</color>
+    <color name="onPrimaryTeal">#003733</color>
+    <color name="primaryContainerTeal">#00504A</color>
+    <color name="onPrimaryContainerTeal">#AEEFE6</color>
+    <color name="secondaryContainerTeal">#2E3F3C</color>
+    <color name="onSecondaryContainerTeal">#D7E6E2</color>
+
+    <!-- Orange -->
+    <color name="primaryOrange">#FFB688</color>
+    <color name="onPrimaryOrange">#512400</color>
+    <color name="primaryContainerOrange">#713705</color>
+    <color name="onPrimaryContainerOrange">#FFDBC7</color>
+    <color name="secondaryContainerOrange">#4B372B</color>
+    <color name="onSecondaryContainerOrange">#F7DDCF</color>
+
+    <!-- Amber -->
+    <color name="primaryAmber">#FDBB04</color>
+    <color name="onPrimaryAmber">#402D00</color>
+    <color name="primaryContainerAmber">#5C4200</color>
+    <color name="onPrimaryContainerAmber">#FFDEA3</color>
+    <color name="secondaryContainerAmber">#443A27</color>
+    <color name="onSecondaryContainerAmber">#EFE1CA</color>
+
+    <!-- Olive -->
+    <color name="primaryOlive">#C0CF5F</color>
+    <color name="onPrimaryOlive">#2D3400</color>
+    <color name="primaryContainerOlive">#434B00</color>
+    <color name="onPrimaryContainerOlive">#E0E8A3</color>
+    <color name="secondaryContainerOlive">#3B3D2A</color>
+    <color name="onSecondaryContainerOlive">#E4E4CE</color>
+
+    <!-- Magenta -->
+    <color name="primaryMagenta">#FFACEC</color>
+    <color name="onPrimaryMagenta">#5D0056</color>
+    <color name="primaryContainerMagenta">#6A3261</color>
+    <color name="onPrimaryContainerMagenta">#FFD7F2</color>
+    <color name="secondaryContainerMagenta">#463741</color>
+    <color name="onSecondaryContainerMagenta">#F1DDE8</color>
+
+    <!-- Mono -->
+    <color name="primaryMono">#E8E8E8</color>
+    <color name="onPrimaryMono">#1F1F1F</color>
+    <color name="primaryContainerMono">#4B4B4B</color>
+    <color name="onPrimaryContainerMono">#E8E8E8</color>
+    <color name="secondaryContainerMono">#3B3B3B</color>
+    <color name="onSecondaryContainerMono">#E2E2E2</color>
+
     <!-- Splash icon color -->
     <color name="splashIcon">#FFFFFF</color>
 </resources>
