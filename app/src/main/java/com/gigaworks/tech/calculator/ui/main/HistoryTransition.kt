@@ -239,6 +239,8 @@ internal class HistoryTransition(
     // Where the layout put the view; translations do not count.
     private fun boundsOf(view: View, bounds: Rect) {
         bounds.set(0, 0, view.width, view.height)
+        // Taken off again below: a single line that is aligned to its end is scrolled very far.
+        bounds.offset(view.scrollX, view.scrollY)
         history.offsetDescendantRectToMyCoords(view, bounds)
     }
 
