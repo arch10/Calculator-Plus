@@ -5,55 +5,55 @@
     android:viewportHeight="24">
     <path
         android:pathData="M5,5H5.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M12,5H12.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M19,5H19.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M5,12H5.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M12,12H12.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M19,12H19.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M5,19H5.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M12,19H12.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M19,19H19.01"
-        android:strokeWidth="2"
+        android:strokeWidth="3"
         android:strokeColor="?attr/textPrimary"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
