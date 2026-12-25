@@ -28,6 +28,7 @@
     <string name="dark">Escuro</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancelar</string>
+    <string name="apply">Aplicar</string>
     <string name="general">Em geral</string>
     <string name="smart_calculation">inteligente Cálculo</string>
     <string name="smart_calculation_desc">Permite auto equação completa</string>

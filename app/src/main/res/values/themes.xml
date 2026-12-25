@@ -93,6 +93,60 @@
         <item name="colorOnSecondaryContainer">@color/onSecondaryContainerPink</item>
     </style>
 
+    <style name="MaterialTealTheme" parent="BaseTheme">
+        <item name="colorPrimary">@color/primaryTeal</item>
+        <item name="colorOnPrimary">@color/onPrimaryTeal</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerTeal</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerTeal</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerTeal</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerTeal</item>
+    </style>
+
+    <style name="MaterialOrangeTheme" parent="BaseTheme">
+        <item name="colorPrimary">@color/primaryOrange</item>
+        <item name="colorOnPrimary">@color/onPrimaryOrange</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerOrange</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerOrange</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerOrange</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerOrange</item>
+    </style>
+
+    <style name="MaterialAmberTheme" parent="BaseTheme">
+        <item name="colorPrimary">@color/primaryAmber</item>
+        <item name="colorOnPrimary">@color/onPrimaryAmber</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerAmber</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerAmber</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerAmber</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerAmber</item>
+    </style>
+
+    <style name="MaterialOliveTheme" parent="BaseTheme">
+        <item name="colorPrimary">@color/primaryOlive</item>
+        <item name="colorOnPrimary">@color/onPrimaryOlive</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerOlive</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerOlive</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerOlive</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerOlive</item>
+    </style>
+
+    <style name="MaterialMagentaTheme" parent="BaseTheme">
+        <item name="colorPrimary">@color/primaryMagenta</item>
+        <item name="colorOnPrimary">@color/onPrimaryMagenta</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerMagenta</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerMagenta</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerMagenta</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerMagenta</item>
+    </style>
+
+    <style name="MaterialMonoTheme" parent="BaseTheme">
+        <item name="colorPrimary">@color/primaryMono</item>
+        <item name="colorOnPrimary">@color/onPrimaryMono</item>
+        <item name="colorPrimaryContainer">@color/primaryContainerMono</item>
+        <item name="colorOnPrimaryContainer">@color/onPrimaryContainerMono</item>
+        <item name="colorSecondaryContainer">@color/secondaryContainerMono</item>
+        <item name="colorOnSecondaryContainer">@color/onSecondaryContainerMono</item>
+    </style>
+
     <!-- Dynamic: the DynamicColors overlay replaces every role above at runtime -->
     <style name="MaterialDynamicTheme" parent="BaseTheme" />
 
@@ -175,6 +229,16 @@
 
     <style name="ShapeAppearance.CalculatorPlus.Key.Pressed">
         <item name="cornerSize">25%</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.AccentPreviewKey" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">@dimen/key_inset</item>
+        <item name="android:background">@drawable/accent_preview_key</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.AccentPreview.Key</item>
     </style>
 
     <!-- Toolbars -->
@@ -339,6 +403,19 @@
         <item name="fontFamily">@font/google_sans_flex</item>
         <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.AccentPreview.Expression" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.CalculatorPlus.AccentPreview.Result" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.CalculatorPlus.AccentPreview.Key" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
     <!-- The M3 type scale in the app font, without a color so that library views keep their own -->

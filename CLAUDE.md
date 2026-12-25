@@ -148,10 +148,10 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 ## Themes & Accent Colors
 
 - **App theme** (Light/Dark/System): controlled by `AppTheme` enum, applied via `AppCompatDelegate.setDefaultNightMode()` in `MainActivity.setAppTheme()`.
-- **Accent themes** (`AccentTheme` enum): applied before `super.onCreate()` in `BaseActivity` using `setTheme(getAccentTheme(accentTheme))`. Available accents: `BLUE`, `GREEN`, `PURPLE`, `PINK`, `RED`, `GREY`, and `DYNAMIC` (Material You, Android 12+, the default there).
+- **Accent themes** (`AccentTheme` enum): applied before `super.onCreate()` in `BaseActivity` using `setTheme(getAccentTheme(accentTheme))`. Available accents: `BLUE`, `TEAL`, `GREEN`, `OLIVE`, `AMBER`, `ORANGE`, `RED`, `PINK`, `MAGENTA`, `PURPLE`, `GREY`, `MONO`, and `DYNAMIC` (Material You, Android 12+, the default there).
 - Theme must be set **before** `super.onCreate()` — changing the order will break theme application.
 - All themes and styles live in `res/values/themes.xml` only. Light and dark differ through `res/values/colors.xml` and `res/values-night/colors.xml`, so there is no night copy of the theme to keep in sync.
-- An accent overrides six roles: `colorPrimary`, `colorPrimaryContainer`, `colorSecondaryContainer` and their `colorOn*` pairs. A new accent needs those six colors in both `colors.xml` files.
+- An accent overrides six roles: `colorPrimary`, `colorPrimaryContainer`, `colorSecondaryContainer` and their `colorOn*` pairs. A new accent needs those six colors in both `colors.xml` files, a style in `themes.xml` and an `AccentTheme` entry. The picker (`ui/settings/AccentSheet.kt`) is a bottom sheet built from the enum, in enum order. `AccentPalette` reads the colors for its swatches and live preview from each accent's theme, so it needs no change.
 - **Use M3 roles (`?attr/colorPrimaryContainer`, …), never a raw `@color`**, or Dynamic Colors will not reach the view.
 
 ### Font
@@ -184,9 +184,11 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `ExpressionCursorTest.kt` | Inserting and deleting at the cursor position |
 | `CursorEvaluationTest.kt` | Results of expressions edited at the cursor, including seeded random edits |
 
+`util/AccentThemeTest.kt` checks that every accent resolves to its style and has readable colors in light and dark.
+
 Framework: **JUnit 4**. No instrumentation or UI tests exist yet.
 
-**Run tests before any PR:** `./gradlew test`. All six test files must pass.
+**Run tests before any PR:** `./gradlew test`. All tests must pass.
 
 **When adding new calculation features**, add corresponding test cases to `EvaluateUnitTest.kt` and `CalculationUnitTest.kt`.
 

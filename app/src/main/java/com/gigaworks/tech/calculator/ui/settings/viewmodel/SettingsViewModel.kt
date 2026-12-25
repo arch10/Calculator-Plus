@@ -42,8 +42,6 @@ class SettingsViewModel @Inject constructor(
     val accentTheme: LiveData<AccentTheme>
         get() = _accentTheme
 
-    var selectedAccentTheme: AccentTheme = _accentTheme.value!!
-
     private val _disableAds = MutableLiveData(getDisableAds())
     val disableAds: LiveData<Boolean>
         get() = _disableAds

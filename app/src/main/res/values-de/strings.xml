@@ -28,6 +28,7 @@
     <string name="dark">Dunkel</string>
     <string name="ok">OK</string>
     <string name="cancel">Stornieren</string>
+    <string name="apply">Anwenden</string>
     <string name="general">Allgemeines</string>
     <string name="smart_calculation">Smart-Berechnung</string>
     <string name="smart_calculation_desc">Aktiviert die automatische vollständige Gleichung</string>
