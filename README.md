@@ -1,4 +1,4 @@
-![Feature](https://user-images.githubusercontent.com/20144332/121818868-881ae200-cca7-11eb-8581-c3f8182f9105.png)
+![Calculator Plus in the light and dark theme](./docs/assets/banner.png)
 
 # Calculator Plus
 
