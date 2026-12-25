@@ -9,6 +9,7 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.regex.Pattern
 import kotlin.math.*
@@ -98,7 +99,8 @@ fun removeFromEndUntil(expression: String, condition: (Char) -> Boolean): String
 }
 
 fun formatNumber(x: BigDecimal, scale: Int): String {
-    val formatter = DecimalFormat("0.0E0")
+    // The result is parsed again, so it can't use the decimal comma of the device locale.
+    val formatter = DecimalFormat("0.0E0", DecimalFormatSymbols(Locale.US))
     formatter.roundingMode = RoundingMode.HALF_UP
     formatter.minimumFractionDigits = scale
     formatter.minimumIntegerDigits = 1
