@@ -1,12 +1,41 @@
 # Changelog
 
-## v3.3.0
+## v4.0.0
 
 ### New Features
-- **Swipe up to close the history**: the history used to be its own activity, so once it had been pulled down only back could close it. `HistoryActivity` is now `HistoryFragment`, shown by `HistoryPullDown` in the calculator's window, and follows the finger in either direction. The app bar arrow and back use the same animation
-- **The display becomes the last history entry**: while the history opens, the display shrinks into its last row, with the expression and result moving to their places (`HistoryTransition`). A long expression wraps line by line on its way (`MorphingText`). A calculation that is not saved yet gets its own "Current" row; right after `=` the display turns into the entry it just saved. Tapping an entry grows its card into the display
-- **Newest history entry at the bottom**: next to the calculator, where a swipe up closes the history straight away
-- New analytics event constant `SWIPE_HISTORY_CLOSE` (`swipe_history_close`) in `util/Constants.kt`. `HistoryFragment` logs `screen_view` itself, with `HistoryFragment` instead of `HistoryActivity` as the screen class
+- **Movable cursor**: tapping the expression places a cursor, and the number pad, scientific pad, memory recall and delete all act there (`ExpressionCursor.kt`). It keeps its place when thousands separators are re-applied, and treats function names such as `sin(` as one unit. The soft keyboard stays hidden
+- **Implicit multiplication**: `5π`, `2(3)` and `5√4` are now evaluated as products, since edits in the middle of an expression can produce them (`addImplicitMultiplication` in `Evaluate.kt`)
+- **Expandable scientific keypad**: the scientific keys open above the number pad and form one 4-column grid with it (`KeypadLayout`, `ScientificKeypad.kt`), replacing the side drawer (`CalculatorPadViewPager`) that covered the digits. A toggle in the display or a drag on the keys opens and closes it, and an inverse key switches `sin`, `cos` and `tan`. Windows shorter than 640dp get one scrolling row; landscape and tablets keep showing both pads
+- **History by swiping**: swiping down on the display opens the history and swiping up closes it, both following the finger (`HistoryPullDown`, `SwipeDetector`). `HistoryActivity` is now `HistoryFragment` in the calculator's window. The newest entry is at the bottom, next to the calculator
+- **The display becomes a history entry**: while the history opens, the display turns into its last row, and tapping an entry grows its card into the display (`HistoryTransition`). A calculation that is not saved yet gets its own "Current" row. Long expressions wrap line by line on their way (`MorphingText`)
+- **Copy and paste**: long-press the expression or result to copy, and the expression to paste (`DisplayMenu.kt`, `Clipboard.kt`). `PastedExpression.kt` turns clipboard text into an expression or rejects it
+- **Result formats**: normal, scientific, engineering or fraction (`FormatResult.kt`, `AppPreference.RESULT_FORMAT`)
+- **Decimal comma**: the decimal separator can be a point or a comma (`applyDecimalSeparator`, `AppPreference.DECIMAL_SEPARATOR`)
+- **More settings**: keep the screen on (`KEEP_SCREEN_ON`), start with a clear screen (`CLEAR_ON_START`) and choose the default keypad (`DEFAULT_KEYPAD`)
+- **Six more accent colors**: Teal, Olive, Amber, Orange, Magenta and Mono. A bottom sheet with a live preview replaces the color dialog, and nothing is saved until Apply (`AccentSheet.kt`, `AccentPalette.kt`)
+- New analytics events: `copy_calculation`, `paste_expression`, `swipe_history`, `swipe_history_close`, `change_decimal_separator`, `change_result_format`, `change_keep_screen_on`, `change_clear_on_start` and `change_default_keypad`. The history's `screen_view` now reports `HistoryFragment` instead of `HistoryActivity`
+
+### Bug Fixes
+- **Minus signs with powers, brackets and functions**: a minus was attached to the number after it before powers were solved, so `5−2^2` gave 9 instead of 1. It now applies to the whole power (`solveNegation` in `NumberFormat.kt`)
+- **Leading negative percentages**: `−10%` was read as a percentage of the zero added in front of it. It now gives `−0.1`
+- **Very small results could not be reused**: the minus in `3.0E-7` was read as an operator. It now belongs to the number
+- **Large results in locales with a decimal comma**: `2^100` was shown as `1,2676506E30`, which the app could not read back, so `=` and the memory keys rejected it. `formatNumber` no longer uses the device locale
+- **Invalid roots, logarithms and powers**: the square root of a negative number, `log(0)`, `ln(0)` and fractional powers of negative numbers now report a domain error, and `0^−1` a division by zero
+- **Memory keys**: M+ and M- used `Double` and did nothing while the memory was empty. They now use decimal arithmetic and start from zero (`Memory.kt`)
+
+### UI
+- **Material 3 tonal redesign**: rounded keys that square off while pressed, `=` as the one filled key, and a rounded display card. Settings, About, History and the licenses share one grouped list style
+- History moved from the overflow menu to the toolbar. It has a new empty state and asks before clearing everything
+- Every accent has a full set of tonal roles for light and dark; dark accents were dark blue on near-black and hard to read. One `themes.xml` replaces six overlapping copies
+- **Google Sans Flex**: the rounded font is bundled in `res/font/` instead of being requested from Play Services. Text styles set only `android:fontFamily`, which the `fontFamily` of the Material parents overrode, so labels were drawn in the system font
+- **Smoother scientific keypad**: every frame of the drag measured the whole window again. `KeypadLayout` now keeps its expanded size, so a frame only resizes the number pad and moves the scientific pad
+
+### Dependencies
+- Added `androidx.dynamicanimation:dynamicanimation` 1.1.0
+
+---
+
+## v3.3.0
 
 ### Build & Toolchain
 - **minSdk raised 23 → 24 (Android 7.0)**: `androidx.navigation` 2.10.2 and `play-services-ads` 25.5.0 both declare `minSdkVersion 24`, so manifest merging failed at 23. Android 6.0 devices no longer receive updates
