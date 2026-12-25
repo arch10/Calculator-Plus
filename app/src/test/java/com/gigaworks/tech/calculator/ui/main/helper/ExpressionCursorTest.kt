@@ -1,6 +1,8 @@
 package com.gigaworks.tech.calculator.ui.main.helper
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExpressionCursorTest {
@@ -21,6 +23,43 @@ class ExpressionCursorTest {
 
     private fun paste(marked: String, pasted: String, isPrevResult: Boolean = false) =
         handlePasteAtCursor(input(marked), pasted, isPrevResult).marked()
+
+    private fun insertResult(marked: String, result: String, isPrevResult: Boolean = false) =
+        handleResultAtCursor(input(marked), result, isPrevResult).marked()
+
+    @Test
+    fun testMissingValueAtCursor() {
+        listOf("5+|", "5−|", "5×|", "5^|", "(|", "√|", "sin(|", "5+|×3", "(5+|)").forEach {
+            assertTrue(it, isMissingValueAtCursor(input(it)))
+        }
+        listOf("|", "5|", "|5", "5+3|", "5+|3", "(5)|", "5!|", "π|", "|+3", "5+|√4").forEach {
+            assertFalse(it, isMissingValueAtCursor(input(it)))
+        }
+    }
+
+    @Test
+    fun testInsertResult() {
+        assertEquals("8|", insertResult("|", "8"))
+        assertEquals("5+8|", insertResult("5+|", "8"))
+        assertEquals("5+8|×3", insertResult("5+|×3", "8"))
+        assertEquals("5×8|", insertResult("5|", "8"))
+        assertEquals("8|", insertResult("5|", "8", isPrevResult = true))
+        assertEquals("8×(3÷4)|", insertResult("8×|", "3/4"))
+        assertEquals("2×3.0E-7|", insertResult("2×|", "3.0E-7"))
+    }
+
+    @Test
+    fun testInsertedNegativeResultStaysOneValue() {
+        assertEquals("-3|", insertResult("|", "-3"))
+        assertEquals("-3|", insertResult("8|", "-3", isPrevResult = true))
+        assertEquals("5−(-3)|", insertResult("5−|", "-3"))
+        assertEquals("5×(-3)|", insertResult("5|", "-3"))
+        assertEquals("(-3)|^2", insertResult("|^2", "-3"))
+        assertEquals("8×(-3÷4)|", insertResult("8×|", "-3/4"))
+        mapOf("5−(-3)" to "8", "5×(-3)" to "-15", "(-3)^2" to "9", "2^(-3)" to "0.125").forEach { (expression, result) ->
+            assertEquals(expression, result, roundMyAnswer(getResult(prepareExpression(expression), "DEG")))
+        }
+    }
 
     @Test
     fun testPasteInsertsAtCursor() {

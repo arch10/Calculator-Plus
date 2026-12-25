@@ -81,6 +81,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/PastedExpression.kt` | Turns clipboard text into an expression, or rejects it |
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
+| `app/src/main/java/.../ui/history/PickHistory.kt` | Returns the history entry that was picked to the calculator |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
 | `app/src/main/java/.../util/GoogleMobileAdsConsentManager.kt` | GDPR/UMP consent flow wrapper |
 
@@ -227,6 +228,7 @@ Framework: **JUnit 4**. No instrumentation or UI tests exist yet.
 
 ## Code Conventions
 
+- **Strings:** No user-visible text in code. A new string goes into every `values*/strings.xml` (`en-rIN`, `de`, `es`, `fr`, `pt`). German and Spanish address the user informally, French uses "vous".
 - **Language:** Kotlin only. No Java source files.
 - **Null safety:** Avoid `!!` — use safe calls, `let`, or `Elvis`. `AppPreference.getStringPreference` uses `!!` on SharedPreferences which is safe since defaults are always provided.
 - **Logging:** Use `logD(tag, message)` and `logE(tag, message)` from `util/Logger.kt`. These are no-ops in release builds. Do not use `Log.d`/`Log.e` directly.

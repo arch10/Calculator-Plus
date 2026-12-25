@@ -79,10 +79,6 @@ class HistoryViewModel @Inject constructor(
         return newList
     }
 
-    fun saveExpression(value: String) {
-        appPreference.setStringPreference(AppPreference.EXPRESSION, value)
-    }
-
     fun getDecimalSeparator(): DecimalSeparator {
         return appPreference.getEnumPreference(
             AppPreference.DECIMAL_SEPARATOR,

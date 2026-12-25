@@ -86,6 +86,30 @@ fun handlePasteAtCursor(
     return ExpressionInput(before + joint + after, before.length)
 }
 
+/** Whether the expression can't be finished without a value at the cursor, as in "5+" or "(". */
+fun isMissingValueAtCursor(input: ExpressionInput): Boolean {
+    val last = input.beforeCursor.lastOrNull() ?: return false
+    val next = input.afterCursor.firstOrNull()
+    val needsValue = last.isBinaryOperator() || last.isLeftUnaryOperator() || last == '('
+    return needsValue && (next == null || next.isBinaryOperator() || next == ')')
+}
+
+/** Inserts a result as one value, so a negative one gets brackets next to anything else. */
+fun handleResultAtCursor(
+    input: ExpressionInput,
+    result: String,
+    isPrevResult: Boolean
+): ExpressionInput {
+    val isAlone = input.afterCursor.isEmpty() && (isPrevResult || input.expression.isEmpty())
+    val value = resultToExpression(result)
+    val isNegative = value.first().isMinus()
+    return handlePasteAtCursor(
+        input,
+        if (isNegative && !isAlone) "($value)" else value,
+        isPrevResult
+    )
+}
+
 private fun areValuesTouching(left: String, right: String): Boolean {
     val last = left.lastOrNull() ?: return false
     val first = right.firstOrNull() ?: return false

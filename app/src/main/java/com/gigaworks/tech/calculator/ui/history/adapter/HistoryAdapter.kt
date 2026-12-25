@@ -118,9 +118,10 @@ class HistoryAdapter(
             v: View?,
             menuInfo: ContextMenu.ContextMenuInfo?
         ) {
-            menu.add(this.bindingAdapterPosition, 103, 0, R.string.copy_result)
-            menu.add(this.bindingAdapterPosition, 102, 1, R.string.share)
-            menu.add(this.bindingAdapterPosition, 101, 2, R.string.delete)
+            menu.add(this.bindingAdapterPosition, 104, 0, R.string.insert_result)
+            menu.add(this.bindingAdapterPosition, 103, 1, R.string.copy_result)
+            menu.add(this.bindingAdapterPosition, 102, 2, R.string.share)
+            menu.add(this.bindingAdapterPosition, 101, 3, R.string.delete)
         }
 
     }

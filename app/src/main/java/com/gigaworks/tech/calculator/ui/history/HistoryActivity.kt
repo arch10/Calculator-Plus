@@ -207,8 +207,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
                     viewModel.getDecimalSeparator(),
                     object : HistoryAdapter.OnHistoryClickListener {
                         override fun onHistoryClick(history: HistoryAdapterItem) {
-                            viewModel.saveExpression(removeNumberSeparator(history.expression))
-                            finish()
+                            pickHistory(history, isResultOnly = false)
                         }
                     },
                     inlineAdView.takeIf { isInlineAdLoaded }
@@ -220,6 +219,16 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
             }
             inlineAdView.takeIf { isInlineAdLoaded }?.let { attachInlineAd(it) }
         }
+    }
+
+    private fun pickHistory(history: HistoryAdapterItem, isResultOnly: Boolean) {
+        val picked = PickedHistory(
+            expression = removeNumberSeparator(history.expression),
+            result = removeNumberSeparator(history.result),
+            isResultOnly = isResultOnly
+        )
+        setResult(RESULT_OK, picked.toIntent())
+        finish()
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
@@ -256,6 +265,12 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
                 val history = (binding.rv.adapter as HistoryAdapter).getHistory(item.groupId)
                 copyCalculation(history.result, viewModel.getDecimalSeparator())
                 logEvent(COPY_CALCULATION)
+                true
+            }
+
+            104 -> {
+                val history = (binding.rv.adapter as HistoryAdapter).getHistory(item.groupId)
+                pickHistory(history, isResultOnly = true)
                 true
             }
 

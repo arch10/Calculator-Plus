@@ -36,7 +36,6 @@ import com.gigaworks.tech.calculator.databinding.ActivityMainBinding
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
-import com.gigaworks.tech.calculator.ui.history.HistoryActivity
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
@@ -89,14 +88,19 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 import androidx.core.view.isGone
+import com.gigaworks.tech.calculator.ui.history.PickHistory
+import com.gigaworks.tech.calculator.ui.history.PickedHistory
 import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.handlePasteAtCursor
+import com.gigaworks.tech.calculator.ui.main.helper.handleResultAtCursor
+import com.gigaworks.tech.calculator.ui.main.helper.isMissingValueAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.isResult
 import com.gigaworks.tech.calculator.ui.main.helper.isValue
 import com.gigaworks.tech.calculator.ui.main.helper.parsePastedExpression
 import com.gigaworks.tech.calculator.ui.main.helper.resultToExpression
 import com.gigaworks.tech.calculator.util.COPY_CALCULATION
 import com.gigaworks.tech.calculator.util.DefaultKeypad
+import com.gigaworks.tech.calculator.util.INSERT_HISTORY_RESULT
 import com.gigaworks.tech.calculator.util.PASTE_EXPRESSION
 import com.gigaworks.tech.calculator.util.copyCalculation
 import com.gigaworks.tech.calculator.util.getTextToPaste
@@ -110,6 +114,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
+    private var savedCursor: ExpressionInput? = null
+    private val pickHistory = registerForActivityResult(PickHistory(), ::usePickedHistory)
     private var appliedDefaultKeypad: DefaultKeypad? = null
     private val historyViewModel: HistoryViewModel by viewModels()
     private val historyPullDown by lazy {
@@ -486,7 +492,21 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private fun startHistoryActivity() {
         // historyPullDown has already animated to a matching frame
         val noTransition = ActivityOptionsCompat.makeCustomAnimation(this, 0, 0)
-        startActivity(Intent(this, HistoryActivity::class.java), noTransition.toBundle())
+        pickHistory.launch(Unit, noTransition)
+    }
+
+    /** Completes an expression that is waiting for a value, and replaces any other. */
+    private fun usePickedHistory(picked: PickedHistory?) {
+        if (picked == null) return
+        editExpression { input ->
+            if (picked.isResultOnly || isMissingValueAtCursor(input)) {
+                logEvent(INSERT_HISTORY_RESULT)
+                handleResultAtCursor(input, picked.result, viewModel.isPrevResult)
+            } else {
+                ExpressionInput(picked.expression, picked.expression.length)
+            }
+        }
+        viewModel.isPrevResult = false
     }
 
     /**
@@ -912,7 +932,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.numPad.decimal.text = toDisplayed(".")
         applyKeepScreenOn()
         applyDefaultKeypad()
-        setExpression(formatExpression(viewModel.getSavedExpression()))
+        restoreExpression()
+    }
+
+    private fun restoreExpression() {
+        val saved = viewModel.getSavedExpression()
+        val displayed = formatExpression(saved)
+        val cursor = savedCursor?.takeIf { it.expression == saved }?.cursor ?: saved.length
+        setExpression(displayed, toDisplayedCursor(displayed, cursor))
     }
 
     private fun applyKeepScreenOn() {
@@ -942,8 +969,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         super.onStop()
         historyPullDown.reset()
         mCurrentAnimator?.end()
-        val currentExpression = removeNumberSeparator(getExpression())
-        viewModel.saveExpression(currentExpression)
+        val input = toExpressionInput(getExpression(), getExpressionEditText().selectionEnd)
+        savedCursor = input
+        viewModel.saveExpression(input.expression)
     }
 
     override fun getViewBinding(inflater: LayoutInflater) = ActivityMainBinding.inflate(inflater)
