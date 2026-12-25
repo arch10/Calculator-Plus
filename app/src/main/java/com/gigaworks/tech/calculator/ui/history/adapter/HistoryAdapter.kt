@@ -91,15 +91,15 @@ class HistoryAdapter(
 
         fun bind(history: HistoryAdapterItem) {
             with(binding) {
-                date.visible(!history.isPrevSame)
+                date.visible(!history.isSameDayAbove)
                 date.text = history.date
                 expression.text = applyDecimalSeparator(history.expression, decimalSeparator)
                 result.text = applyDecimalSeparator(history.result, decimalSeparator)
                 val resources = root.resources
                 val outerRadius = resources.getDimension(R.dimen.list_group_radius)
                 val innerRadius = resources.getDimension(R.dimen.list_row_radius)
-                val topRadius = if (history.isPrevSame) innerRadius else outerRadius
-                val bottomRadius = if (history.isNextSame) innerRadius else outerRadius
+                val topRadius = if (history.isSameDayAbove) innerRadius else outerRadius
+                val bottomRadius = if (history.isSameDayBelow) innerRadius else outerRadius
                 card.shapeAppearanceModel = card.shapeAppearanceModel.toBuilder()
                     .setTopLeftCornerSize(topRadius)
                     .setTopRightCornerSize(topRadius)
@@ -118,6 +118,8 @@ class HistoryAdapter(
             v: View?,
             menuInfo: ContextMenu.ContextMenuInfo?
         ) {
+            // Otherwise a finger that moves while the menu is open would scroll or close the history.
+            itemView.parent?.requestDisallowInterceptTouchEvent(true)
             menu.add(this.bindingAdapterPosition, 103, 0, R.string.copy_result)
             menu.add(this.bindingAdapterPosition, 102, 1, R.string.share)
             menu.add(this.bindingAdapterPosition, 101, 2, R.string.delete)

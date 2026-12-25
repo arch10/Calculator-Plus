@@ -2,6 +2,11 @@
 
 ## v3.3.0
 
+### New Features
+- **Swipe up to close the history**: the history used to be its own activity, so once it had been pulled down only back could close it. `HistoryActivity` is now `HistoryFragment`, which `HistoryPullDown` keeps right above the calculator in the same window; both follow the finger as one sheet in either direction. The app bar arrow, back and picking an entry use the same animation
+- **Newest history entry at the bottom**: next to the calculator, where a swipe up closes the history straight away
+- New analytics event constant `SWIPE_HISTORY_CLOSE` (`swipe_history_close`) in `util/Constants.kt`. `HistoryFragment` logs `screen_view` itself, with `HistoryFragment` instead of `HistoryActivity` as the screen class
+
 ### Build & Toolchain
 - **minSdk raised 23 → 24 (Android 7.0)**: `androidx.navigation` 2.10.2 and `play-services-ads` 25.5.0 both declare `minSdkVersion 24`, so manifest merging failed at 23. Android 6.0 devices no longer receive updates
 - **compileSdk 36 → 37**: `androidx.core` 1.19.1 requires dependants to compile against API 37. `targetSdk` stays at 36, so runtime behaviour is unchanged

@@ -44,7 +44,7 @@ Clean layered architecture within a single `app` module:
 ui/           → Activities, Fragments, ViewModels, custom Views
 ├── base/     → BaseActivity<B: ViewBinding>, BaseFragment<B: ViewBinding>
 ├── main/     → MainActivity, MainViewModel, helper functions
-├── history/  → HistoryActivity, HistoryViewModel, HistoryAdapter
+├── history/  → HistoryFragment (shown inside MainActivity), HistoryViewModel, HistoryAdapter
 ├── settings/ → SettingsActivity, SettingsViewModel, SettingsHelper
 └── about/    → AboutActivity, fragments for About/Changelog/OpenSource
 
@@ -59,7 +59,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 
 **View binding:** Enabled project-wide. Every activity/fragment uses `getViewBinding(inflater)` via the generic `BaseActivity<B>` / `BaseFragment<B>` pattern. Never use `findViewById`.
 
-**Navigation:** Activity-based (no single-activity nav graph). `AboutActivity` uses Jetpack Navigation internally for its three fragments.
+**Navigation:** Activity-based (no single-activity nav graph), except for the history, which is a fragment above the calculator in `MainActivity` (see History). `AboutActivity` uses Jetpack Navigation internally for its three fragments.
 
 ---
 
@@ -79,6 +79,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/Memory.kt` | Decimal arithmetic and storage format of the memory keys |
 | `app/src/main/java/.../ui/main/helper/FormatResult.kt` | Normal, scientific, engineering and fraction results |
 | `app/src/main/java/.../ui/main/helper/PastedExpression.kt` | Turns clipboard text into an expression, or rejects it |
+| `app/src/main/java/.../ui/main/HistoryPullDown.kt` | Slides the calculator and the history as one sheet |
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
@@ -183,6 +184,12 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 - The pressed shape comes from `res/xml/key_shape.xml`; setting `cornerRadius` on a key would override it.
 - `NumPadBinding.applyAccentColors()` (`ui/main/KeypadColors.kt`) re-applies accent colors at runtime. Keep it in step with the key styles.
 
+### History
+
+- `HistoryPullDown` keeps `HistoryFragment` right above the calculator and moves both together, so one drag works in both directions. Swiping down on the display opens it; swiping up closes it wherever the list cannot scroll further down.
+- The newest entry is at the bottom (`reverseLayout`), so a swipe up right after opening closes the history. The adapter's position 0 is therefore the bottom row.
+- The fragment lives as long as `MainActivity`. Anything that should only run while the history is on screen, such as ads, belongs in `onOpened()` / `onClosed()`, not in the fragment lifecycle.
+
 ---
 
 ## Testing
@@ -200,6 +207,8 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `MemoryTest.kt` | Memory store, add and subtract |
 | `FormatResultTest.kt` | Result formats and reusing a result |
 | `PastedExpressionTest.kt` | Accepted and rejected clipboard text |
+
+`ui/history/HistoryRowsTest.kt` covers grouping the history by day, and `ui/main/HistoryPullDownTest.kt` when a swipe opens or closes it.
 
 `util/AccentThemeTest.kt` checks that every accent resolves to its style and has readable colors in light and dark.
 

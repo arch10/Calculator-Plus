@@ -1,19 +1,33 @@
 package com.gigaworks.tech.calculator.ui.history.viewmodel
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asFlow
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.gigaworks.tech.calculator.domain.History
+import com.gigaworks.tech.calculator.cache.model.toDomain
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
 import com.gigaworks.tech.calculator.repository.HistoryRepository
+import com.gigaworks.tech.calculator.ui.history.toHistoryRows
 import com.gigaworks.tech.calculator.ui.settings.helper.getDays
 import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
+
+data class HistoryList(
+    val rows: List<HistoryAdapterItem>,
+    val decimalSeparator: DecimalSeparator
+)
 
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
@@ -21,14 +35,31 @@ class HistoryViewModel @Inject constructor(
     private val historyRepository: HistoryRepository
 ) : ViewModel() {
 
-    val historyList = historyRepository.getAllHistory()
+    private val refreshes = MutableStateFlow(0)
+
+    // Formatting the dates of a long history is too slow for the main thread.
+    val historyList: LiveData<HistoryList> =
+        combine(historyRepository.getAllHistory().asFlow(), refreshes) { history, _ ->
+            HistoryList(
+                toHistoryRows(history.map { it.toDomain() }, ::getFormattedDate),
+                getDecimalSeparator()
+            )
+        }.flowOn(Dispatchers.Default).asLiveData()
 
     init {
-        val historyAutoDelete = getAutoDeleteHistory()
-        val days = historyAutoDelete.getDays()
+        deleteExpiredHistory()
+    }
+
+    /** Applies what may have changed since the list was loaded: the date and the settings. */
+    fun refresh() {
+        deleteExpiredHistory()
+        refreshes.update { it + 1 }
+    }
+
+    private fun deleteExpiredHistory() {
+        val days = getAutoDeleteHistory().getDays()
         if (days != -1) {
-            val calculateDateRange = System.currentTimeMillis() - (days * MILLI_SECONDS_IN_DAYS)
-            deleteHistoryBefore(calculateDateRange)
+            deleteHistoryBefore(System.currentTimeMillis() - (days * MILLI_SECONDS_IN_DAYS))
         }
     }
 
@@ -48,37 +79,6 @@ class HistoryViewModel @Inject constructor(
         viewModelScope.launch {
             historyRepository.deleteHistoryBefore(date)
         }
-    }
-
-    fun transformHistory(historyList: List<History>): List<HistoryAdapterItem> {
-        val newList = mutableListOf<HistoryAdapterItem>()
-        var isPrev: Boolean
-        var isNext: Boolean
-        var prevDate = ""
-        for (i in historyList.indices) {
-            val todayDate = getFormattedDate(historyList[i].date)
-            isPrev = todayDate == prevDate
-            isNext = if (i < historyList.lastIndex) {
-                getFormattedDate(historyList[i + 1].date) == todayDate
-            } else {
-                false
-            }
-            prevDate = todayDate
-            newList.add(
-                HistoryAdapterItem(
-                    todayDate,
-                    historyList[i].expression,
-                    historyList[i].result,
-                    isPrev,
-                    isNext
-                )
-            )
-        }
-        return newList
-    }
-
-    fun saveExpression(value: String) {
-        appPreference.setStringPreference(AppPreference.EXPRESSION, value)
     }
 
     fun getDecimalSeparator(): DecimalSeparator {

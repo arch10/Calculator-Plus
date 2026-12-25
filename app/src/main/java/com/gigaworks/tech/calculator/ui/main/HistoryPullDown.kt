@@ -1,109 +1,148 @@
 package com.gigaworks.tech.calculator.ui.main
 
-import android.graphics.Color
+import android.os.Bundle
 import android.os.Looper
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.graphics.drawable.toDrawable
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
+import androidx.fragment.app.FragmentContainerView
+import androidx.fragment.app.commitNow
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.gigaworks.tech.calculator.R
-import com.gigaworks.tech.calculator.cache.model.HistoryEntity
-import com.gigaworks.tech.calculator.cache.model.toDomain
-import com.gigaworks.tech.calculator.databinding.ActivityHistoryBinding
-import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
-import com.gigaworks.tech.calculator.ui.history.adapter.HistoryAdapter
-import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
-import com.gigaworks.tech.calculator.ui.view.SwipeDownLayout
-import com.gigaworks.tech.calculator.util.DecimalSeparator
-import com.google.android.material.color.MaterialColors
+import com.gigaworks.tech.calculator.ui.history.HistoryFragment
+import com.gigaworks.tech.calculator.ui.view.SwipeDetector
 
 /**
- * Slides the calculator down with the finger to uncover the history lying underneath.
+ * Keeps the history right above the calculator and slides both as one sheet: down with a finger
+ * on the calculator's display to open the history, and back up from the end of the history.
  *
- * What it uncovers is a non-interactive copy of the history screen. Once the calculator is out of
- * the way, [onOpened] starts the real screen without a transition, on top of an identical frame.
+ * Has to be created in onCreate(), after the content view is set.
  */
 class HistoryPullDown(
+    private val activity: AppCompatActivity,
     private val calculator: View,
-    private val lifecycleOwner: LifecycleOwner,
-    private val historyViewModel: HistoryViewModel,
     private val onSwipeOpen: () -> Unit,
-    private val onOpened: () -> Unit
-) : SwipeDownLayout.OnSwipeDownListener {
+    private val onSwipeClose: () -> Unit,
+    private val onSelected: (String) -> Unit
+) : HistoryFragment.Host, DefaultLifecycleObserver {
+
+    /** Where the sheet rests, or is about to come to rest. */
+    var isOpen = false
+        private set
+
+    /** Reports the drags that open the history; this object itself takes the ones closing it. */
+    val openingSwipeListener = object : SwipeDetector.OnSwipeListener {
+        override fun onSwipeStart() = startDrag()
+        override fun onSwipe(distance: Float) = drag(distance)
+        override fun onSwipeCancel() = settle(isOpening = false, velocity = 0f)
+
+        override fun onSwipeEnd(velocity: Float) {
+            val isOpening = isSwipeCompleted(calculator.translationY, velocity)
+            if (isOpening) onSwipeOpen()
+            settle(isOpening, velocity)
+        }
+    }
 
     private val density = calculator.resources.displayMetrics.density
-    private val openDistance =
-        calculator.resources.getDimension(R.dimen.swipe_down_distance)
-    private val scrim = Color.BLACK.toDrawable()
-    private val preview by lazy { createPreview() }
+    private val settleDistance = calculator.resources.getDimension(R.dimen.swipe_settle_distance)
+    private val fragmentManager = activity.supportFragmentManager
+    private val container = FragmentContainerView(activity).apply {
+        id = R.id.historyContainer
+        isVisible = false
+    }
+    private val fragment: HistoryFragment?
+        get() = fragmentManager.findFragmentById(container.id) as? HistoryFragment
 
-    private var isPreviewShown = false
     private var settleAnimation: SpringAnimation? = null
     private var dragStartOffset = 0f
-    private var history: List<HistoryEntity>? = null
-    private var isPreviewStale = false
-    private var boundDecimalSeparator: DecimalSeparator? = null
+    private var focusedView: View? = null
 
     init {
-        // the calculator relied on the window background, which would let the preview show through
-        calculator.setBackgroundColor(
-            MaterialColors.getColor(calculator, android.R.attr.colorBackground)
-        )
+        (calculator.parent as ViewGroup).addView(container, 0)
+        fragment?.host = this
+
+        val savedState = activity.savedStateRegistry
+        isOpen = savedState.consumeRestoredStateForKey(STATE_KEY)?.getBoolean(STATE_OPEN) == true
+        savedState.registerSavedStateProvider(STATE_KEY) {
+            Bundle().apply { putBoolean(STATE_OPEN, isOpen) }
+        }
+        if (isOpen) {
+            hideCalculator()
+            container.isVisible = true
+        }
+
+        activity.lifecycle.addObserver(this)
         // inflated ahead of time so the first drag does not drop frames
         Looper.myQueue().addIdleHandler {
-            if (calculator.isAttachedToWindow) preview
+            if (calculator.isAttachedToWindow) ensureFragment()
             false
         }
     }
 
     fun open() = settle(isOpening = true, velocity = 0f)
 
-    /** Puts the calculator back in place without animating. */
-    fun reset() {
-        if (!isPreviewShown) return
-        isPreviewShown = false
-        settleAnimation?.cancel()
-        settleAnimation = null
-        calculator.translationY = 0f
-        calculator.elevation = 0f
-        preview.root.isVisible = false
+    fun close() = settle(isOpening = false, velocity = 0f)
+
+    override fun onStart(owner: LifecycleOwner) {
+        if (isOpen) {
+            fragment?.onShown()
+            fragment?.onOpened()
+        }
     }
 
-    override fun onSwipeStart() {
+    override fun onStop(owner: LifecycleOwner) {
+        if (!container.isVisible) return
         settleAnimation?.cancel()
-        dragStartOffset = calculator.translationY
-        showPreview()
+        onSettled()
     }
 
-    override fun onSwipe(distance: Float) {
-        moveCalculatorTo((dragStartOffset + distance).coerceIn(0f, calculator.height.toFloat()))
+    override fun onHistorySelected(expression: String) {
+        onSelected(expression)
+        close()
     }
+
+    override fun onCloseHistory() = close()
+
+    override fun onSwipeStart() = startDrag()
+
+    override fun onSwipe(distance: Float) = drag(distance)
+
+    override fun onSwipeCancel() = settle(isOpening = true, velocity = 0f)
 
     override fun onSwipeEnd(velocity: Float) {
-        val isOpening = shouldOpenHistory(
-            distance = calculator.translationY,
-            velocity = velocity,
-            openDistance = openDistance,
-            flingVelocity = FLING_VELOCITY_DP * density
-        )
-        if (isOpening) onSwipeOpen()
-        settle(isOpening, velocity)
+        val isClosing = isSwipeCompleted(calculator.height - calculator.translationY, -velocity)
+        if (isClosing) onSwipeClose()
+        settle(isOpening = !isClosing, velocity)
     }
 
-    override fun onSwipeCancel() = settle(isOpening = false, velocity = 0f)
+    private fun startDrag() {
+        startMoving()
+        dragStartOffset = calculator.translationY
+    }
+
+    private fun drag(distance: Float) {
+        moveTo((dragStartOffset + distance).coerceIn(0f, calculator.height.toFloat()))
+    }
+
+    private fun isSwipeCompleted(distance: Float, velocity: Float) = isSwipeCompleted(
+        distance = distance,
+        velocity = velocity,
+        minDistance = settleDistance,
+        flingVelocity = FLING_VELOCITY_DP * density
+    )
 
     private fun settle(isOpening: Boolean, velocity: Float) {
+        // nothing to animate, and nothing that may be created any more
+        if (!isOpening && !container.isVisible || fragmentManager.isStateSaved) return
+        startMoving()
+        isOpen = isOpening
         val height = calculator.height.toFloat()
-        settleAnimation?.cancel()
-        showPreview()
         settleAnimation = SpringAnimation(calculator, DynamicAnimation.TRANSLATION_Y).apply {
             spring = SpringForce(if (isOpening) height else 0f)
                 .setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY)
@@ -111,107 +150,80 @@ class HistoryPullDown(
             setMinValue(0f)
             setMaxValue(height)
             setStartVelocity(velocity)
-            addUpdateListener { _, offset, _ -> updatePreview(offset) }
-            addEndListener { _, isCancelled, _, _ ->
-                if (isCancelled) return@addEndListener
-                if (isOpening) {
-                    moveCalculatorTo(height)
-                    onOpened()
-                } else {
-                    reset()
-                }
-            }
+            addUpdateListener { _, offset, _ -> moveTo(offset) }
+            addEndListener { _, isCancelled, _, _ -> if (!isCancelled) onSettled() }
             start()
         }
     }
 
-    private fun moveCalculatorTo(offset: Float) {
+    private fun startMoving() {
+        settleAnimation?.cancel()
+        settleAnimation = null
+        if (!container.isVisible) {
+            ensureFragment()
+            container.isVisible = true
+            fragment?.onShown()
+        }
+        if (calculator.isInvisible) {
+            calculator.isInvisible = false
+            focusedView?.requestFocus()
+            // its height may have changed since, or it was never moved after a rotation
+            moveTo(calculator.height.toFloat())
+        } else {
+            moveTo(calculator.translationY)
+        }
+    }
+
+    private fun moveTo(offset: Float) {
         calculator.translationY = offset
-        updatePreview(offset)
+        container.translationY = offset - calculator.height
     }
 
-    private fun updatePreview(offset: Float) {
-        val covered = 1f - (offset / calculator.height.coerceAtLeast(1)).coerceIn(0f, 1f)
-        preview.root.translationY = -covered * calculator.height * PARALLAX
-        scrim.alpha = (covered * MAX_SCRIM_ALPHA).toInt()
-    }
-
-    private fun showPreview() {
-        if (isPreviewShown) return
-        isPreviewShown = true
-        val insets = ViewCompat.getRootWindowInsets(calculator)
-            ?.getInsets(WindowInsetsCompat.Type.systemBars())
-        // mirrors HistoryActivity's setupEdgeToEdge() call
-        preview.appBar.updatePadding(top = insets?.top ?: 0)
-        preview.root.updatePadding(bottom = insets?.bottom ?: 0)
-        preview.root.isVisible = true
-        calculator.elevation = CALCULATOR_ELEVATION_DP * density
-        updatePreview(calculator.translationY)
-        bindHistory()
-    }
-
-    private fun createPreview(): ActivityHistoryBinding {
-        val container = calculator.parent as ViewGroup
-        val inflater = LayoutInflater.from(calculator.context)
-        val binding = ActivityHistoryBinding.inflate(inflater, container, false)
-        with(binding.root) {
-            isVisible = false
-            foreground = scrim
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            // shares view ids with the calculator, whose saved state it must not overwrite
-            isSaveFromParentEnabled = false
+    private fun onSettled() {
+        settleAnimation = null
+        if (isOpen) {
+            moveTo(calculator.height.toFloat())
+            hideCalculator()
+            fragment?.onOpened()
+        } else {
+            moveTo(0f)
+            container.isVisible = false
+            fragment?.onClosed()
         }
-        binding.toolbar.inflateMenu(R.menu.history_menu)
-        container.addView(binding.root, 0)
-        historyViewModel.historyList.observe(lifecycleOwner) {
-            history = it.orEmpty().take(PREVIEW_ROWS)
-            isPreviewStale = true
-            // otherwise left for the next drag, to keep this work out of the "=" animation
-            if (isPreviewShown) bindHistory()
-        }
-        return binding
     }
 
-    private fun bindHistory() {
-        val rows = history ?: return
-        val decimalSeparator = historyViewModel.getDecimalSeparator()
-        if (!isPreviewStale && decimalSeparator == boundDecimalSeparator) return
-        isPreviewStale = false
-        boundDecimalSeparator = decimalSeparator
-        preview.rv.isVisible = rows.isNotEmpty()
-        preview.noHistory.isVisible = rows.isEmpty()
-        preview.rv.swapAdapter(
-            HistoryAdapter(
-                historyViewModel.transformHistory(rows.map { it.toDomain() }),
-                decimalSeparator,
-                object : HistoryAdapter.OnHistoryClickListener {
-                    override fun onHistoryClick(history: HistoryAdapterItem) = Unit
-                }
-            ),
-            true
-        )
+    // keeps focus and screen readers off the calculator while it is out of sight
+    private fun hideCalculator() {
+        if (calculator.isInvisible) return
+        focusedView = calculator.findFocus()
+        calculator.isInvisible = true
+    }
+
+    private fun ensureFragment() {
+        if (fragment != null || fragmentManager.isStateSaved || fragmentManager.isDestroyed) return
+        val history = HistoryFragment().also { it.host = this }
+        fragmentManager.commitNow { add(container.id, history) }
     }
 
     companion object {
         private const val SETTLE_STIFFNESS = 700f
         private const val FLING_VELOCITY_DP = 400f
-        private const val PARALLAX = 0.08f
-        private const val MAX_SCRIM_ALPHA = 48
-        private const val CALCULATOR_ELEVATION_DP = 8f
-
-        // more than fits on any screen; the real screen loads the whole list
-        private const val PREVIEW_ROWS = 30
+        private const val STATE_KEY = "history_pull_down"
+        private const val STATE_OPEN = "is_open"
     }
 }
 
-/** A flick decides by its direction; a slow release decides by how far the drag got. */
-internal fun shouldOpenHistory(
+/**
+ * A flick decides by its direction; a slow release decides by how far the drag got. Both values
+ * are positive in the direction of the swipe.
+ */
+internal fun isSwipeCompleted(
     distance: Float,
     velocity: Float,
-    openDistance: Float,
+    minDistance: Float,
     flingVelocity: Float
 ): Boolean = when {
     velocity >= flingVelocity -> true
     velocity <= -flingVelocity -> false
-    else -> distance >= openDistance
+    else -> distance >= minDistance
 }

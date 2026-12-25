@@ -2,23 +2,21 @@ package com.gigaworks.tech.calculator.ui.history
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.LayoutInflater
-import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
-import androidx.activity.addCallback
-import androidx.activity.viewModels
+import androidx.fragment.app.viewModels
 import com.gigaworks.tech.calculator.R
-import com.gigaworks.tech.calculator.cache.model.toDomain
-import com.gigaworks.tech.calculator.databinding.ActivityHistoryBinding
+import com.gigaworks.tech.calculator.databinding.FragmentHistoryBinding
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
-import com.gigaworks.tech.calculator.ui.base.BaseActivity
+import com.gigaworks.tech.calculator.ui.base.BaseFragment
 import com.gigaworks.tech.calculator.ui.history.adapter.HistoryAdapter
+import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryList
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
 import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
+import com.gigaworks.tech.calculator.ui.view.SwipeDetector
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
 import com.gigaworks.tech.calculator.util.ADS_ENABLED
 import com.gigaworks.tech.calculator.util.AdPlacement
@@ -41,76 +39,103 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.firebase.Firebase
-import com.google.firebase.remoteconfig.get
-import com.google.firebase.remoteconfig.remoteConfig
+import com.google.firebase.analytics.FirebaseAnalytics
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * The history, which lies above the calculator until [Host] slides both down.
+ *
+ * It lives as long as the calculator does, so its ads are only requested while it is open.
+ */
 @AndroidEntryPoint
-class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
+class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
+
+    interface Host : SwipeDetector.OnSwipeListener {
+        fun onHistorySelected(expression: String)
+        fun onCloseHistory()
+    }
+
+    var host: Host? = null
 
     private val viewModel by viewModels<HistoryViewModel>()
-    private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
+    private var bannerAdView: AdView? = null
     private var inlineAdView: AdView? = null
     private var isInlineAdLoaded = false
+    private var isShown = false
+    private var isOpen = false
+    private var latestHistory: HistoryList? = null
+    private var boundHistory: HistoryList? = null
 
-    // defaults to false to match the layout's default state (rv visible, noHistory gone)
-    // until the first historyList emission says otherwise
-    private var isHistoryEmpty = false
-    private var isHistoryLoaded = false
+    private val isHistoryEmpty: Boolean
+        get() = boundHistory?.rows?.isEmpty() == true
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        setSupportActionBar(binding.toolbar)
-
-        setupView()
-        // enable Google ads before the observables so the list adapter can host the inline ad
-        enableAds()
-        setupObservables()
-        holdFirstFrameUntilLoaded()
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        with(binding) {
+            toolbar.inflateMenu(R.menu.history_menu)
+            toolbar.setOnMenuItemClickListener {
+                confirmClearHistory()
+                true
+            }
+            toolbar.setNavigationOnClickListener { host?.onCloseHistory() }
+            root.scrollingView = rv
+            host?.let { root.setOnSwipeListener(it) }
+        }
         setupEdgeToEdge(
             topInsetsView = binding.appBar,
             bottomInsetsView = binding.root
         )
+        // the window has usually dispatched its insets long before this view is added
+        view.requestApplyInsets()
+        viewModel.historyList.observe(viewLifecycleOwner) {
+            latestHistory = it
+            // otherwise left for the next drag, to keep this work out of the "=" animation
+            if (isShown) bindHistory()
+        }
     }
 
-    override fun onDestroy() {
-        inlineAdView?.destroy()
-        inlineAdView = null
-        super.onDestroy()
+    override fun onDestroyView() {
+        removeAds()
+        super.onDestroyView()
     }
 
-    /**
-     * The calculator is already showing a copy of this screen when it starts, so drawing an
-     * empty list before the query returns would show up as a flicker. The deadline keeps a slow
-     * or failed query from leaving the screen blank.
-     */
-    private fun holdFirstFrameUntilLoaded() {
-        val content = binding.root
-        val deadline = SystemClock.uptimeMillis() + FIRST_FRAME_TIMEOUT_MS
-        content.viewTreeObserver.addOnPreDrawListener(
-            object : ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean {
-                    val canDraw = isHistoryLoaded || SystemClock.uptimeMillis() >= deadline
-                    if (canDraw) {
-                        content.viewTreeObserver.removeOnPreDrawListener(this)
-                    }
-                    return canDraw
-                }
-            }
-        )
+    /** Called as soon as any part of the history is about to become visible. */
+    fun onShown() {
+        if (isShown) return
+        isShown = true
+        bindHistory()
+        viewModel.refresh()
     }
 
-    @Suppress("DEPRECATION") // overrideActivityTransition() requires API 34
-    override fun finish() {
-        super.finish()
-        overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_top)
+    /** Called once the history covers the whole screen. */
+    fun onOpened() {
+        if (isOpen) return
+        isOpen = true
+        logScreen("History", getClassName())
+        enableAds()
+    }
+
+    /** Called once the history is completely out of sight. */
+    fun onClosed() {
+        isShown = false
+        if (!isOpen) return
+        isOpen = false
+        logScreen("Calculator", requireActivity().getClassName())
+        removeAds()
+        binding.rv.scrollToPosition(0)
+    }
+
+    // Firebase only reports activities by itself.
+    private fun logScreen(name: String, className: String) {
+        logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
+            param(FirebaseAnalytics.Param.SCREEN_NAME, name)
+            param(FirebaseAnalytics.Param.SCREEN_CLASS, className)
+        }
     }
 
     private fun enableAds() {
-        googleMobileAdsConsentManager =
-            GoogleMobileAdsConsentManager.getInstance(applicationContext)
+        val canRequestAds =
+            GoogleMobileAdsConsentManager.getInstance(requireContext().applicationContext).canRequestAds
 
 //        val allowDisablingAds = Firebase.remoteConfig["allow_disabling_ads"].asBoolean()
 //        val localDisableAds = viewModel.getDisableAds()
@@ -123,8 +148,8 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
 
         //test ad unit id - pass "ca-app-pub-3940256099942544/6300978111" below to enable test ads
         when (val placement = resolveAdPlacement(HISTORY_INLINE_AD_ID, HISTORY_AD_ID)) {
-            is AdPlacement.Inline -> showInlineAd(placement.adUnitId)
-            is AdPlacement.BottomBanner -> showBottomBannerAd(placement.adUnitId)
+            is AdPlacement.Inline -> if (canRequestAds) showInlineAd(placement.adUnitId)
+            is AdPlacement.BottomBanner -> if (canRequestAds) showBottomBannerAd(placement.adUnitId)
             is AdPlacement.None -> {
                 logD("no ad shown: ${placement.reason}")
                 logEvent(ADS_DISABLED) {
@@ -135,16 +160,10 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
     }
 
     private fun showBottomBannerAd(adUnitId: String) {
-        if (!googleMobileAdsConsentManager.canRequestAds) {
-            return
-        }
-        binding.rv.layoutParams = binding.rv.layoutParams.apply {
-            (this as ViewGroup.MarginLayoutParams).bottomMargin =
-                resources.getDimensionPixelSize(R.dimen.banner_ad_height)
-        }
         binding.adViewContainer.visible(true)
         val adRequest = AdRequest.Builder().build()
-        val adView = AdView(this)
+        val adView = AdView(requireContext())
+        bannerAdView = adView
         adView.setAdSize(AdSize.BANNER)
         adView.adUnitId = adUnitId
         binding.adViewContainer.addView(adView)
@@ -163,10 +182,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
     }
 
     private fun showInlineAd(adUnitId: String) {
-        if (!googleMobileAdsConsentManager.canRequestAds) {
-            return
-        }
-        inlineAdView = createInlineAdView(this, adUnitId, getClassName()) { adView ->
+        inlineAdView = createInlineAdView(requireContext(), adUnitId, getClassName()) { adView ->
             isInlineAdLoaded = true
             attachInlineAd(adView)
         }
@@ -189,37 +205,51 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
         } else {
             // posted so the row is never inserted while the RecyclerView is laying out
             binding.rv.post {
+                if (inlineAdView !== adView) return@post
                 (binding.rv.adapter as? HistoryAdapter)?.showInlineAd(adView)
             }
         }
     }
 
-    private fun setupObservables() {
-        viewModel.historyList.observe(this) { historyList ->
-            isHistoryLoaded = true
-            isHistoryEmpty = historyList.isNullOrEmpty()
-            if (!isHistoryEmpty) {
-                binding.noHistory.visible(false)
-                binding.rv.visible(true)
-                val list = viewModel.transformHistory(historyList!!.map { it.toDomain() })
-                val adapter = HistoryAdapter(
-                    list,
-                    viewModel.getDecimalSeparator(),
-                    object : HistoryAdapter.OnHistoryClickListener {
-                        override fun onHistoryClick(history: HistoryAdapterItem) {
-                            viewModel.saveExpression(removeNumberSeparator(history.expression))
-                            finish()
-                        }
-                    },
-                    inlineAdView.takeIf { isInlineAdLoaded }
-                )
-                binding.rv.adapter = adapter
-            } else {
-                binding.rv.visible(false)
-                binding.noHistory.visible(true)
-            }
-            inlineAdView.takeIf { isInlineAdLoaded }?.let { attachInlineAd(it) }
+    private fun removeAds() {
+        bannerAdView?.destroy()
+        bannerAdView = null
+        binding.adViewContainer.removeAllViews()
+        binding.adViewContainer.visible(false)
+
+        inlineAdView?.destroy()
+        inlineAdView = null
+        binding.noHistoryAdContainer.removeAllViews()
+        binding.noHistoryAdContainer.visible(false)
+        if (isInlineAdLoaded) {
+            isInlineAdLoaded = false
+            // the adapter still has the row of the destroyed ad
+            binding.rv.adapter = null
+            boundHistory = null
         }
+    }
+
+    private fun bindHistory() {
+        val history = latestHistory ?: return
+        if (history == boundHistory) return
+        boundHistory = history
+        binding.noHistory.visible(isHistoryEmpty)
+        binding.rv.visible(!isHistoryEmpty)
+        // swapped instead of set so that the row views are reused
+        binding.rv.swapAdapter(
+            HistoryAdapter(
+                history.rows,
+                history.decimalSeparator,
+                object : HistoryAdapter.OnHistoryClickListener {
+                    override fun onHistoryClick(history: HistoryAdapterItem) {
+                        host?.onHistorySelected(removeNumberSeparator(history.expression))
+                    }
+                },
+                inlineAdView.takeIf { isInlineAdLoaded }
+            ),
+            true
+        )
+        inlineAdView.takeIf { isInlineAdLoaded }?.let { attachInlineAd(it) }
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {
@@ -254,7 +284,7 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
 
             103 -> {
                 val history = (binding.rv.adapter as HistoryAdapter).getHistory(item.groupId)
-                copyCalculation(history.result, viewModel.getDecimalSeparator())
+                requireContext().copyCalculation(history.result, viewModel.getDecimalSeparator())
                 logEvent(COPY_CALCULATION)
                 true
             }
@@ -263,21 +293,9 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.history_menu, menu)
-        return super.onCreateOptionsMenu(menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.history_trash -> confirmClearHistory()
-        }
-        return super.onOptionsItemSelected(item)
-    }
-
     private fun confirmClearHistory() {
         if (isHistoryEmpty) return
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.clear_history)
             .setMessage(R.string.clear_history_desc)
             .setPositiveButton(R.string.clear) { _, _ -> viewModel.clearHistory() }
@@ -285,17 +303,6 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
             .show()
     }
 
-    private fun setupView() {
-        binding.toolbar.setNavigationOnClickListener { finish() }
-        // Add back press callback
-        onBackPressedDispatcher.addCallback(this) {
-            finish()
-        }
-    }
-
-    override fun getViewBinding(inflater: LayoutInflater) = ActivityHistoryBinding.inflate(inflater)
-
-    companion object {
-        private const val FIRST_FRAME_TIMEOUT_MS = 500L
-    }
+    override fun getViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
+        FragmentHistoryBinding.inflate(inflater, container, false)
 }
