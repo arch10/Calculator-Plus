@@ -95,13 +95,12 @@ function drawHook(b) {
 
 // ---------- the answer ----------
 const ans = el('div', 'full', S), aw = ['1', 'or', '16', '?'].map(t => { const e = el('div', 'abs', ans, 'font-size:170px;letter-spacing:-.03em;line-height:1;color:#fff;white-space:nowrap'); e.textContent = t; return e; });
-const awX = [281, 443, 656, 796], sub = el('div', 'cap abs', ans, 'top:524px;font-size:78px;color:#fff'); sub.textContent = 'It adds the missing ×';
+const awX = [281, 443, 656, 796];
 const burst = Array.from({ length: 22 }, (_, i) => { const g = '+−×='[i % 4], e = glyph(confetti, g, 70 + (i * 37) % 70, ['#8FB8FF', '#FDBB04', '#ADC7FF', '#FFB2BE'][(i * 3) % 4]); return { e, a: i / 22 * TAU2 + (i % 3) * .2, v: 760 + (i * 191) % 620, r: ((i * 83) % 7 - 3) * 60 }; });
 function drawAnswer(b) { show(confetti, b >= 44 && b < 48); if (!show(ans, b >= 40 && b < 48.3)) return; const t = (b - 44) * beat, x = seg(b, 47.45, 47.75, 'in'), boom = sp(b, 44, 2.6, .45);
   aw.forEach((e, i) => { const a = sp(b, 40.05 + i * .12, 3.1, .55); let X = awX[i], Y = 335, s = lerp(.4, 1, a), r = 0, o = clamp((b - 40.05 - i * .12) / .15);
-    if (b >= 44) { if (i === 2) { X = lerp(X, 540, boom); Y = lerp(Y, 366, boom); s = lerp(1, 1.9, boom) + .05 * pulse(b); } else { const dir = i === 3 ? 1 : -1; X += dir * (i === 1 ? 1900 : 1300) * t; Y += -700 * t + 3400 * t * t; r = dir * 420 * t; s *= Math.max(0, 1 - t * .9); } }
+    if (b >= 44) { if (i === 2) { X = lerp(X, 540, boom); Y = lerp(Y, 408, boom); s = lerp(1, 2.35, boom) + .05 * pulse(b); } else { const dir = i === 3 ? 1 : -1; X += dir * (i === 1 ? 1900 : 1300) * t; Y += -700 * t + 3400 * t * t; r = dir * 420 * t; s *= Math.max(0, 1 - t * .9); } }
     else if (b > 42) s *= 1 + .05 * hit(b % 1, 0, 8); o *= 1 - x; e.style.opacity = o; e.style.left = X + 'px'; e.style.top = Y + 'px'; e.style.transform = `translate(-50%,-50%) rotate(${r}deg) scale(${s})`; show(e, !(i !== 2 && t > .7)); }); aw[2].style.zIndex = 2;
-  const v = sp(b, 44.2, 3, .6); show(sub, b > 44.2); sub.style.opacity = clamp((b - 44.2) / .2) * (1 - x); sub.style.transform = `translateY(${(1 - v) * 60}px)`;
   burst.forEach(p => { if (!show(p.e, t > 0 && t < 1.5)) return; const d = p.v * (1 - Math.exp(-3.4 * t)); p.e.style.transform = `translate(${540 + Math.cos(p.a) * d}px,${1050 + Math.sin(p.a) * d * 1.25 + 420 * t * t}px) rotate(${p.r * t}deg) scale(${spring(t, 3, .6) * clamp((1.5 - t) / .4)})`; }); }
 
 // ---------- outro ----------

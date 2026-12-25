@@ -13,7 +13,7 @@ The app really has an answer: type `8÷2(` and it writes the missing `×` itself
 - **Hook:** `8÷2(2+2)`: 1 or 16? Pick a side.
 - **Highlights:** answers before you hit `=` · the scientific pad you pull down · history on a swipe · 12 colors, light and dark
 - **Teaser halfway:** the history lists `8÷2(2+2)`, with its answer covered by a "nice try" sticker
-- **Punchline:** 16. The app adds the missing ×.
+- **Punchline:** 16.
 
 ## Identity
 Everything comes from the app's source: colors.xml / values-night, dimens, Google Sans Flex Rounded from res/font, vector icons, launcher icon,
@@ -32,7 +32,7 @@ The mix goes "underwater" while the history covers the calculator, and stops dea
 | 16–24 | 7.4–11.1 | Scientific pad | "Pull down for the science", pads merge into one grid, sin(30)×2^10 = 512 |
 | 24–32 | 11.1–14.8 | History | "Swipe down for your history", display becomes a row, "nice try" sticker, tap an entry to bring it back |
 | 32–40 | 14.8–18.5 | Colors | "12 colors. Light and dark." accent change every half beat → wall of 12 → dark wave |
-| 40–48 | 18.5–22.2 | The answer | "1 or 16?" typed in near silence, the × appears by itself, 16 lands · "It adds the missing ×" |
+| 40–48 | 18.5–22.2 | The answer | "1 or 16?" typed in near silence, the × appears by itself, 16 lands, with no explanation: the lit-up × is the clue |
 | 48–54 | 22.2–24.9 | Outro | Icon · Calculator Plus · Free on Google Play |
 
 ## Left out on purpose
