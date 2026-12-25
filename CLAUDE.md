@@ -81,6 +81,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/PastedExpression.kt` | Turns clipboard text into an expression, or rejects it |
 | `app/src/main/java/.../ui/main/HistoryPullDown.kt` | Opens and closes the history by dragging |
 | `app/src/main/java/.../ui/main/HistoryTransition.kt` | Turns the display into a history row and back |
+| `app/src/main/java/.../ui/main/MorphingText.kt` | Moves the display's texts into the lines of that row |
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
@@ -188,8 +189,9 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 ### History
 
 - `HistoryPullDown` owns the gesture and the state, `HistoryTransition` how it looks. Swiping down on the display opens it; swiping up closes it wherever the list cannot scroll further down.
-- The display turns into the last row of the history: the unfinished calculation (the "Current" row) or, right after `=`, the newest entry. Tapping an entry grows that card into the display. The real display views move while the row is hidden. With an empty display, or a list scrolled away from its end, the calculator slides out as it is.
+- The display turns into the last row of the history: the unfinished calculation (the "Current" row) or, right after `=`, the newest entry. Tapping an entry grows that card into the display. While the row is hidden, `MorphingText` draws the display's texts on their way to it: a long text is one scrolled line in the display and wrapped in the row, so it is drawn from both layouts instead of moving the views. With an empty display, or a list scrolled away from its end, the calculator slides out as it is.
 - `HistoryTransition` positions views from their layout on every frame, so it must not depend on other animations of them. `MainActivity` ends its own before the history opens.
+- A single line that is aligned to its end is scrolled by about a million pixels (`scrollX`), and `offsetDescendantRectToMyCoords` subtracts that. Use `boundsOf`, which does not.
 - The newest entry is at the bottom (`reverseLayout`), so a swipe up right after opening closes the history. The adapter's position 0 is therefore the bottom row, which is the current calculation if there is one.
 - The fragment lives as long as `MainActivity`. Anything that should only run while the history is on screen, such as ads, belongs in `onOpened()` / `onClosed()`, not in the fragment lifecycle.
 

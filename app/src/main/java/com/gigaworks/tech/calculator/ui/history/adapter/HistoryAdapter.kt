@@ -1,5 +1,6 @@
 package com.gigaworks.tech.calculator.ui.history.adapter
 
+import android.text.TextUtils
 import android.view.ContextMenu
 import android.view.LayoutInflater
 import android.view.View
@@ -101,6 +102,8 @@ class HistoryAdapter(
         fun bind(history: HistoryAdapterItem) {
             bindRow(history)
             with(binding) {
+                expression.maxLines = MAX_EXPRESSION_LINES
+                result.ellipsize = TextUtils.TruncateAt.END
                 card.setOnClickListener {
                     clickListener.onHistoryClick(history, this)
                 }
@@ -111,6 +114,9 @@ class HistoryAdapter(
         fun bindCurrent(current: HistoryAdapterItem) {
             bindRow(current)
             with(binding) {
+                // the display shows the end of a long text, so that has to be in the row as well
+                expression.maxLines = Int.MAX_VALUE
+                result.ellipsize = TextUtils.TruncateAt.START
                 card.setOnClickListener { clickListener.onCurrentClick() }
                 // nothing in the menu applies to a calculation that is not saved yet
                 card.setOnCreateContextMenuListener(null)
@@ -155,6 +161,7 @@ class HistoryAdapter(
 
     companion object {
         private const val NO_AD_POSITION = -1
+        private const val MAX_EXPRESSION_LINES = 2
         private const val VIEW_TYPE_HISTORY = 0
         private const val VIEW_TYPE_AD = 1
     }

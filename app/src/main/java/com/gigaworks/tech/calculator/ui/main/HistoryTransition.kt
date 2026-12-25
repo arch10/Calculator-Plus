@@ -1,6 +1,5 @@
 package com.gigaworks.tech.calculator.ui.main
 
-import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
@@ -12,8 +11,8 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.ActivityMainBinding
 import com.gigaworks.tech.calculator.ui.history.SharedHistoryRow
@@ -47,8 +46,6 @@ internal class HistoryTransition(
     private val displayRadius =
         calculator.resources.getDimension(R.dimen.display_corner_radius)
 
-    private var expressionColors: ColorStateList? = null
-    private var resultColors: ColorStateList? = null
     private var hiddenCard: View? = null
     private var hiddenHandle: View? = null
 
@@ -78,8 +75,6 @@ internal class HistoryTransition(
     fun begin() {
         if (isActive) return
         isActive = true
-        expressionColors = expression.textColors
-        resultColors = result.textColors
         expression.isCursorVisible = false
         // The panel takes over from the backgrounds of the two views the display consists of.
         binding.appBar.background?.mutate()?.alpha = 0
@@ -100,15 +95,15 @@ internal class HistoryTransition(
         history.alpha = 1f
         panel.set(
             0f, offset, calculator.width.toFloat(), display.bottom + offset,
-            topRadius = 0f, bottomRadius = displayRadius
+            topRadius = 0f, bottomRadius = displayRadius, texts = emptyList()
         )
         calculator.children.forEach {
             it.translationX = 0f
             it.translationY = offset
             it.alpha = 1f
         }
-        resetText(expression)
-        resetText(result)
+        expression.alpha = 1f
+        result.alpha = 1f
     }
 
     private fun morph(progress: Float, row: SharedHistoryRow, handle: View?) {
@@ -134,20 +129,19 @@ internal class HistoryTransition(
                 displayRadius,
                 corners.bottomLeftCornerSize.getCornerSize(corneredArea),
                 progress
+            ),
+            texts = listOfNotNull(
+                morph(expression, row.expression, progress),
+                row.result?.let { morph(result, it, progress) }
             )
         )
 
         binding.appBar.translationY = top
         binding.appBar.alpha = fadeOut
-        // Follows the bottom of the panel, because the texts are clipped to the display's bounds.
         display.translationY = bottom - display.bottom
-        moveText(expression, row.expression, expressionColors, progress)
-        if (row.result != null) {
-            moveText(result, row.result, resultColors, progress)
-        } else {
-            resetText(result)
-            result.alpha = fadeOut
-        }
+        // the panel draws the texts that move
+        expression.alpha = 0f
+        result.alpha = if (row.result == null) fadeOut else 0f
         binding.scientificToggle?.let {
             it.translationY = display.translationY
             it.alpha = fadeOut
@@ -162,32 +156,16 @@ internal class HistoryTransition(
         pads.forEach { it.translationY = padsOffset }
     }
 
-    /** Moves the end of the text's baseline, which is the point both texts are aligned to. */
-    private fun moveText(view: TextView, target: TextView, colors: ColorStateList?, progress: Float) {
+    private fun morph(view: TextView, target: TextView, progress: Float): MorphingText? {
         boundsOf(target, viewBounds)
-        val endX = view.width - view.totalPaddingRight
-        val baseline = view.baseline
-        val scale = lerp(1f, target.textSize / view.textSize, progress)
-        val startX = display.left + view.left + endX
-        val startY = display.top + view.top + baseline
-        val x = lerp(
-            startX.toFloat(),
-            (viewBounds.right - target.totalPaddingRight).toFloat(),
-            progress
-        )
-        val y = lerp(startY.toFloat(), (viewBounds.top + target.baseline).toFloat(), progress)
-        view.scaleX = scale
-        view.scaleY = scale
-        view.alpha = 1f
-        // scaling around the center has already moved the point by part of the way
-        view.translationX = x - startX + (scale - 1f) * (view.width / 2f - endX)
-        view.translationY =
-            y - startY + (scale - 1f) * (view.height / 2f - baseline) - display.translationY
-        if (colors != null) {
-            view.setTextColor(
-                ColorUtils.blendARGB(colors.defaultColor, target.currentTextColor, progress)
-            )
+        val to = TextPlace.of(target, viewBounds) ?: return null
+        if (!view.isVisible) {
+            // small displays have no room for the result, so it only fades in
+            val offset = (display.bottom - cardBounds.bottom).toFloat()
+            return MorphingText(to.copy(text = "", baseline = to.baseline + offset), to, progress)
         }
+        boundsOf(view, viewBounds, calculator)
+        return TextPlace.of(view, viewBounds)?.let { MorphingText(it, to, progress) }
     }
 
     /** Shows the row under the display that turned into it, so that the display can go. */
@@ -210,22 +188,12 @@ internal class HistoryTransition(
             it.translationY = 0f
             it.alpha = 1f
         }
-        resetText(expression)
-        resetText(result)
+        expression.alpha = 1f
+        result.alpha = 1f
         expression.isCursorVisible = true
         binding.appBar.background?.alpha = 255
         display.background?.alpha = 255
         panel.clear()
-    }
-
-    private fun resetText(view: TextView) {
-        view.scaleX = 1f
-        view.scaleY = 1f
-        view.translationX = 0f
-        view.translationY = 0f
-        view.alpha = 1f
-        val colors = if (view === expression) expressionColors else resultColors
-        if (colors != null && view.textColors != colors) view.setTextColor(colors)
     }
 
     private fun hideCounterparts(row: SharedHistoryRow?, handle: View?) {
@@ -237,11 +205,11 @@ internal class HistoryTransition(
     }
 
     // Where the layout put the view; translations do not count.
-    private fun boundsOf(view: View, bounds: Rect) {
+    private fun boundsOf(view: View, bounds: Rect, parent: ViewGroup = history) {
         bounds.set(0, 0, view.width, view.height)
         // Taken off again below: a single line that is aligned to its end is scrolled very far.
         bounds.offset(view.scrollX, view.scrollY)
-        history.offsetDescendantRectToMyCoords(view, bounds)
+        parent.offsetDescendantRectToMyCoords(view, bounds)
     }
 
     private class PanelDrawable(color: Int) : Drawable() {
@@ -250,18 +218,20 @@ internal class HistoryTransition(
         private val path = Path()
         private var topRadius = 0f
         private var bottomRadius = 0f
+        private var texts = emptyList<MorphingText>()
 
         fun set(
             left: Float, top: Float, right: Float, bottom: Float,
-            topRadius: Float, bottomRadius: Float
+            topRadius: Float, bottomRadius: Float, texts: List<MorphingText>
         ) {
             val isSame = rect.left == left && rect.top == top && rect.right == right &&
                     rect.bottom == bottom && this.topRadius == topRadius &&
-                    this.bottomRadius == bottomRadius
+                    this.bottomRadius == bottomRadius && this.texts == texts
             if (isSame) return
             rect.set(left, top, right, bottom)
             this.topRadius = topRadius
             this.bottomRadius = bottomRadius
+            this.texts = texts
             path.rewind()
             path.addRoundRect(
                 rect,
@@ -276,11 +246,15 @@ internal class HistoryTransition(
 
         fun clear() {
             rect.setEmpty()
+            texts = emptyList()
             path.rewind()
             invalidateSelf()
         }
 
-        override fun draw(canvas: Canvas) = canvas.drawPath(path, paint)
+        override fun draw(canvas: Canvas) {
+            canvas.drawPath(path, paint)
+            texts.forEach { it.draw(canvas, rect) }
+        }
 
         override fun setAlpha(alpha: Int) {
             paint.alpha = alpha
