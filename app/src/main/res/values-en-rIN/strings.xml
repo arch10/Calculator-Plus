@@ -61,9 +61,13 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="version">Version</string>
     <string name="terms_of_use">Terms of Use</string>
-    <string name="no_history">No History</string>
-    <string name="arrow">Arrow</string>
+    <string name="no_history">No history yet</string>
+    <string name="no_history_desc">Your calculations will show up here</string>
+    <string name="scientific_keypad">Scientific keypad</string>
     <string name="clear">Clear</string>
+    <string name="clear_history">Clear history?</string>
+    <string name="clear_history_desc">This deletes every saved calculation. It can’t be undone.</string>
+    <string name="delete">Delete</string>
     <string name="choose_theme">Choose theme</string>
     <string name="choose_number_separator">Choose number separator</string>
     <string name="set_answer_precision">Set answer precision</string>

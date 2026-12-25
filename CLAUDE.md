@@ -148,9 +148,18 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 ## Themes & Accent Colors
 
 - **App theme** (Light/Dark/System): controlled by `AppTheme` enum, applied via `AppCompatDelegate.setDefaultNightMode()` in `MainActivity.setAppTheme()`.
-- **Accent themes** (`AccentTheme` enum): applied before `super.onCreate()` in `MainActivity` using `setTheme(getAccentTheme(accentTheme))`. Available accents: `BLUE`, `GREEN`, `ORANGE`, `PURPLE`, `RED`, `TEAL`, `YELLOW`.
+- **Accent themes** (`AccentTheme` enum): applied before `super.onCreate()` in `BaseActivity` using `setTheme(getAccentTheme(accentTheme))`. Available accents: `BLUE`, `GREEN`, `PURPLE`, `PINK`, `RED`, `GREY`, and `DYNAMIC` (Material You, Android 12+, the default there).
 - Theme must be set **before** `super.onCreate()` — changing the order will break theme application.
-- Accent theme styles are defined in `res/values/themes.xml` and night variants in `res/values-night/themes.xml`.
+- All themes and styles live in `res/values/themes.xml` only. Light and dark differ through `res/values/colors.xml` and `res/values-night/colors.xml`, so there is no night copy of the theme to keep in sync.
+- An accent overrides six roles: `colorPrimary`, `colorPrimaryContainer`, `colorSecondaryContainer` and their `colorOn*` pairs. A new accent needs those six colors in both `colors.xml` files.
+- **Use M3 roles (`?attr/colorPrimaryContainer`, …), never a raw `@color`**, or Dynamic Colors will not reach the view.
+
+### Keypad
+
+- Keys use the `Widget.CalculatorPlus.Key.*` styles (`Digit`, `Function`, `Operator`, `Equal`, `Scientific`, `Memory`). Text sizes and gaps are dimens (`key_*`), overridden per screen size — do not set them in layouts.
+- The gap between keys is a `MaterialButton` inset, not a margin, so touch targets stay contiguous.
+- The pressed shape comes from `res/xml/key_shape.xml`; setting `cornerRadius` on a key would override it.
+- `NumPadBinding.applyAccentColors()` (`ui/main/KeypadColors.kt`) re-applies accent colors at runtime. Keep it in step with the key styles.
 
 ---
 

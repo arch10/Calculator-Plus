@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="button_corner_radius">0dp</dimen>
     <dimen name="space_sm">4dp</dimen>
     <dimen name="space_m">8dp</dimen>
     <dimen name="space_l">16dp</dimen>
@@ -8,7 +7,18 @@
     <dimen name="space_xxl">32dp</dimen>
     <dimen name="space_xxxl">40dp</dimen>
     <dimen name="space_xxxxl">48dp</dimen>
+    <!-- The scientific panel overlaps the numpad by this much, leaving its handle visible.
+         num_pad_padding_end keeps the keys clear of that handle. -->
     <dimen name="pad_page_margin">-24dp</dimen>
+    <dimen name="num_pad_padding">6dp</dimen>
+    <dimen name="num_pad_padding_end">28dp</dimen>
+    <dimen name="key_inset">3dp</dimen>
+    <dimen name="key_text_size">24sp</dimen>
+    <dimen name="key_operator_text_size">28sp</dimen>
+    <dimen name="key_scientific_text_size">16sp</dimen>
+    <dimen name="display_corner_radius">28dp</dimen>
+    <dimen name="list_group_radius">24dp</dimen>
+    <dimen name="list_row_radius">4dp</dimen>
     <dimen name="banner_ad_height">50dp</dimen>
     <dimen name="swipe_down_distance">48dp</dimen>
 </resources>

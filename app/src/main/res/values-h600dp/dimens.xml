@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="key_inset">4dp</dimen>
+    <dimen name="key_text_size">30sp</dimen>
+    <dimen name="key_operator_text_size">34sp</dimen>
+</resources>

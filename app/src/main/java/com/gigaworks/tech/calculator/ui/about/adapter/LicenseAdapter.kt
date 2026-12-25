@@ -35,7 +35,7 @@ class LicenseAdapter(
                 library.text = license.libraryName
                 libraryOwner.text = license.owner
                 licenseType.text = license.name
-                root.setOnClickListener {
+                card.setOnClickListener {
                     clickListener.onLicenseClick(license)
                 }
             }

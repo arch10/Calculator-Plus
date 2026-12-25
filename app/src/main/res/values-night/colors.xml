@@ -1,39 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#174EA6</color>
-    <color name="primaryDark">#1F41B6</color>
-    <color name="primaryLight">#2f9ef8</color>
-    <color name="surface">#2D3033</color>
-    <color name="background">#202124</color>
-    <color name="border">#3E3E3E</color>
-    <color name="clear">#424547</color>
-    <color name="textPrimary">#FFFFFF</color>
-    <color name="textSecondary">#E1E1E1</color>
-    <color name="textAccent">#3A444A</color>
-    <color name="textDisable">#9AA0A6</color>
-    <color name="error">#E75E65</color>
-    <color name="numPadPrimary">#202124</color>
-    <color name="surfaceContainerHigh">#202124</color>
+    <!-- Neutral roles, shared by every static accent -->
+    <color name="surface">#121316</color>
+    <color name="surfaceContainerLowest">#0D0E11</color>
+    <color name="surfaceContainerLow">#1A1C1E</color>
+    <color name="surfaceContainer">#1E2022</color>
+    <color name="surfaceContainerHigh">#292A2D</color>
+    <color name="surfaceContainerHighest">#333538</color>
+    <color name="onSurface">#E3E2E6</color>
+    <color name="onSurfaceVariant">#C3C6CF</color>
+    <color name="outline">#8D9199</color>
+    <color name="outlineVariant">#43474E</color>
+    <color name="error">#FFB4AB</color>
+    <color name="onError">#690005</color>
 
-    <!-- Material Green Theme -->
-    <color name="primaryGreen">#388E3C</color>
-    <color name="primaryGreenVariant">#66BB6A</color>
+    <!-- Blue (default) -->
+    <color name="primary">#ADC7FF</color>
+    <color name="onPrimary">#002E68</color>
+    <color name="primaryContainer">#1B4586</color>
+    <color name="onPrimaryContainer">#D8E2FF</color>
+    <color name="secondaryContainer">#333B4D</color>
+    <color name="onSecondaryContainer">#DBE2F9</color>
 
-    <!-- Material Red Theme -->
-    <color name="primaryRed">#d32f2f</color>
-    <color name="primaryRedVariant">#ef5350</color>
+    <!-- Green -->
+    <color name="primaryGreen">#78DC77</color>
+    <color name="onPrimaryGreen">#00390A</color>
+    <color name="primaryContainerGreen">#14521A</color>
+    <color name="onPrimaryContainerGreen">#B0F3A9</color>
+    <color name="secondaryContainerGreen">#303F2E</color>
+    <color name="onSecondaryContainerGreen">#D5E8CF</color>
 
-    <!-- Material Purple Theme -->
-    <color name="primaryPurple">#512DA8</color>
-    <color name="primaryPurpleVariant">#7E57C2</color>
+    <!-- Red -->
+    <color name="primaryRed">#FFB4A9</color>
+    <color name="onPrimaryRed">#690002</color>
+    <color name="primaryContainerRed">#7A2E26</color>
+    <color name="onPrimaryContainerRed">#FFDAD5</color>
+    <color name="secondaryContainerRed">#513430</color>
+    <color name="onSecondaryContainerRed">#FFDAD5</color>
 
-    <!-- Material Grey Theme -->
-    <color name="primaryGrey">#455A64</color>
-    <color name="primaryGreyVariant">#78909C</color>
+    <!-- Purple -->
+    <color name="primaryPurple">#D3BBFF</color>
+    <color name="onPrimaryPurple">#3F008D</color>
+    <color name="primaryContainerPurple">#523881</color>
+    <color name="onPrimaryContainerPurple">#EBDDFF</color>
+    <color name="secondaryContainerPurple">#3F384C</color>
+    <color name="onSecondaryContainerPurple">#E9DEF8</color>
 
-    <!-- Material Pink Theme -->
-    <color name="primaryPink">#C2185B</color>
-    <color name="primaryPinkVariant">#EC407A</color>
+    <!-- Grey -->
+    <color name="primaryGrey">#B1CAD8</color>
+    <color name="onPrimaryGrey">#1B343E</color>
+    <color name="primaryContainerGrey">#3B4950</color>
+    <color name="onPrimaryContainerGrey">#D6E5ED</color>
+    <color name="secondaryContainerGrey">#373C3F</color>
+    <color name="onSecondaryContainerGrey">#DFE3E7</color>
+
+    <!-- Pink -->
+    <color name="primaryPink">#FFB2BE</color>
+    <color name="onPrimaryPink">#660025</color>
+    <color name="primaryContainerPink">#792C3E</color>
+    <color name="onPrimaryContainerPink">#FFD9DE</color>
+    <color name="secondaryContainerPink">#4F3438</color>
+    <color name="onSecondaryContainerPink">#FFD9DE</color>
 
     <!-- Splash icon color -->
     <color name="splashIcon">#FFFFFF</color>

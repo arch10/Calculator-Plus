@@ -7,6 +7,7 @@ import android.animation.ArgbEvaluator
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -83,7 +84,6 @@ import com.google.firebase.remoteconfig.remoteConfig
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isGone
 
 
@@ -308,53 +308,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             minus.setOnClickListener(buttonClick)
         }
 
-        // Resolve colorPrimary at runtime so it correctly reflects the active accent theme
-        // on all devices/modes — XML inflate-time resolution can diverge on some Android 16 builds.
-        // colorPrimary is declared by AppCompat, not Material — material 1.13.0 dropped it
-        // from its own R class, so referencing it via the Material R crashes at runtime.
-        val accentColor = MaterialColors.getColor(
-            binding.root,
-            androidx.appcompat.R.attr.colorPrimary,
-            android.graphics.Color.BLUE
-        )
-        binding.scientificPad.arrowFrame.setBackgroundColor(accentColor)
-        binding.clearView.setBackgroundColor(
+        binding.numPad.applyAccentColors()
+        binding.clearView.backgroundTintList = ColorStateList.valueOf(
             MaterialColors.getColor(
                 binding.root,
-                R.attr.clearColor,
-                accentColor
+                com.google.android.material.R.attr.colorPrimaryContainer
             )
         )
-        with(binding.numPad) {
-            divide.setTextColor(accentColor)
-            multiply.setTextColor(accentColor)
-            plus.setTextColor(accentColor)
-            minus.setTextColor(accentColor)
-            equal.setTextColor(accentColor)
-
-            val onSurface = MaterialColors.getColor(
-                binding.root,
-                com.google.android.material.R.attr.colorOnSurface,
-                android.graphics.Color.BLACK
-            )
-            val surfaceHigh = MaterialColors.getColor(
-                binding.root,
-                com.google.android.material.R.attr.colorSurfaceContainerHigh,
-                android.graphics.Color.LTGRAY
-            )
-            val rippleColor = android.graphics.Color.argb(
-                31,
-                android.graphics.Color.red(onSurface),
-                android.graphics.Color.green(onSurface),
-                android.graphics.Color.blue(onSurface)
-            )
-            delete.background = android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(rippleColor),
-                surfaceHigh.toDrawable(),
-                android.graphics.Color.WHITE.toDrawable()
-            )
-            delete.imageTintList = android.content.res.ColorStateList.valueOf(accentColor)
-        }
 
         //scientific Pad
         with(binding.scientificPad) {
@@ -482,8 +442,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             }
         }
 
+        // the handle peeks out over the numpad, so it works as a button as well as a drag target
+        binding.calculatorPadViewPager?.let { pager ->
+            binding.scientificPad.arrowFrame?.setOnClickListener {
+                it.performAppHapticFeedback(viewModel.getHapticFeedback())
+                pager.currentItem = if (pager.currentItem == 0) 1 else 0
+            }
+        }
+
         binding.calculatorPadViewPager?.addScientificPadStateChangeListener {
-            binding.scientificPad.arrow.animate().rotationBy(180F).setDuration(300).start()
+            binding.scientificPad.arrow?.animate()?.rotationBy(180F)?.setDuration(300)?.start()
         }
 
         binding.resultPad.root.setOnSwipeDownListener(historyPullDown)
@@ -604,9 +572,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         if (binding.calculatorPadViewPager?.currentItem == 1) {
             binding.calculatorPadViewPager?.currentItem = 0
         }
-        val primaryColor = MaterialColors.getColor(this, R.attr.operatorBtnColor, 0)
-        val onPrimaryColor = MaterialColors.getColor(this, R.attr.textAccent, 0)
-        val surfaceColor = MaterialColors.getColor(this, R.attr.numPadPrimary, 0)
+        val primaryColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0)
+        val onPrimaryColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary, 0)
+        val surfaceColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0)
         val onSurfaceColor = MaterialColors.getColor(this, R.attr.textPrimary, 0)
 
         val tapTargetSequence = TapTargetSequence(this)

@@ -11,7 +11,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:backgroundTint="?attr/colorSurface">
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
@@ -26,7 +28,6 @@
         android:id="@+id/profileView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?android:attr/colorBackground"
         app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
 
         <LinearLayout
@@ -62,254 +63,217 @@
                 android:layout_marginEnd="@dimen/space_l"
                 android:gravity="center"
                 android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-                android:textColor="?attr/textSecondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Version: 3.0.0" />
 
             <!-- Hidden: What's New — kept for changelog navigation -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CalculatorPlus.ListGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_l"
                 android:layout_marginTop="@dimen/space_xl"
                 android:layout_marginEnd="@dimen/space_l"
-                android:visibility="gone"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:strokeWidth="0dp">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/whatsNewCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="72dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <TextView
-                        android:id="@+id/whatsNew"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginStart="@dimen/space_l"
-                        android:layout_marginEnd="@dimen/space_l"
-                        android:gravity="center_vertical"
-                        android:text="@string/whats_new"
-                        android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-                        android:textColor="?attr/textPrimary"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Navigation items grouped like settings cards -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_l"
-                android:layout_marginTop="@dimen/space_xl"
-                android:layout_marginEnd="@dimen/space_l"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:strokeWidth="0dp">
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Join Beta -->
-                    <androidx.constraintlayout.widget.ConstraintLayout
+                    <LinearLayout
+                        android:id="@+id/whatsNewCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/star" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/whats_new" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.CalculatorPlus.ListGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_l"
+                android:layout_marginTop="@dimen/space_xxl"
+                android:layout_marginEnd="@dimen/space_l">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
                         android:id="@+id/betaCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
                         android:layout_width="match_parent"
-                        android:layout_height="72dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:layout_height="wrap_content">
 
-                        <TextView
-                            android:id="@+id/beta"
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/flask" />
+
+                        <LinearLayout
                             android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="bottom"
-                            android:text="@string/join_beta"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-                            android:textColor="?attr/textPrimary"
-                            app:layout_constraintBottom_toTopOf="@id/betaSubtitle"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/betaSubtitle"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="top"
-                            android:paddingTop="2dp"
-                            android:text="@string/join_beta_desc"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body2"
-                            android:textColor="?attr/textDisable"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/beta" />
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/join_beta" />
 
-                    </androidx.constraintlayout.widget.ConstraintLayout>
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/join_beta_desc" />
+                        </LinearLayout>
+
+                    </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="@dimen/space_l"
-                        android:layout_marginEnd="@dimen/space_l"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:layout_height="2dp"
+                        android:background="?attr/colorSurface" />
 
-                    <!-- Open Source Licenses -->
-                    <androidx.constraintlayout.widget.ConstraintLayout
+                    <LinearLayout
                         android:id="@+id/openSourceCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
                         android:layout_width="match_parent"
-                        android:layout_height="72dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:layout_height="wrap_content">
 
-                        <TextView
-                            android:id="@+id/openSource"
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/code" />
+
+                        <LinearLayout
                             android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="bottom"
-                            android:text="@string/open_source"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-                            android:textColor="?attr/textPrimary"
-                            app:layout_constraintBottom_toTopOf="@id/openSourceSubtitle"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/openSourceSubtitle"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="top"
-                            android:paddingTop="2dp"
-                            android:text="@string/open_source_desc"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body2"
-                            android:textColor="?attr/textDisable"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/openSource" />
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/open_source" />
 
-                    </androidx.constraintlayout.widget.ConstraintLayout>
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/open_source_desc" />
+                        </LinearLayout>
+
+                    </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="@dimen/space_l"
-                        android:layout_marginEnd="@dimen/space_l"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:layout_height="2dp"
+                        android:background="?attr/colorSurface" />
 
-                    <!-- Privacy Policy -->
-                    <androidx.constraintlayout.widget.ConstraintLayout
+                    <LinearLayout
                         android:id="@+id/privacyCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
                         android:layout_width="match_parent"
-                        android:layout_height="72dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:layout_height="wrap_content">
 
-                        <TextView
-                            android:id="@+id/privacy"
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/shield" />
+
+                        <LinearLayout
                             android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="bottom"
-                            android:text="@string/privacy_policy"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-                            android:textColor="?attr/textPrimary"
-                            app:layout_constraintBottom_toTopOf="@id/privacySubtitle"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/privacySubtitle"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="top"
-                            android:paddingTop="2dp"
-                            android:text="@string/privacy_policy_desc"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body2"
-                            android:textColor="?attr/textDisable"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/privacy" />
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/privacy_policy" />
 
-                    </androidx.constraintlayout.widget.ConstraintLayout>
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/privacy_policy_desc" />
+                        </LinearLayout>
+
+                    </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="@dimen/space_l"
-                        android:layout_marginEnd="@dimen/space_l"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:layout_height="2dp"
+                        android:background="?attr/colorSurface" />
 
-                    <!-- Terms of Use -->
-                    <androidx.constraintlayout.widget.ConstraintLayout
+                    <LinearLayout
                         android:id="@+id/termsCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
                         android:layout_width="match_parent"
-                        android:layout_height="72dp"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:layout_height="wrap_content">
 
-                        <TextView
-                            android:id="@+id/terms"
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/document" />
+
+                        <LinearLayout
                             android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="bottom"
-                            android:text="@string/terms_of_use"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-                            android:textColor="?attr/textPrimary"
-                            app:layout_constraintBottom_toTopOf="@id/termsSubtitle"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/termsSubtitle"
-                            android:layout_width="0dp"
-                            android:layout_height="0dp"
-                            android:layout_marginStart="@dimen/space_l"
-                            android:layout_marginEnd="@dimen/space_l"
-                            android:gravity="top"
-                            android:paddingTop="2dp"
-                            android:text="@string/terms_of_use_desc"
-                            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body2"
-                            android:textColor="?attr/textDisable"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/terms" />
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/terms_of_use" />
 
-                    </androidx.constraintlayout.widget.ConstraintLayout>
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/terms_of_use_desc" />
+                        </LinearLayout>
 
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

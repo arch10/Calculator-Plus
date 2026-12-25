@@ -52,9 +52,13 @@
     <string name="privacy_policy">Política de Privacidade</string>
     <string name="version">Versão</string>
     <string name="terms_of_use">Termos de uso</string>
-    <string name="no_history">No History</string>
-    <string name="arrow">Seta</string>
-    <string name="clear">Claro</string>
+    <string name="no_history">Ainda não há histórico</string>
+    <string name="no_history_desc">Seus cálculos aparecerão aqui</string>
+    <string name="scientific_keypad">Teclado científico</string>
+    <string name="clear">Limpar</string>
+    <string name="clear_history">Limpar histórico?</string>
+    <string name="clear_history_desc">Todos os cálculos salvos serão excluídos. Esta ação não pode ser desfeita.</string>
+    <string name="delete">Excluir</string>
     <string name="divide_by_zero">não pode dividir por 0</string>
     <string name="value_too_large">Valor muito grande</string>
     <string name="domain_error">erro de domínio</string>

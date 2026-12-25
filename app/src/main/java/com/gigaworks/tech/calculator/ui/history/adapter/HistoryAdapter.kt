@@ -6,6 +6,7 @@ import android.view.View
 import android.view.View.OnCreateContextMenuListener
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.HistoryAdItemBinding
 import com.gigaworks.tech.calculator.databinding.HistoryItemBinding
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
@@ -88,14 +89,24 @@ class HistoryAdapter(
         fun bind(history: HistoryAdapterItem) {
             with(binding) {
                 date.visible(!history.isPrevSame)
-                border.visible(!history.isNextSame)
                 date.text = history.date
                 expression.text = history.expression
                 result.text = history.result
-                root.setOnClickListener {
+                val resources = root.resources
+                val outerRadius = resources.getDimension(R.dimen.list_group_radius)
+                val innerRadius = resources.getDimension(R.dimen.list_row_radius)
+                val topRadius = if (history.isPrevSame) innerRadius else outerRadius
+                val bottomRadius = if (history.isNextSame) innerRadius else outerRadius
+                card.shapeAppearanceModel = card.shapeAppearanceModel.toBuilder()
+                    .setTopLeftCornerSize(topRadius)
+                    .setTopRightCornerSize(topRadius)
+                    .setBottomLeftCornerSize(bottomRadius)
+                    .setBottomRightCornerSize(bottomRadius)
+                    .build()
+                card.setOnClickListener {
                     clickListener.onHistoryClick(history)
                 }
-                root.setOnCreateContextMenuListener(this@HistoryViewHolder)
+                card.setOnCreateContextMenuListener(this@HistoryViewHolder)
             }
         }
 
@@ -104,8 +115,8 @@ class HistoryAdapter(
             v: View?,
             menuInfo: ContextMenu.ContextMenuInfo?
         ) {
-            menu.add(this.bindingAdapterPosition, 102, 0, "Share")
-            menu.add(this.bindingAdapterPosition, 101, 1, "Delete")
+            menu.add(this.bindingAdapterPosition, 102, 0, R.string.share)
+            menu.add(this.bindingAdapterPosition, 101, 1, R.string.delete)
         }
 
     }

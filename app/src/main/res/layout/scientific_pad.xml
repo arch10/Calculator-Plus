@@ -3,7 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@drawable/scientific_panel"
+    android:paddingStart="0dp"
+    android:paddingTop="@dimen/num_pad_padding"
+    android:paddingEnd="@dimen/num_pad_padding"
+    android:paddingBottom="@dimen/num_pad_padding"
     xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -17,11 +21,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/sin"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="sin"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintEnd_toStartOf="@id/cos"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -29,11 +32,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cos"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="cos"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintEnd_toStartOf="@id/tan"
             app:layout_constraintStart_toEndOf="@id/sin"
             app:layout_constraintTop_toTopOf="parent"
@@ -41,11 +43,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/tan"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="tan"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/cos"
             app:layout_constraintTop_toTopOf="parent"
@@ -63,11 +64,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/asin"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="sin⁻¹"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/acos"
             app:layout_constraintStart_toStartOf="parent"
@@ -75,11 +75,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/acos"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="cos⁻¹"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/atan"
             app:layout_constraintStart_toEndOf="@id/asin"
@@ -87,11 +86,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/atan"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="tan⁻¹"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/acos"
@@ -109,11 +107,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/exponential"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="e"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/log"
             app:layout_constraintStart_toStartOf="parent"
@@ -121,11 +118,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/log"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="log"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/naturalLog"
             app:layout_constraintStart_toEndOf="@id/exponential"
@@ -133,11 +129,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/naturalLog"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="ln"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/pi"
             app:layout_constraintStart_toEndOf="@id/log"
@@ -145,11 +140,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pi"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="π"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/naturalLog"
@@ -167,11 +161,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/factorial"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="!"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/squareRoot"
             app:layout_constraintStart_toStartOf="parent"
@@ -179,11 +172,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/squareRoot"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="√"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/cubeRoot"
             app:layout_constraintStart_toEndOf="@id/factorial"
@@ -191,11 +183,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cubeRoot"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="∛"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/power"
             app:layout_constraintStart_toEndOf="@id/squareRoot"
@@ -203,11 +194,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/power"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Scientific"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="^"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/cubeRoot"
@@ -225,11 +215,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/memoryStore"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Memory"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="MS"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/memoryRestore"
             app:layout_constraintStart_toStartOf="parent"
@@ -237,11 +226,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/memoryRestore"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Memory"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="MR"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/memoryAdd"
             app:layout_constraintStart_toEndOf="@id/memoryStore"
@@ -249,11 +237,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/memoryAdd"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Memory"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="M+"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toStartOf="@id/memorySub"
             app:layout_constraintStart_toEndOf="@id/memoryRestore"
@@ -261,11 +248,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/memorySub"
-            style="@style/Widget.CalculatorPlus.NumPad.Secondary"
+            style="@style/Widget.CalculatorPlus.Key.Memory"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:text="M-"
-            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/memoryAdd"
@@ -274,21 +260,21 @@
 
     <FrameLayout
         android:id="@+id/arrowFrame"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        android:layout_width="24dp"
+        android:layout_height="0dp"
+        android:contentDescription="@string/scientific_keypad"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:background="?attr/colorPrimary">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/arrow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/chevron_left"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_gravity="center"
-            app:tint="?attr/colorOnPrimary"
-            android:contentDescription="@string/arrow" />
+            android:contentDescription="@null"
+            android:src="@drawable/chevron_left"
+            app:tint="?attr/colorPrimary" />
     </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

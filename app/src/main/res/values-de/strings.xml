@@ -52,9 +52,13 @@
     <string name="privacy_policy">Datenschutz-Bestimmungen</string>
     <string name="version">Ausführung</string>
     <string name="terms_of_use">Nutzungsbedingungen</string>
-    <string name="no_history">keine Geschichte</string>
-    <string name="arrow">Pfeil</string>
-    <string name="clear">klar</string>
+    <string name="no_history">Noch kein Verlauf</string>
+    <string name="no_history_desc">Deine Berechnungen erscheinen hier</string>
+    <string name="scientific_keypad">Wissenschaftliche Tasten</string>
+    <string name="clear">Löschen</string>
+    <string name="clear_history">Verlauf löschen?</string>
+    <string name="clear_history_desc">Alle gespeicherten Berechnungen werden gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="delete">Löschen</string>
     <string name="divide_by_zero">Kann nicht teilen von 0</string>
     <string name="value_too_large">Wert zu groß</string>
     <string name="domain_error">Bereichsfehler</string>
