@@ -22,11 +22,13 @@ import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
 import com.gigaworks.tech.calculator.util.ADS_ENABLED
 import com.gigaworks.tech.calculator.util.AdPlacement
+import com.gigaworks.tech.calculator.util.COPY_CALCULATION
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.HISTORY_AD_ID
 import com.gigaworks.tech.calculator.util.HISTORY_INLINE_AD_ID
 import com.gigaworks.tech.calculator.util.INLINE_ADS_ENABLED
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
+import com.gigaworks.tech.calculator.util.copyCalculation
 import com.gigaworks.tech.calculator.util.createInlineAdView
 import com.gigaworks.tech.calculator.util.getClassName
 import com.gigaworks.tech.calculator.util.logAdSource
@@ -247,6 +249,13 @@ class HistoryActivity : BaseActivity<ActivityHistoryBinding>() {
                         getString(R.string.choose)
                     )
                 )
+                true
+            }
+
+            103 -> {
+                val history = (binding.rv.adapter as HistoryAdapter).getHistory(item.groupId)
+                copyCalculation(history.result, viewModel.getDecimalSeparator())
+                logEvent(COPY_CALCULATION)
                 true
             }
 

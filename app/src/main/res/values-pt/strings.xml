@@ -90,4 +90,7 @@
     <string name="default_keypad">Teclado padrão</string>
     <string name="keypad_basic">Básico</string>
     <string name="keypad_scientific">Científico</string>
+    <string name="copy_result">Copiar resultado</string>
+    <string name="copied">Copiado</string>
+    <string name="paste_error">Não é possível colar isto como cálculo</string>
 </resources>

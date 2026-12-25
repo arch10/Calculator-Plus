@@ -66,7 +66,7 @@ private fun addImplicitMultiplication(expression: String): String {
     return builder.toString()
 }
 
-private fun isImplicitMultiplication(left: Char, right: Char): Boolean {
+internal fun isImplicitMultiplication(left: Char, right: Char): Boolean {
     val leftIsNumeral = left.isDigit() || left == '.'
     val rightIsNumeral = right.isDigit() || right == '.'
     if (leftIsNumeral && rightIsNumeral) return false

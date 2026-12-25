@@ -90,10 +90,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 import androidx.core.view.isGone
 import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.handlePasteAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.isResult
 import com.gigaworks.tech.calculator.ui.main.helper.isValue
+import com.gigaworks.tech.calculator.ui.main.helper.parsePastedExpression
 import com.gigaworks.tech.calculator.ui.main.helper.resultToExpression
+import com.gigaworks.tech.calculator.util.COPY_CALCULATION
 import com.gigaworks.tech.calculator.util.DefaultKeypad
+import com.gigaworks.tech.calculator.util.PASTE_EXPRESSION
+import com.gigaworks.tech.calculator.util.copyCalculation
+import com.gigaworks.tech.calculator.util.getTextToPaste
 
 
 @AndroidEntryPoint
@@ -456,7 +462,25 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
 
         binding.resultPad.root.setOnSwipeDownListener(historyPullDown)
+        binding.resultPad.setupCopyAndPaste(
+            onCopy = {
+                copyCalculation(toInternal(it), viewModel.getDecimalSeparator())
+                logEvent(COPY_CALCULATION)
+            },
+            onPaste = ::pasteExpression
+        )
 
+    }
+
+    private fun pasteExpression() {
+        val pasted = parsePastedExpression(getTextToPaste(), viewModel.getDecimalSeparator())
+        if (pasted == null) {
+            Toast.makeText(this, R.string.paste_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        editExpression { input -> handlePasteAtCursor(input, pasted, viewModel.isPrevResult) }
+        viewModel.isPrevResult = false
+        logEvent(PASTE_EXPRESSION)
     }
 
     private fun startHistoryActivity() {

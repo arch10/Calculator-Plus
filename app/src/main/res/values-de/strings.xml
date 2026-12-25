@@ -90,4 +90,7 @@
     <string name="default_keypad">Standardtastatur</string>
     <string name="keypad_basic">Einfach</string>
     <string name="keypad_scientific">Wissenschaftlich</string>
+    <string name="copy_result">Ergebnis kopieren</string>
+    <string name="copied">Kopiert</string>
+    <string name="paste_error">Das kann nicht als Rechnung eingefügt werden</string>
 </resources>

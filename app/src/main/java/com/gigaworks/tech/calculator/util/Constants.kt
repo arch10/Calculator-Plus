@@ -15,6 +15,12 @@ const val CHANGE_ANGLE = "change_angle"
 //share expression
 const val SHARE_EXPRESSION = "share_expression"
 
+//copy an expression or result
+const val COPY_CALCULATION = "copy_calculation"
+
+//paste an expression
+const val PASTE_EXPRESSION = "paste_expression"
+
 //click settings
 const val CLICK_SETTINGS = "click_settings"
 

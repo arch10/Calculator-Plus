@@ -1,0 +1,46 @@
+package com.gigaworks.tech.calculator.ui.main
+
+import android.view.Gravity
+import android.view.Menu
+import android.view.View
+import androidx.appcompat.widget.PopupMenu
+import com.gigaworks.tech.calculator.databinding.ResultPadBinding
+import com.gigaworks.tech.calculator.ui.main.helper.isResult
+import com.gigaworks.tech.calculator.util.hasTextToPaste
+
+/** Long-pressing the expression offers copy and paste, long-pressing the result offers copy. */
+internal fun ResultPadBinding.setupCopyAndPaste(onCopy: (String) -> Unit, onPaste: () -> Unit) {
+    expression.setOnLongClickListener {
+        val text = expression.text.toString().trim()
+        showMenu(
+            anchor = it,
+            onCopy = { onCopy(text) }.takeIf { text.isNotEmpty() },
+            onPaste = onPaste.takeIf { root.context.hasTextToPaste() }
+        )
+    }
+    result.setOnLongClickListener {
+        val text = result.text.toString().trim()
+        showMenu(anchor = it, onCopy = { onCopy(text) }.takeIf { isResult(text) })
+    }
+}
+
+private fun showMenu(
+    anchor: View,
+    onCopy: (() -> Unit)? = null,
+    onPaste: (() -> Unit)? = null
+): Boolean {
+    if (onCopy == null && onPaste == null) return false
+    // Otherwise a finger that moves down while the menu is open would pull down the history.
+    anchor.parent.requestDisallowInterceptTouchEvent(true)
+    val menu = PopupMenu(anchor.context, anchor, Gravity.END)
+    listOf(android.R.string.copy to onCopy, android.R.string.paste to onPaste)
+        .forEachIndexed { order, (title, action) ->
+            if (action == null) return@forEachIndexed
+            menu.menu.add(Menu.NONE, title, order, title).setOnMenuItemClickListener {
+                action()
+                true
+            }
+        }
+    menu.show()
+    return true
+}
