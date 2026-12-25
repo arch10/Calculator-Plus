@@ -14,7 +14,11 @@ The Calculator Plus provides simple and advanced mathematical functions for day 
 
 |Light Mode 🌞 | Dark Mode 🌚 |
 |--------------|---------------|
-|<img alt="Light Theme" src="./docs/assets/light.gif" height="600px">|<img alt="Dark Theme" src="./docs/assets/dark.gif" height="600px">
+|<img alt="Typing a calculation and using the scientific keys in the light theme" src="./docs/assets/light.gif" height="600px">|<img alt="Typing a calculation and using the scientific keys in the dark theme" src="./docs/assets/dark.gif" height="600px">|
+
+|Swipe down for history 🕘 | Pick your accent color 🎨 |
+|--------------|---------------|
+|<img alt="Swiping down to open the history and reusing an earlier calculation" src="./docs/assets/history.gif" height="600px">|<img alt="Previewing accent colors in the settings" src="./docs/assets/accents.gif" height="600px">|
 
 ## Why use Calculator Plus ❓ 
 1. **Light weight**  
