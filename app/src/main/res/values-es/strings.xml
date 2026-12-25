@@ -55,6 +55,7 @@
     <string name="no_history">Aún no hay historial</string>
     <string name="no_history_desc">Tus cálculos aparecerán aquí</string>
     <string name="scientific_keypad">Teclado científico</string>
+    <string name="inverse_functions">Funciones inversas</string>
     <string name="clear">Borrar</string>
     <string name="clear_history">¿Borrar el historial?</string>
     <string name="clear_history_desc">Se eliminarán todos los cálculos guardados. Esta acción no se puede deshacer.</string>

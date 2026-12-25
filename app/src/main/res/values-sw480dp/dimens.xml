@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Both pads are always on screen here, so there is no handle to clear -->
-    <dimen name="num_pad_padding_end">6dp</dimen>
     <dimen name="key_scientific_text_size">24sp</dimen>
 </resources>

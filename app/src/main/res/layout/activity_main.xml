@@ -48,8 +48,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <com.gigaworks.tech.calculator.ui.view.CalculatorPadViewPager
-        android:id="@+id/calculatorPadViewPager"
+    <com.gigaworks.tech.calculator.ui.view.KeypadLayout
+        android:id="@+id/keypad"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@id/adViewContainer"
@@ -58,14 +58,25 @@
         app:layout_constraintTop_toTopOf="@+id/guideline">
 
         <include
-            android:id="@+id/numPad"
-            layout="@layout/num_pad" />
-
-        <include
             android:id="@+id/scientificPad"
             layout="@layout/scientific_pad" />
 
-    </com.gigaworks.tech.calculator.ui.view.CalculatorPadViewPager>
+        <include
+            android:id="@+id/numPad"
+            layout="@layout/num_pad" />
+
+    </com.gigaworks.tech.calculator.ui.view.KeypadLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/scientificToggle"
+        style="@style/Widget.CalculatorPlus.ScientificToggle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="@dimen/space_m"
+        android:contentDescription="@string/scientific_keypad"
+        app:icon="@drawable/scientific_toggle"
+        app:layout_constraintBottom_toBottomOf="@+id/resultPad"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <FrameLayout
         android:id="@+id/adViewContainer"

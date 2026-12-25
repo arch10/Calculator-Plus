@@ -7,7 +7,7 @@
     android:background="?attr/colorSurface"
     android:paddingStart="@dimen/num_pad_padding"
     android:paddingTop="@dimen/num_pad_padding"
-    android:paddingEnd="@dimen/num_pad_padding_end"
+    android:paddingEnd="@dimen/num_pad_padding"
     android:paddingBottom="@dimen/num_pad_padding">
 
     <androidx.constraintlayout.widget.ConstraintLayout

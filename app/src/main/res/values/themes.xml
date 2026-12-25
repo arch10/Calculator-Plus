@@ -98,7 +98,6 @@
              landscape, which overflows the pad and clips glyphs. -->
         <item name="android:minHeight">0dp</item>
         <item name="android:minWidth">0dp</item>
-        <item name="android:padding">0dp</item>
         <item name="android:paddingLeft">0dp</item>
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingRight">0dp</item>
@@ -110,8 +109,6 @@
         <item name="android:stateListAnimator">@null</item>
     </style>
 
-    <!-- Every key sets one flat backgroundTint and textColor: the pager disables the keys of the
-         page that is off screen, and stateful colors would flash while dragging between pages. -->
     <style name="Widget.CalculatorPlus.Key.Digit">
         <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Digit</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
@@ -148,6 +145,17 @@
     <style name="Widget.CalculatorPlus.Key.Memory" parent="Widget.CalculatorPlus.Key.Digit">
         <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Key.Scientific</item>
         <item name="backgroundTint">?attr/colorSurfaceContainerHighest</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.Key.Inverse" parent="Widget.CalculatorPlus.Key.Scientific">
+        <item name="android:checkable">true</item>
+        <item name="android:textColor">@color/key_inverse_content</item>
+        <item name="backgroundTint">@color/key_inverse_container</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ScientificToggle" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="iconSize">28dp</item>
     </style>
 
     <style name="ShapeAppearance.CalculatorPlus.Key" parent="">

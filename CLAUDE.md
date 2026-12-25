@@ -43,7 +43,7 @@ Clean layered architecture within a single `app` module:
 ```
 ui/           → Activities, Fragments, ViewModels, custom Views
 ├── base/     → BaseActivity<B: ViewBinding>, BaseFragment<B: ViewBinding>
-├── main/     → MainActivity, MainViewModel, helper functions, CalculatorPadViewPager
+├── main/     → MainActivity, MainViewModel, helper functions
 ├── history/  → HistoryActivity, HistoryViewModel, HistoryAdapter
 ├── settings/ → SettingsActivity, SettingsViewModel, SettingsHelper
 └── about/    → AboutActivity, fragments for About/Changelog/OpenSource
@@ -158,6 +158,8 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 
 - Keys use the `Widget.CalculatorPlus.Key.*` styles (`Digit`, `Function`, `Operator`, `Equal`, `Scientific`, `Memory`). Text sizes and gaps are dimens (`key_*`), overridden per screen size — do not set them in layouts.
 - The gap between keys is a `MaterialButton` inset, not a margin, so touch targets stay contiguous.
+- In portrait below sw480dp, `KeypadLayout` (`ui/view/`) hides the scientific pad above the numpad. The toggle in the display's corner, or a downward drag on the keys, expands it until both pads form one 4-column grid (`ui/main/ScientificKeypad.kt` does the wiring). Windows shorter than 640dp use a single scrolling row instead (`layout/scientific_pad.xml`). Every other configuration always shows both pads.
+- `layout-h640dp/scientific_pad.xml` has an `inverse` key in place of `asin`/`acos`/`atan`, so those bindings are nullable. Keys type their own label, so `inverse` only swaps the labels.
 - The pressed shape comes from `res/xml/key_shape.xml`; setting `cornerRadius` on a key would override it.
 - `NumPadBinding.applyAccentColors()` (`ui/main/KeypadColors.kt`) re-applies accent colors at runtime. Keep it in step with the key styles.
 

@@ -1,280 +1,226 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- Short windows cannot spare more rows, so every function sits in one row that scrolls -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/scientific_panel"
-    android:paddingStart="0dp"
-    android:paddingTop="@dimen/num_pad_padding"
-    android:paddingEnd="@dimen/num_pad_padding"
-    android:paddingBottom="@dimen/num_pad_padding"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:layout_height="wrap_content"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/num_pad_padding">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/firstRow"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintStart_toEndOf="@id/arrowFrame"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/secondRow">
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/scientific_row_height"
+        android:clipToPadding="false"
+        android:fadingEdgeLength="@dimen/space_xl"
+        android:paddingStart="@dimen/num_pad_padding"
+        android:paddingEnd="@dimen/num_pad_padding"
+        android:requiresFadingEdge="horizontal"
+        android:scrollbars="none">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/sin"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:text="sin"
-            app:layout_constraintEnd_toStartOf="@id/cos"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="HardcodedText" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cos"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="cos"
-            app:layout_constraintEnd_toStartOf="@id/tan"
-            app:layout_constraintStart_toEndOf="@id/sin"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sin"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="sin"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/tan"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="tan"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/cos"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="HardcodedText" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cos"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="cos"
+                tools:ignore="HardcodedText" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/secondRow"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintStart_toEndOf="@id/arrowFrame"
-        app:layout_constraintTop_toBottomOf="@id/firstRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/thirdRow">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tan"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="tan"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/asin"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="sin⁻¹"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/acos"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/squareRoot"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="√"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/acos"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="cos⁻¹"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/atan"
-            app:layout_constraintStart_toEndOf="@id/asin"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/power"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="^"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/atan"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="tan⁻¹"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/acos"
-            tools:ignore="HardcodedText" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pi"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="π"
+                tools:ignore="HardcodedText" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/thirdRow"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintStart_toEndOf="@id/arrowFrame"
-        app:layout_constraintTop_toBottomOf="@id/secondRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/fourthRow">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/asin"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="sin⁻¹"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/exponential"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="e"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/log"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/acos"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="cos⁻¹"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/log"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="log"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/naturalLog"
-            app:layout_constraintStart_toEndOf="@id/exponential"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/atan"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="tan⁻¹"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/naturalLog"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="ln"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/pi"
-            app:layout_constraintStart_toEndOf="@id/log"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/log"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="log"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/pi"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="π"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/naturalLog"
-            tools:ignore="HardcodedText" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/naturalLog"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="ln"
+                tools:ignore="HardcodedText" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/fourthRow"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintStart_toEndOf="@id/arrowFrame"
-        app:layout_constraintTop_toBottomOf="@id/thirdRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/fifthRow">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/exponential"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="e"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/factorial"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="!"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/squareRoot"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cubeRoot"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="∛"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/squareRoot"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="√"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/cubeRoot"
-            app:layout_constraintStart_toEndOf="@id/factorial"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/factorial"
+                style="@style/Widget.CalculatorPlus.Key.Scientific"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="!"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cubeRoot"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="∛"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/power"
-            app:layout_constraintStart_toEndOf="@id/squareRoot"
-            tools:ignore="HardcodedText" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/memoryStore"
+                style="@style/Widget.CalculatorPlus.Key.Memory"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="MS"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/power"
-            style="@style/Widget.CalculatorPlus.Key.Scientific"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="^"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/cubeRoot"
-            tools:ignore="HardcodedText" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/memoryRestore"
+                style="@style/Widget.CalculatorPlus.Key.Memory"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="MR"
+                tools:ignore="HardcodedText" />
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/fifthRow"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintStart_toEndOf="@id/arrowFrame"
-        app:layout_constraintTop_toBottomOf="@id/fourthRow"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/memoryAdd"
+                style="@style/Widget.CalculatorPlus.Key.Memory"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="M+"
+                tools:ignore="HardcodedText" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/memoryStore"
-            style="@style/Widget.CalculatorPlus.Key.Memory"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="MS"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/memoryRestore"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:ignore="HardcodedText" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/memoryRestore"
-            style="@style/Widget.CalculatorPlus.Key.Memory"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="MR"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/memoryAdd"
-            app:layout_constraintStart_toEndOf="@id/memoryStore"
-            tools:ignore="HardcodedText" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/memoryAdd"
-            style="@style/Widget.CalculatorPlus.Key.Memory"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="M+"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/memorySub"
-            app:layout_constraintStart_toEndOf="@id/memoryRestore"
-            tools:ignore="HardcodedText" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/memorySub"
-            style="@style/Widget.CalculatorPlus.Key.Memory"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:text="M-"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/memoryAdd"
-            tools:ignore="HardcodedText" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <FrameLayout
-        android:id="@+id/arrowFrame"
-        android:layout_width="24dp"
-        android:layout_height="0dp"
-        android:contentDescription="@string/scientific_keypad"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/arrow"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:src="@drawable/chevron_left"
-            app:tint="?attr/colorPrimary" />
-    </FrameLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/memorySub"
+                style="@style/Widget.CalculatorPlus.Key.Memory"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:minWidth="@dimen/scientific_strip_key_width"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="M-"
+                tools:ignore="HardcodedText" />
+        </LinearLayout>
+    </HorizontalScrollView>
+</LinearLayout>

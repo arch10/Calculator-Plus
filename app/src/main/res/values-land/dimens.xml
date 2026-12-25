@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Both pads are always on screen here, so there is no handle to clear -->
-    <dimen name="num_pad_padding_end">6dp</dimen>
-
     <!-- Landscape gives the numpad ~32dp per row on a phone. The portrait type scale overflows
          that and clips glyphs. Tablets have the height for it and get it from values-h600dp. -->
     <dimen name="key_inset">2dp</dimen>
     <dimen name="key_text_size">20sp</dimen>
     <dimen name="key_operator_text_size">22sp</dimen>
+    <dimen name="key_scientific_text_size">18sp</dimen>
 </resources>

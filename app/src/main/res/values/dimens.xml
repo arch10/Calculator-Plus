@@ -7,11 +7,9 @@
     <dimen name="space_xxl">32dp</dimen>
     <dimen name="space_xxxl">40dp</dimen>
     <dimen name="space_xxxxl">48dp</dimen>
-    <!-- The scientific panel overlaps the numpad by this much, leaving its handle visible.
-         num_pad_padding_end keeps the keys clear of that handle. -->
-    <dimen name="pad_page_margin">-24dp</dimen>
     <dimen name="num_pad_padding">6dp</dimen>
-    <dimen name="num_pad_padding_end">28dp</dimen>
+    <dimen name="scientific_row_height">32dp</dimen>
+    <dimen name="scientific_strip_key_width">56dp</dimen>
     <dimen name="key_inset">3dp</dimen>
     <dimen name="key_text_size">24sp</dimen>
     <dimen name="key_operator_text_size">28sp</dimen>

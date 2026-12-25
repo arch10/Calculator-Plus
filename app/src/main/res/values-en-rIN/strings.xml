@@ -64,6 +64,7 @@
     <string name="no_history">No history yet</string>
     <string name="no_history_desc">Your calculations will show up here</string>
     <string name="scientific_keypad">Scientific keypad</string>
+    <string name="inverse_functions">Inverse functions</string>
     <string name="clear">Clear</string>
     <string name="clear_history">Clear history?</string>
     <string name="clear_history_desc">This deletes every saved calculation. It can’t be undone.</string>

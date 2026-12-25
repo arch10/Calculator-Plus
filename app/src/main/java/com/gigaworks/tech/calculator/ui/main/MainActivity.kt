@@ -8,6 +8,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -323,9 +324,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             cos.setOnClickListener(buttonClick)
             tan.setOnClickListener(buttonClick)
             //second row
-            asin.setOnClickListener(buttonClick)
-            acos.setOnClickListener(buttonClick)
-            atan.setOnClickListener(buttonClick)
+            asin?.setOnClickListener(buttonClick)
+            acos?.setOnClickListener(buttonClick)
+            atan?.setOnClickListener(buttonClick)
             //third row
             exponential.setOnClickListener(buttonClick)
             log.setOnClickListener(buttonClick)
@@ -442,16 +443,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             }
         }
 
-        // the handle peeks out over the numpad, so it works as a button as well as a drag target
-        binding.calculatorPadViewPager?.let { pager ->
-            binding.scientificPad.arrowFrame?.setOnClickListener {
-                it.performAppHapticFeedback(viewModel.getHapticFeedback())
-                pager.currentItem = if (pager.currentItem == 0) 1 else 0
-            }
-        }
-
-        binding.calculatorPadViewPager?.addScientificPadStateChangeListener {
-            binding.scientificPad.arrow?.animate()?.rotationBy(180F)?.setDuration(300)?.start()
+        binding.setupScientificKeypad {
+            it.performAppHapticFeedback(viewModel.getHapticFeedback())
         }
 
         binding.resultPad.root.setOnSwipeDownListener(historyPullDown)
@@ -501,12 +494,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         /**
-         * On back pressed, close the scientific pad if it is open
+         * On back pressed, collapse the scientific pad if it is expanded
          * else close the app.
          */
         override fun handleOnBackPressed() {
-            if (binding.calculatorPadViewPager?.currentItem == 1) {
-                binding.calculatorPadViewPager?.currentItem = 0
+            if (binding.keypad?.isExpanded == true) {
+                binding.keypad?.setExpanded(false)
             } else {
                 finish()
             }
@@ -568,10 +561,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     }
 
     private fun showTutorial() {
-        //close side panel before starting tutorial
-        if (binding.calculatorPadViewPager?.currentItem == 1) {
-            binding.calculatorPadViewPager?.currentItem = 0
-        }
+        //collapse the scientific pad before starting tutorial
+        binding.keypad?.setExpanded(false, animate = false)
         val primaryColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0)
         val onPrimaryColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary, 0)
         val surfaceColor = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh, 0)
@@ -672,12 +663,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         tapTargetSequence.listener(object : TapTargetSequence.Listener {
             override fun onSequenceFinish() {
-                binding.calculatorPadViewPager?.currentItem = 0
+                binding.keypad?.setExpanded(false)
             }
 
             override fun onSequenceStep(lastTarget: TapTarget, targetClicked: Boolean) {
                 if (lastTarget.id() == 56) {
-                    binding.calculatorPadViewPager?.currentItem = 1
+                    // bring the memory keys on screen, whether they are collapsed or scrolled away
+                    binding.keypad?.setExpanded(true, animate = false)
+                    with(binding.scientificPad.memorySub) {
+                        requestRectangleOnScreen(Rect(0, 0, width, height), true)
+                    }
                 }
             }
 

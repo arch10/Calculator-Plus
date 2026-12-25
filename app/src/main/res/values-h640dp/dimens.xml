@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="key_scientific_text_size">18sp</dimen>
+    <dimen name="key_scientific_text_size">20sp</dimen>
 </resources>

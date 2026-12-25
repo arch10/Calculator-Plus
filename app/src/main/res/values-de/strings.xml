@@ -55,6 +55,7 @@
     <string name="no_history">Noch kein Verlauf</string>
     <string name="no_history_desc">Deine Berechnungen erscheinen hier</string>
     <string name="scientific_keypad">Wissenschaftliche Tasten</string>
+    <string name="inverse_functions">Umkehrfunktionen</string>
     <string name="clear">Löschen</string>
     <string name="clear_history">Verlauf löschen?</string>
     <string name="clear_history_desc">Alle gespeicherten Berechnungen werden gelöscht. Das kann nicht rückgängig gemacht werden.</string>
