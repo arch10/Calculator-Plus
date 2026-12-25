@@ -62,6 +62,7 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="version">Version</string>
     <string name="terms_of_use">Terms of Use</string>
+    <string name="current_calculation">Current</string>
     <string name="no_history">No history yet</string>
     <string name="no_history_desc">Your calculations will show up here</string>
     <string name="scientific_keypad">Scientific keypad</string>

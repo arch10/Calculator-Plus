@@ -26,7 +26,6 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.app.ActivityOptionsCompat
 import androidx.core.os.bundleOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.getkeepsafe.taptargetview.TapTarget
@@ -36,8 +35,7 @@ import com.gigaworks.tech.calculator.databinding.ActivityMainBinding
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
-import com.gigaworks.tech.calculator.ui.history.HistoryActivity
-import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
+import com.gigaworks.tech.calculator.ui.history.CurrentCalculation
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
@@ -69,6 +67,7 @@ import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
 import com.gigaworks.tech.calculator.util.SWIPE_HISTORY
+import com.gigaworks.tech.calculator.util.SWIPE_HISTORY_CLOSE
 import com.gigaworks.tech.calculator.util.getClassName
 import com.gigaworks.tech.calculator.util.logAdSource
 import com.gigaworks.tech.calculator.util.logD
@@ -107,18 +106,26 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val viewModel: MainViewModel by viewModels()
     private var mCurrentAnimator: Animator? = null
+    private var textSizeAnimator: Animator? = null
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
     private var appliedDefaultKeypad: DefaultKeypad? = null
-    private val historyViewModel: HistoryViewModel by viewModels()
     private val historyPullDown by lazy {
         HistoryPullDown(
-            calculator = binding.root,
-            lifecycleOwner = this,
-            historyViewModel = historyViewModel,
+            activity = this,
+            binding = binding,
+            currentCalculation = { CurrentCalculation(getExpression(), getResult()) },
+            onBeforeOpen = {
+                mCurrentAnimator?.end()
+                textSizeAnimator?.end()
+            },
             onSwipeOpen = { logEvent(SWIPE_HISTORY) },
-            onOpened = ::startHistoryActivity
+            onSwipeClose = { logEvent(SWIPE_HISTORY_CLOSE) },
+            onSelected = {
+                setExpression(formatExpression(it))
+                viewModel.isPrevResult = false
+            }
         )
     }
 
@@ -262,6 +269,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val textSizeChangeListener =
         CalculatorEditText.OnTextSizeChangeListener { textView, oldSize ->
+            // picking an entry changes the size too, while the display moves by itself
+            if (historyPullDown.isShowing) return@OnTextSizeChangeListener
             // Calculate the values needed to perform the scale and translation animations,
             // maintaining the same apparent baseline for the displayed text.
             val textScale = oldSize / textView.textSize
@@ -279,6 +288,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             animatorSet.duration =
                 resources.getInteger(android.R.integer.config_mediumAnimTime).toLong()
             animatorSet.interpolator = AccelerateDecelerateInterpolator()
+            textSizeAnimator = animatorSet
             animatorSet.start()
         }
 
@@ -461,7 +471,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
         }
 
-        binding.resultPad.root.setOnSwipeDownListener(historyPullDown)
+        binding.resultPad.root.setOnSwipeListener(historyPullDown.openingSwipeListener)
         binding.resultPad.setupCopyAndPaste(
             onCopy = {
                 copyCalculation(toInternal(it), viewModel.getDecimalSeparator())
@@ -481,12 +491,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         editExpression { input -> handlePasteAtCursor(input, pasted, viewModel.isPrevResult) }
         viewModel.isPrevResult = false
         logEvent(PASTE_EXPRESSION)
-    }
-
-    private fun startHistoryActivity() {
-        // historyPullDown has already animated to a matching frame
-        val noTransition = ActivityOptionsCompat.makeCustomAnimation(this, 0, 0)
-        startActivity(Intent(this, HistoryActivity::class.java), noTransition.toBundle())
     }
 
     /**
@@ -526,10 +530,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         /**
-         * On back pressed, collapse the scientific pad if it was expanded by hand
-         * else close the app.
+         * On back pressed, close the history if it is open, collapse the scientific pad if it was
+         * expanded by hand, else close the app.
          */
         override fun handleOnBackPressed() {
+            if (historyPullDown.isOpen) {
+                historyPullDown.close()
+                return
+            }
             val isExpandedByHand = binding.keypad?.isExpanded == true &&
                     viewModel.getDefaultKeypad() == DefaultKeypad.BASIC
             if (isExpandedByHand) {
@@ -932,15 +940,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.keypad?.setExpanded(defaultKeypad == DefaultKeypad.SCIENTIFIC, animate = false)
     }
 
-    override fun onResume() {
-        super.onResume()
-        // covers coming back from history before onStop() ran
-        historyPullDown.reset()
-    }
-
     override fun onStop() {
         super.onStop()
-        historyPullDown.reset()
         mCurrentAnimator?.end()
         val currentExpression = removeNumberSeparator(getExpression())
         viewModel.saveExpression(currentExpression)

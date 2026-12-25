@@ -30,6 +30,9 @@ const val CLICK_HISTORY = "click_history"
 //open history by swiping down on the display
 const val SWIPE_HISTORY = "swipe_history"
 
+//close history by swiping it up
+const val SWIPE_HISTORY_CLOSE = "swipe_history_close"
+
 //click tutorial
 const val CLICK_TUTORIAL = "click_tutorial"
 

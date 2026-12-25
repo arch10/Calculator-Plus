@@ -53,6 +53,7 @@
     <string name="privacy_policy">Datenschutz-Bestimmungen</string>
     <string name="version">Ausführung</string>
     <string name="terms_of_use">Nutzungsbedingungen</string>
+    <string name="current_calculation">Aktuell</string>
     <string name="no_history">Noch kein Verlauf</string>
     <string name="no_history_desc">Deine Berechnungen erscheinen hier</string>
     <string name="scientific_keypad">Wissenschaftliche Tasten</string>
