@@ -95,6 +95,7 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 
 - Uses `ch.obermuhlner:big-math:2.3.2` for arbitrary-precision arithmetic — never swap this for `java.lang.Math`.
 - Throws `CalculationException(msg: CalculationMessage)` for four error states: `INVALID_EXPRESSION`, `DIVIDE_BY_ZERO`, `VALUE_TOO_LARGE`, `DOMAIN_ERROR`.
+- There is no timeout, so an operation that can be slow needs a limit that throws `VALUE_TOO_LARGE`: `MAX_FACTORIAL` for factorials, and `power()` for extreme numbers such as `10^400000000`, whose digits `BigDecimalMath` would all write out.
 - `prepareExpression(expr)` normalises the string before evaluation (converts display symbols to math operators).
 - `tryBalancingBrackets(expr)` is called by `MainViewModel` when the expression is unbalanced and Smart Calculation is on.
 - A minus binds looser than `^`: `−2^2` is `−4` and `(−2)^2` is `4`.

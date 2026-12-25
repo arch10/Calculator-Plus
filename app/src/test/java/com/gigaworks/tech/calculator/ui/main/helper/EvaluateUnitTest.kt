@@ -204,6 +204,35 @@ class EvaluateUnitTest {
         assertFails(CalculationMessage.DIVIDE_BY_ZERO, "0^(0−0.5)")
     }
 
+    @Test(timeout = 10_000)
+    fun testLargeFactorials() {
+        assertCalculated("2.8462597E35659", "10000!")
+        assertCalculated("-2.8462597E35659", "(−10000)!")
+        assertCalculated("2.6012189E1746", "3!!!")
+        assertCalculated("3.4343595E168186", "8!!")
+        assertCalculated("2.8242294E456573", "100000!")
+        listOf("100001!", "(−100001)!", "9!!", "12!!", "20!!", "25!!", "9!!!", "5+12!!×2")
+            .forEach { assertFails(CalculationMessage.VALUE_TOO_LARGE, it) }
+        listOf("2.5!", "(1÷3)!").forEach { assertFails(CalculationMessage.DOMAIN_ERROR, it) }
+    }
+
+    @Test(timeout = 10_000)
+    fun testPowersOfExtremeNumbers() {
+        val large = "(10^400000000)"
+        listOf("2^8!!", "2^10!!", "2^$large", "(−2)^$large", "0.5^(−$large)")
+            .forEach { assertFails(CalculationMessage.VALUE_TOO_LARGE, it) }
+        assertFails(CalculationMessage.DOMAIN_ERROR, "(−2)^(1÷$large)")
+        assertCalculated("0", "0.5^$large")
+        assertCalculated("0", "2^(−$large)")
+        assertCalculated("0", "0^$large")
+        assertCalculated("1", "1^$large")
+        assertCalculated("1", "(−1)^$large")
+        assertCalculated("1", "2^(1÷$large)")
+        assertCalculated("1.0000000E-200000000", "(1÷$large)^0.5")
+        assertCalculated("1.0000000E200000000", "(1÷$large)^(−0.5)")
+        assertCalculated("1.0000000E-800000000", "(1÷$large)^2")
+    }
+
     private fun assertFails(message: CalculationMessage, expression: String) {
         val exception = assertThrows(expression, CalculationException::class.java) {
             getResult(prepareExpression(expression), AngleType.DEG.name)

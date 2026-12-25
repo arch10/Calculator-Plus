@@ -17,6 +17,13 @@ import kotlin.math.*
 
 private val EXPONENT_AT_END = Regex("E[+-]?\\d*$")
 
+// Results are calculated on the main thread on every edit, so a larger factorial, such as 12!!,
+// would freeze the app.
+private val MAX_FACTORIAL = BigDecimal(100_000)
+
+// BigDecimalMath.pow writes out every digit of numbers beyond this, which can take forever.
+private const val MAX_POWER_MAGNITUDE = 1000L
+
 fun removeNumberSeparator(expression: String, separator: Char = ','): String {
     return expression.replace(separator.toString(), "")
 }
@@ -501,18 +508,21 @@ private fun solveRightUnary(stack: Stack<String>): Stack<String> {
                 tempStack.push(num.toString())
             }
             "!" -> {
+                val operand = tempStack.peek().toBigDecimalOrNull()
+                if (operand != null && operand.abs() > MAX_FACTORIAL) {
+                    throw CalculationException(VALUE_TOO_LARGE)
+                }
                 if (!Pattern.matches("-?\\d+(\\.0)?", tempStack.peek())) {
                     throw CalculationException(DOMAIN_ERROR)
                 }
-                val precision = MathContext(20)
                 var number = tempStack.pop()
                 val result = if (number.startsWith("-")) {
                     number = number.substring(1)
                     val num = BigDecimalMath.toBigDecimal(number)
-                    "-${BigDecimalMath.factorial(num, precision)}"
+                    "-${factorial(num)}"
                 } else {
                     val num = BigDecimalMath.toBigDecimal(number)
-                    BigDecimalMath.factorial(num, precision).toString()
+                    factorial(num).toString()
                 }
                 tempStack.push(result)
             }
@@ -525,13 +535,45 @@ private fun solveRightUnary(stack: Stack<String>): Stack<String> {
     return tempStack
 }
 
+// BigDecimalMath.factorial keeps every digit until the end, which is much slower.
+private fun factorial(number: BigDecimal): BigDecimal {
+    var result = BigDecimal.ONE
+    for (factor in 1..number.intValueExact()) {
+        result = result.multiply(BigDecimal.valueOf(factor.toLong()), MathContext.DECIMAL128)
+    }
+    return result.round(MathContext(20))
+}
+
+/** The exponent of [number] in scientific notation. */
+private fun magnitude(number: BigDecimal): Long {
+    return number.precision().toLong() - number.scale() - 1
+}
+
+/** Calculates the power of a [base] that isn't negative. */
+private fun power(base: BigDecimal, exponent: BigDecimal): BigDecimal {
+    val precision = MathContext(20)
+    val comparedToOne = base.compareTo(BigDecimal.ONE)
+    return when {
+        base.signum() == 0 || exponent.signum() == 0 || comparedToOne == 0 ->
+            BigDecimalMath.pow(base, exponent.signum().toBigDecimal(), precision)
+        magnitude(exponent) < -MAX_POWER_MAGNITUDE -> BigDecimal.ONE
+        magnitude(exponent) > MAX_POWER_MAGNITUDE ->
+            if (comparedToOne == exponent.signum()) throw CalculationException(VALUE_TOO_LARGE)
+            else BigDecimal.ZERO
+        magnitude(base) < -MAX_POWER_MAGNITUDE -> {
+            val inverse = BigDecimal.ONE.divide(base, MathContext.DECIMAL128)
+            BigDecimalMath.pow(inverse, exponent.negate(), precision)
+        }
+        else -> BigDecimalMath.pow(base, exponent, precision)
+    }
+}
+
 private fun solvePower(stack: Stack<String>): Stack<String> {
     val tempStack = Stack<String>()
     var temp: String
     while (stack.isNotEmpty()) {
         temp = stack.pop()
         if (temp == "^") {
-            val precision = MathContext(20)
             val num1 = BigDecimalMath.toBigDecimal(tempStack.pop())
             var exponent = stack.pop()
             if (exponent == "-") exponent = negate(stack.pop())
@@ -544,9 +586,12 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
                 // Handle sign based on mathematical rules for negative base exponentiation
                 if (num1.compareTo(BigDecimal.ZERO) == -1) {
                     // Base is negative - check if exponent is an integer and even/odd
-                    if (num2.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) == 0) {
+                    if (magnitude(num2) > MAX_POWER_MAGNITUDE) {
+                        // only zeros follow the digits of such a large number, so it is even
+                        tempStack.push(power(num1.abs(), num2).toString())
+                    } else if (num2.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) == 0) {
                         // Integer exponent - check if even or odd
-                        val result = BigDecimalMath.pow(num1.abs(), num2, precision)
+                        val result = power(num1.abs(), num2)
                         if (num2.remainder(BigDecimal.valueOf(2)).compareTo(BigDecimal.ZERO) == 0) {
                             // Even exponent: negative base raised to even power is positive
                             tempStack.push(result.toString())
@@ -559,7 +604,7 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
                     }
                 } else {
                     // Positive base: result is always positive
-                    val result = BigDecimalMath.pow(num1, num2, precision)
+                    val result = power(num1, num2)
                     tempStack.push(result.toString())
                 }
             }

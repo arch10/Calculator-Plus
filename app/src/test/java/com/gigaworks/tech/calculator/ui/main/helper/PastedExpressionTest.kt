@@ -82,7 +82,7 @@ class PastedExpressionTest {
             "5!+10%" to "5!+10%"
         )
         // the text is a calculation, even though the answer is an error
-        assertPasted(POINT, "1/0" to "1÷0", "√(-4)" to "√(−4)")
+        assertPasted(POINT, "1/0" to "1÷0", "√(-4)" to "√(−4)", "12!!" to "12!!")
     }
 
     @Test
@@ -90,7 +90,7 @@ class PastedExpressionTest {
         listOf(
             "", "  ", "=", "hello", "tel: 555", "5 3", "10\n20", "1.2.3", "1,23,4", "1,234,56",
             "5×÷3", "×", "()", "a+b", "https://example.com/1", "1.5E-7.5", "12:30", "5&3",
-            "9".repeat(501)
+            "1111111111111111&", "1".repeat(499) + "&", "1.5+".repeat(100) + "&", "9".repeat(501)
         ).forEach { text ->
             DecimalSeparator.entries.forEach { assertNull(text, parsePastedExpression(text, it)) }
         }
