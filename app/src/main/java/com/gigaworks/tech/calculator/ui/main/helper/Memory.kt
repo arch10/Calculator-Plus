@@ -9,10 +9,8 @@ import java.util.Locale
 
 private val MEMORY_PRECISION = MathContext(20)
 
-// Expressions can't hold a negative exponent, so small values are written out in full.
-// These limits keep that from producing endless strings of zeros.
-private const val MAX_PLAIN_EXPONENT = 20
-private const val MIN_PLAIN_EXPONENT = -50
+// Values outside this range use scientific notation, as results do.
+private val PLAIN_EXPONENTS = -6..20
 
 /** The memory content for a displayed number, or null if it isn't a number that can be stored. */
 fun toMemoryValue(displayed: String): String? {
@@ -35,18 +33,14 @@ private fun parseMemoryNumber(displayed: String): BigDecimal? {
     return removeNumberSeparator(displayed).toBigDecimalOrNull()
 }
 
-private fun formatMemory(number: BigDecimal): String? {
+private fun formatMemory(number: BigDecimal): String {
     if (number.signum() == 0) return "0"
     val value = number.round(MEMORY_PRECISION).stripTrailingZeros()
     val exponent = value.precision() - value.scale() - 1
-    return when {
-        exponent < MIN_PLAIN_EXPONENT -> null
-        exponent <= MAX_PLAIN_EXPONENT -> value.toPlainString()
-        else -> {
-            val formatter = DecimalFormat("0.0E0", DecimalFormatSymbols(Locale.US))
-            formatter.roundingMode = RoundingMode.HALF_UP
-            formatter.maximumFractionDigits = MEMORY_PRECISION.precision - 1
-            formatter.format(value)
-        }
-    }
+    if (exponent in PLAIN_EXPONENTS) return value.toPlainString()
+
+    val formatter = DecimalFormat("0.0E0", DecimalFormatSymbols(Locale.US))
+    formatter.roundingMode = RoundingMode.HALF_UP
+    formatter.maximumFractionDigits = MEMORY_PRECISION.precision - 1
+    return formatter.format(value)
 }

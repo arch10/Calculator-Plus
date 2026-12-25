@@ -73,7 +73,11 @@ fun handleConstantClickAtCursor(
 }
 
 fun handleDeleteAtCursor(input: ExpressionInput): ExpressionInput {
-    val before = handleDelete(input.beforeCursor)
+    var before = handleDelete(input.beforeCursor)
+    // Without its digits, the leftover "E-" of "3.0E-7" would no longer be part of a number.
+    if (before.endsWith("E-") && input.afterCursor.firstOrNull()?.isDigit() != true) {
+        before = before.dropLast(2)
+    }
     return ExpressionInput(before + input.afterCursor, before.length)
 }
 

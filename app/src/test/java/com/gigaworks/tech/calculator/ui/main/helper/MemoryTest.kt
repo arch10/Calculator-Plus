@@ -25,8 +25,9 @@ class MemoryTest {
     @Test
     fun testSmallValues() {
         assertEquals("0.0001", addToMemory("0.00005", "0.00005"))
-        assertEquals("0.00000033333333", toMemoryValue("3.3333333E-7"))
-        assertNull(toMemoryValue("1.0E-60"))
+        assertEquals("3.3333333E-7", toMemoryValue("3.3333333E-7"))
+        assertEquals("1.0E-60", toMemoryValue("1.0E-60"))
+        assertEquals("0.0000033", addToMemory("0.000003", "3.0E-7"))
         assertEquals("5", addToMemory("5", "1.0E-60"))
     }
 

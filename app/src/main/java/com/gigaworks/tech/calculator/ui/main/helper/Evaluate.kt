@@ -10,6 +10,8 @@ import java.util.*
 // The cursor can leave numbers such as "5." and ".5", which not every operator accepts.
 private val MISSING_FRACTION = Regex("(\\d)\\.(?!\\d)")
 private val MISSING_INTEGER = Regex("(?<![\\d.])\\.(?=\\d)")
+// The minus of a negative exponent, as in "3.0E-7", belongs to the number.
+private val MINUS_OPERATOR = Regex("(?<!E)-")
 private val DANGLING_OPERATORS = Regex("[+\\-*/^.]+\\)")
 
 //cleans up expression before evaluating
@@ -36,11 +38,13 @@ fun prepareExpression(expression: String): String {
     exp = exp.replace("π", Math.PI.toString())
 
     exp = exp.replace("--", "+")
-    exp = exp.replace("-", "+-")
+    exp = exp.replace(MINUS_OPERATOR, "+-")
 
     //corrective replace
     exp = exp.replace("^+-", "^-")
     exp = exp.replace("(+-", "(-")
+    exp = exp.replace("√+-", "√-")
+    exp = exp.replace("∛+-", "∛-")
     exp = exp.replace("*+", "*")
     exp = exp.replace("/+", "/")
     exp = exp.replace("++", "+")
@@ -98,7 +102,8 @@ fun getResult(expression: String, angleType: String): String {
     val temp = StringBuilder()
     for (i in exp.indices) {
         val char = exp[i]
-        if (char.isOperator() || char == '(') {
+        val isExponentSign = char == '-' && temp.endsWith('E')
+        if ((char.isOperator() && !isExponentSign) || char == '(') {
             if (temp.isNotEmpty()) {
                 stack.push(temp.toString())
                 temp.clear()
@@ -133,7 +138,9 @@ fun roundMyAnswer(ans: String, precision: Int = 6): String {
         if (ans.isEmpty())
             return ""
         var num = BigDecimalMath.toBigDecimal(ans)
-        return if (ans.contains("E"))
+        return if (num.signum() == 0)
+            "0"
+        else if (ans.contains("E"))
             formatNumber(num, 7)
         else {
             num = num.setScale(precision, RoundingMode.HALF_UP)

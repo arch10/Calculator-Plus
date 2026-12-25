@@ -20,6 +20,14 @@ class ExpressionCursorTest {
     private fun delete(marked: String) = handleDeleteAtCursor(input(marked)).marked()
 
     @Test
+    fun testDeleteRemovesAnEmptyNegativeExponent() {
+        assertEquals("3.0|", delete("3.0E-7|"))
+        assertEquals("3.0E-1|", delete("3.0E-12|"))
+        assertEquals("3.0E-|2", delete("3.0E-1|2"))
+        assertEquals("3.0|×2", delete("3.0E-7|×2"))
+    }
+
+    @Test
     fun testClickInsertsAtCursor() {
         assertEquals("125|3", click("12|3", "5"))
         assertEquals("5|12", click("|12", "5"))
