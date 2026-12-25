@@ -231,6 +231,16 @@
         <item name="cornerSize">25%</item>
     </style>
 
+    <style name="Widget.CalculatorPlus.AccentPreviewKey" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">@dimen/key_inset</item>
+        <item name="android:background">@drawable/accent_preview_key</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.AccentPreview.Key</item>
+    </style>
+
     <!-- Toolbars -->
     <style name="Widget.CalculatorPlus.Toolbar.Main" parent="Widget.Material3.Toolbar">
         <item name="materialThemeOverlay">@style/ThemeOverlay.CalculatorPlus.Toolbar.Main</item>
@@ -393,6 +403,19 @@
         <item name="fontFamily">@font/google_sans_flex</item>
         <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.AccentPreview.Expression" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.CalculatorPlus.AccentPreview.Result" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+    <style name="TextAppearance.CalculatorPlus.AccentPreview.Key" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
     <!-- The M3 type scale in the app font, without a color so that library views keep their own -->

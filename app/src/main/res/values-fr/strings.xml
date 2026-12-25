@@ -28,6 +28,7 @@
     <string name="dark">Foncé</string>
     <string name="ok">d\'accord</string>
     <string name="cancel">Annuler</string>
+    <string name="apply">Appliquer</string>
     <string name="general">Général</string>
     <string name="smart_calculation">Calcul intelligent</string>
     <string name="smart_calculation_desc">Permet auto équation complète</string>

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A still of the calculator, so its text is not translated and screen readers skip it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/accent_preview_background"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="vertical"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:id="@+id/display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/accent_preview_background"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_l"
+        android:paddingVertical="@dimen/space_m">
+
+        <TextView
+            android:id="@+id/expression"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="128×4"
+            android:textAppearance="@style/TextAppearance.CalculatorPlus.AccentPreview.Expression" />
+
+        <TextView
+            android:id="@+id/result"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="512"
+            android:textAppearance="@style/TextAppearance.CalculatorPlus.AccentPreview.Result" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_m"
+        android:layout_marginTop="@dimen/space_m"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/percent"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="%" />
+
+        <TextView
+            android:id="@+id/openBracket"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="(" />
+
+        <TextView
+            android:id="@+id/closeBracket"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text=")" />
+
+        <ImageView
+            android:id="@+id/delete"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:importantForAccessibility="no"
+            android:padding="@dimen/space_m"
+            android:src="@drawable/delete" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_m"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/seven"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="7" />
+
+        <TextView
+            android:id="@+id/eight"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="8" />
+
+        <TextView
+            android:id="@+id/nine"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="9" />
+
+        <TextView
+            android:id="@+id/divide"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="÷" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_m"
+        android:layout_marginBottom="@dimen/space_m"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/decimal"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="." />
+
+        <TextView
+            android:id="@+id/zero"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="0" />
+
+        <TextView
+            android:id="@+id/equal"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="=" />
+
+        <TextView
+            android:id="@+id/minus"
+            style="@style/Widget.CalculatorPlus.AccentPreviewKey"
+            android:text="−" />
+    </LinearLayout>
+
+</LinearLayout>
