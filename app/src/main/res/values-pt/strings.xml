@@ -53,6 +53,7 @@
     <string name="privacy_policy">Política de Privacidade</string>
     <string name="version">Versão</string>
     <string name="terms_of_use">Termos de uso</string>
+    <string name="current_calculation">Atual</string>
     <string name="no_history">Ainda não há histórico</string>
     <string name="no_history_desc">Seus cálculos aparecerão aqui</string>
     <string name="scientific_keypad">Teclado científico</string>

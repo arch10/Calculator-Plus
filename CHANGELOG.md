@@ -3,7 +3,8 @@
 ## v3.3.0
 
 ### New Features
-- **Swipe up to close the history**: the history used to be its own activity, so once it had been pulled down only back could close it. `HistoryActivity` is now `HistoryFragment`, which `HistoryPullDown` keeps right above the calculator in the same window; both follow the finger as one sheet in either direction. The app bar arrow, back and picking an entry use the same animation
+- **Swipe up to close the history**: the history used to be its own activity, so once it had been pulled down only back could close it. `HistoryActivity` is now `HistoryFragment`, shown by `HistoryPullDown` in the calculator's window, and follows the finger in either direction. The app bar arrow and back use the same animation
+- **The display becomes the last history entry**: while the history opens, the display shrinks into its last row, with the expression and result moving to their places (`HistoryTransition`). A calculation that is not saved yet gets its own "Current" row; right after `=` the display turns into the entry it just saved. Tapping an entry grows its card into the display
 - **Newest history entry at the bottom**: next to the calculator, where a swipe up closes the history straight away
 - New analytics event constant `SWIPE_HISTORY_CLOSE` (`swipe_history_close`) in `util/Constants.kt`. `HistoryFragment` logs `screen_view` itself, with `HistoryFragment` instead of `HistoryActivity` as the screen class
 

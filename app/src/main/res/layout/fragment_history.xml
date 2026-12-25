@@ -95,6 +95,7 @@
 
     <!-- Hints that the history can be dragged back up; mirrors historyHandle on the display -->
     <View
+        android:id="@+id/handle"
         android:layout_width="32dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"

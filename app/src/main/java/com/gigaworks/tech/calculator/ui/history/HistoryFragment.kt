@@ -6,9 +6,11 @@ import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.FragmentHistoryBinding
+import com.gigaworks.tech.calculator.databinding.HistoryItemBinding
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
 import com.gigaworks.tech.calculator.ui.base.BaseFragment
 import com.gigaworks.tech.calculator.ui.history.adapter.HistoryAdapter
@@ -65,6 +67,10 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     private var isOpen = false
     private var latestHistory: HistoryList? = null
     private var boundHistory: HistoryList? = null
+    private var current: CurrentCalculation? = null
+    private var boundCurrent: CurrentCalculation? = null
+    private var currentRow: HistoryAdapterItem? = null
+    private var pickedRow: HistoryItemBinding? = null
 
     private val isHistoryEmpty: Boolean
         get() = boundHistory?.rows?.isEmpty() == true
@@ -99,6 +105,38 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
         super.onDestroyView()
     }
 
+    val handle: View
+        get() = binding.handle
+
+    /**
+     * The row that stands for what the display shows: the one that was picked, else the last one.
+     * There is none while the display is empty or the list is scrolled away from its end.
+     */
+    fun findSharedRow(): SharedHistoryRow? {
+        val rv = binding.rv
+        pickedRow?.takeIf { it.root.parent === rv }?.let {
+            return SharedHistoryRow(it.card, it.expression, it.result, isPicked = true)
+        }
+        val isAnswerShown = currentRow == null && !current?.expression.isNullOrBlank()
+        if (currentRow == null && !isAnswerShown) return null
+        val holder = rv.findViewHolderForLayoutPosition(0) as? HistoryAdapter.HistoryViewHolder
+        val row = holder?.binding ?: return null
+        if (row.root.parent !== rv) return null
+        if (row.root.bottom > rv.height || row.root.top + row.card.top < 0) return null
+        val isSingleText = isAnswerShown || currentRow?.expression?.isEmpty() == true
+        return SharedHistoryRow(
+            card = row.card,
+            expression = if (isSingleText) row.result else row.expression,
+            result = row.result.takeIf { !isSingleText },
+            isPicked = false
+        )
+    }
+
+    fun setCurrentCalculation(calculation: CurrentCalculation) {
+        current = calculation
+        if (isShown) bindHistory()
+    }
+
     /** Called as soon as any part of the history is about to become visible. */
     fun onShown() {
         if (isShown) return
@@ -111,6 +149,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     fun onOpened() {
         if (isOpen) return
         isOpen = true
+        pickedRow = null
         logScreen("History", getClassName())
         enableAds()
     }
@@ -118,6 +157,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     /** Called once the history is completely out of sight. */
     fun onClosed() {
         isShown = false
+        pickedRow = null
         if (!isOpen) return
         isOpen = false
         logScreen("Calculator", requireActivity().getClassName())
@@ -231,21 +271,39 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
 
     private fun bindHistory() {
         val history = latestHistory ?: return
-        if (history == boundHistory) return
+        if (history == boundHistory && current == boundCurrent) return
         boundHistory = history
+        boundCurrent = current
+        currentRow = current
+            ?.takeUnless { isAnswerOf(it, history.rows.firstOrNull()) }
+            ?.let { toCurrentRow(it, getString(R.string.current_calculation)) }
         binding.noHistory.visible(isHistoryEmpty)
-        binding.rv.visible(!isHistoryEmpty)
+        binding.noHistory.updatePadding(
+            bottom = if (currentRow == null) 0
+            else resources.getDimensionPixelSize(R.dimen.current_row_space)
+        )
+        binding.rv.visible(!isHistoryEmpty || currentRow != null)
         // swapped instead of set so that the row views are reused
         binding.rv.swapAdapter(
             HistoryAdapter(
                 history.rows,
                 history.decimalSeparator,
                 object : HistoryAdapter.OnHistoryClickListener {
-                    override fun onHistoryClick(history: HistoryAdapterItem) {
+                    override fun onHistoryClick(
+                        history: HistoryAdapterItem,
+                        row: HistoryItemBinding
+                    ) {
+                        pickedRow = row
                         host?.onHistorySelected(removeNumberSeparator(history.expression))
                     }
+
+                    override fun onCurrentClick() {
+                        host?.onCloseHistory()
+                    }
                 },
-                inlineAdView.takeIf { isInlineAdLoaded }
+                // an empty history shows the ad below its message instead
+                inlineAdView.takeIf { isInlineAdLoaded && !isHistoryEmpty },
+                currentRow
             ),
             true
         )

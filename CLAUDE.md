@@ -79,7 +79,8 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/Memory.kt` | Decimal arithmetic and storage format of the memory keys |
 | `app/src/main/java/.../ui/main/helper/FormatResult.kt` | Normal, scientific, engineering and fraction results |
 | `app/src/main/java/.../ui/main/helper/PastedExpression.kt` | Turns clipboard text into an expression, or rejects it |
-| `app/src/main/java/.../ui/main/HistoryPullDown.kt` | Slides the calculator and the history as one sheet |
+| `app/src/main/java/.../ui/main/HistoryPullDown.kt` | Opens and closes the history by dragging |
+| `app/src/main/java/.../ui/main/HistoryTransition.kt` | Turns the display into a history row and back |
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
@@ -186,8 +187,10 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 
 ### History
 
-- `HistoryPullDown` keeps `HistoryFragment` right above the calculator and moves both together, so one drag works in both directions. Swiping down on the display opens it; swiping up closes it wherever the list cannot scroll further down.
-- The newest entry is at the bottom (`reverseLayout`), so a swipe up right after opening closes the history. The adapter's position 0 is therefore the bottom row.
+- `HistoryPullDown` owns the gesture and the state, `HistoryTransition` how it looks. Swiping down on the display opens it; swiping up closes it wherever the list cannot scroll further down.
+- The display turns into the last row of the history: the unfinished calculation (the "Current" row) or, right after `=`, the newest entry. Tapping an entry grows that card into the display. The real display views move while the row is hidden. With an empty display, or a list scrolled away from its end, the calculator slides out as it is.
+- `HistoryTransition` positions views from their layout on every frame, so it must not depend on other animations of them. `MainActivity` ends its own before the history opens.
+- The newest entry is at the bottom (`reverseLayout`), so a swipe up right after opening closes the history. The adapter's position 0 is therefore the bottom row, which is the current calculation if there is one.
 - The fragment lives as long as `MainActivity`. Anything that should only run while the history is on screen, such as ads, belongs in `onOpened()` / `onClosed()`, not in the fragment lifecycle.
 
 ---

@@ -19,4 +19,6 @@
     <dimen name="list_row_radius">4dp</dimen>
     <dimen name="banner_ad_height">50dp</dimen>
     <dimen name="swipe_settle_distance">48dp</dimen>
+    <!-- Kept free below the message of an empty history for the calculation on the display -->
+    <dimen name="current_row_space">136dp</dimen>
 </resources>

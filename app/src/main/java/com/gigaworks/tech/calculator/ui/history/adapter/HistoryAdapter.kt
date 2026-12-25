@@ -20,14 +20,17 @@ class HistoryAdapter(
     private val historyList: List<HistoryAdapterItem>,
     private val decimalSeparator: DecimalSeparator,
     private val clickListener: OnHistoryClickListener,
-    inlineAdView: AdView? = null
+    inlineAdView: AdView? = null,
+    private val currentRow: HistoryAdapterItem? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var inlineAdView: AdView? = inlineAdView
 
+    private val currentRowCount = if (currentRow == null) 0 else 1
+
     private val adPosition: Int
         get() = if (inlineAdView == null) NO_AD_POSITION
-        else minOf(HISTORY_INLINE_AD_POSITION, historyList.size)
+        else currentRowCount + minOf(HISTORY_INLINE_AD_POSITION, historyList.size)
 
     /**
      * Adds the ad row once the request has filled, so an unfilled 300x250 slot never
@@ -53,11 +56,14 @@ class HistoryAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
             is AdViewHolder -> inlineAdView?.let { holder.bind(it) }
-            is HistoryViewHolder -> holder.bind(historyList[toHistoryIndex(position)])
+            is HistoryViewHolder ->
+                if (currentRow != null && position == 0) holder.bindCurrent(currentRow)
+                else holder.bind(historyList[toHistoryIndex(position)])
         }
     }
 
-    override fun getItemCount() = historyList.size + if (adPosition == NO_AD_POSITION) 0 else 1
+    override fun getItemCount() =
+        currentRowCount + historyList.size + if (adPosition == NO_AD_POSITION) 0 else 1
 
     override fun getItemViewType(position: Int) =
         if (position == adPosition) VIEW_TYPE_AD else VIEW_TYPE_HISTORY
@@ -67,11 +73,14 @@ class HistoryAdapter(
     }
 
     private fun toHistoryIndex(position: Int): Int {
-        return if (adPosition != NO_AD_POSITION && position > adPosition) position - 1 else position
+        val adCount = if (adPosition != NO_AD_POSITION && position > adPosition) 1 else 0
+        return position - currentRowCount - adCount
     }
 
     interface OnHistoryClickListener {
-        fun onHistoryClick(history: HistoryAdapterItem)
+        fun onHistoryClick(history: HistoryAdapterItem, row: HistoryItemBinding)
+
+        fun onCurrentClick()
     }
 
     class AdViewHolder(private val binding: HistoryAdItemBinding) :
@@ -86,13 +95,34 @@ class HistoryAdapter(
         }
     }
 
-    inner class HistoryViewHolder(private val binding: HistoryItemBinding) :
+    inner class HistoryViewHolder(val binding: HistoryItemBinding) :
         RecyclerView.ViewHolder(binding.root), OnCreateContextMenuListener {
 
         fun bind(history: HistoryAdapterItem) {
+            bindRow(history)
+            with(binding) {
+                card.setOnClickListener {
+                    clickListener.onHistoryClick(history, this)
+                }
+                card.setOnCreateContextMenuListener(this@HistoryViewHolder)
+            }
+        }
+
+        fun bindCurrent(current: HistoryAdapterItem) {
+            bindRow(current)
+            with(binding) {
+                card.setOnClickListener { clickListener.onCurrentClick() }
+                // nothing in the menu applies to a calculation that is not saved yet
+                card.setOnCreateContextMenuListener(null)
+                card.isLongClickable = false
+            }
+        }
+
+        private fun bindRow(history: HistoryAdapterItem) {
             with(binding) {
                 date.visible(!history.isSameDayAbove)
                 date.text = history.date
+                expression.visible(history.expression.isNotEmpty())
                 expression.text = applyDecimalSeparator(history.expression, decimalSeparator)
                 result.text = applyDecimalSeparator(history.result, decimalSeparator)
                 val resources = root.resources
@@ -106,10 +136,6 @@ class HistoryAdapter(
                     .setBottomLeftCornerSize(bottomRadius)
                     .setBottomRightCornerSize(bottomRadius)
                     .build()
-                card.setOnClickListener {
-                    clickListener.onHistoryClick(history)
-                }
-                card.setOnCreateContextMenuListener(this@HistoryViewHolder)
             }
         }
 

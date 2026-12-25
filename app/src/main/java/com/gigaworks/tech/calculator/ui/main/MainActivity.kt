@@ -35,6 +35,7 @@ import com.gigaworks.tech.calculator.databinding.ActivityMainBinding
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
+import com.gigaworks.tech.calculator.ui.history.CurrentCalculation
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
@@ -105,6 +106,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val viewModel: MainViewModel by viewModels()
     private var mCurrentAnimator: Animator? = null
+    private var textSizeAnimator: Animator? = null
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
@@ -112,7 +114,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val historyPullDown by lazy {
         HistoryPullDown(
             activity = this,
-            calculator = binding.root,
+            binding = binding,
+            currentCalculation = { CurrentCalculation(getExpression(), getResult()) },
+            onBeforeOpen = {
+                mCurrentAnimator?.end()
+                textSizeAnimator?.end()
+            },
             onSwipeOpen = { logEvent(SWIPE_HISTORY) },
             onSwipeClose = { logEvent(SWIPE_HISTORY_CLOSE) },
             onSelected = {
@@ -262,6 +269,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val textSizeChangeListener =
         CalculatorEditText.OnTextSizeChangeListener { textView, oldSize ->
+            // picking an entry changes the size too, while the display moves by itself
+            if (historyPullDown.isShowing) return@OnTextSizeChangeListener
             // Calculate the values needed to perform the scale and translation animations,
             // maintaining the same apparent baseline for the displayed text.
             val textScale = oldSize / textView.textSize
@@ -279,6 +288,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             animatorSet.duration =
                 resources.getInteger(android.R.integer.config_mediumAnimTime).toLong()
             animatorSet.interpolator = AccelerateDecelerateInterpolator()
+            textSizeAnimator = animatorSet
             animatorSet.start()
         }
 
