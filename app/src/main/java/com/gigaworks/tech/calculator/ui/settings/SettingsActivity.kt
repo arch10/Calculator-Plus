@@ -247,8 +247,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             binding.precisionSubtitle.text = precisionSubtitle
         }
         viewModel.accentTheme.observe(this) {
-            val accentTheme = it.name.lowercase().capitalize()
-            binding.colorSubtitle.text = accentTheme
+            binding.colorSubtitle.text = it.label
         }
         viewModel.disableAds.observe(this) {
             binding.disableAdsSwitch.isChecked = it
@@ -266,56 +265,18 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        val colorDialog = ColorDialogBinding.inflate(layoutInflater, null, false)
-        colorDialog.colorDefault.setOnClickListener {
-            checkAccentTheme(AccentTheme.BLUE, colorDialog)
-        }
-        colorDialog.colorGreen.setOnClickListener {
-            checkAccentTheme(AccentTheme.GREEN, colorDialog)
-        }
-        colorDialog.colorPurple.setOnClickListener {
-            checkAccentTheme(AccentTheme.PURPLE, colorDialog)
-        }
-        colorDialog.colorPink.setOnClickListener {
-            checkAccentTheme(AccentTheme.PINK, colorDialog)
-        }
-        colorDialog.colorRed.setOnClickListener {
-            checkAccentTheme(AccentTheme.RED, colorDialog)
-        }
-        colorDialog.colorGrey.setOnClickListener {
-            checkAccentTheme(AccentTheme.GREY, colorDialog)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            colorDialog.colorDynamic.visible(true)
-            colorDialog.colorDynamic.setOnClickListener {
-                checkAccentTheme(AccentTheme.DYNAMIC, colorDialog)
-            }
-        }
-        // the swatches carry no text, so name them the way the setting's subtitle does
-        mapOf(
-            colorDialog.colorDefault to AccentTheme.BLUE,
-            colorDialog.colorGreen to AccentTheme.GREEN,
-            colorDialog.colorPurple to AccentTheme.PURPLE,
-            colorDialog.colorPink to AccentTheme.PINK,
-            colorDialog.colorRed to AccentTheme.RED,
-            colorDialog.colorGrey to AccentTheme.GREY,
-            colorDialog.colorDynamic to AccentTheme.DYNAMIC
-        ).forEach { (swatch, accent) ->
-            swatch.contentDescription = accent.name.lowercase().capitalize()
-        }
         binding.colorCard.setOnClickListener {
-            if (colorDialog.root.parent != null) {
-                ((colorDialog.root.parent) as ViewGroup).removeView(colorDialog.root)
-            }
-            checkAccentTheme(viewModel.selectedAccentTheme, colorDialog)
+            var selectedAccent = viewModel.accentTheme.value ?: AccentTheme.BLUE
+            val colorDialog = ColorDialogBinding.inflate(layoutInflater)
+            colorDialog.showAccents(selectedAccent) { selectedAccent = it }
             dialog = MaterialAlertDialogBuilder(this)
                 .setView(colorDialog.root)
                 .setTitle(getString(R.string.select_accent_color))
                 .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
-                    viewModel.setAccentTheme(viewModel.selectedAccentTheme)
+                    viewModel.setAccentTheme(selectedAccent)
                     logEvent(
                         CHANGE_ACCENT_COLOR,
-                        bundleOf("value" to viewModel.selectedAccentTheme.name)
+                        bundleOf("value" to selectedAccent.name)
                     )
                     dialog.dismiss()
                     val intent = arrayOfNulls<Intent>(2)
@@ -533,26 +494,6 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             logEvent(CHANGE_DISABLE_ADS, bundleOf("value" to isChecked))
             viewModel.setDisableAds(isChecked)
         }
-    }
-
-    private fun checkAccentTheme(accentTheme: AccentTheme, colorDialog: ColorDialogBinding) {
-        colorDialog.defaultCheck.visible(false)
-        colorDialog.greenCheck.visible(false)
-        colorDialog.purpleCheck.visible(false)
-        colorDialog.pinkCheck.visible(false)
-        colorDialog.redCheck.visible(false)
-        colorDialog.greyCheck.visible(false)
-        colorDialog.dynamicCheck.visible(false)
-        when (accentTheme) {
-            AccentTheme.BLUE -> colorDialog.defaultCheck.visible(true)
-            AccentTheme.GREEN -> colorDialog.greenCheck.visible(true)
-            AccentTheme.PURPLE -> colorDialog.purpleCheck.visible(true)
-            AccentTheme.PINK -> colorDialog.pinkCheck.visible(true)
-            AccentTheme.RED -> colorDialog.redCheck.visible(true)
-            AccentTheme.GREY -> colorDialog.greyCheck.visible(true)
-            AccentTheme.DYNAMIC -> colorDialog.dynamicCheck.visible(true)
-        }
-        viewModel.selectedAccentTheme = accentTheme
     }
 
     private fun askUserRating() {
