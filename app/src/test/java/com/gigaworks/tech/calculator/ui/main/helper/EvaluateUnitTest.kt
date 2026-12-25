@@ -204,6 +204,16 @@ class EvaluateUnitTest {
         assertFails(CalculationMessage.DIVIDE_BY_ZERO, "0^(0−0.5)")
     }
 
+    @Test(timeout = 10_000)
+    fun testLargeFactorials() {
+        assertCalculated("2.8462597E35659", "10000!")
+        assertCalculated("-2.8462597E35659", "(−10000)!")
+        assertCalculated("2.6012189E1746", "3!!!")
+        listOf("10001!", "(−10001)!", "12!!", "20!!", "25!!", "9!!!", "5+12!!×2")
+            .forEach { assertFails(CalculationMessage.VALUE_TOO_LARGE, it) }
+        listOf("2.5!", "(1÷3)!").forEach { assertFails(CalculationMessage.DOMAIN_ERROR, it) }
+    }
+
     private fun assertFails(message: CalculationMessage, expression: String) {
         val exception = assertThrows(expression, CalculationException::class.java) {
             getResult(prepareExpression(expression), AngleType.DEG.name)

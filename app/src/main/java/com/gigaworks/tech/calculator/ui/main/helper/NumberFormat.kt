@@ -17,6 +17,9 @@ import kotlin.math.*
 
 private val EXPONENT_AT_END = Regex("E[+-]?\\d*$")
 
+// Factorials are calculated in full on every edit, so a larger one, such as 12!!, freezes the app.
+private val MAX_FACTORIAL = BigDecimal(10_000)
+
 fun removeNumberSeparator(expression: String, separator: Char = ','): String {
     return expression.replace(separator.toString(), "")
 }
@@ -501,6 +504,10 @@ private fun solveRightUnary(stack: Stack<String>): Stack<String> {
                 tempStack.push(num.toString())
             }
             "!" -> {
+                val operand = tempStack.peek().toBigDecimalOrNull()
+                if (operand != null && operand.abs() > MAX_FACTORIAL) {
+                    throw CalculationException(VALUE_TOO_LARGE)
+                }
                 if (!Pattern.matches("-?\\d+(\\.0)?", tempStack.peek())) {
                     throw CalculationException(DOMAIN_ERROR)
                 }
