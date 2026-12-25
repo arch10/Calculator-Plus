@@ -392,7 +392,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.numPad.equal.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
             // the result observer continues once a slow result is there
-            if (viewModel.isCalculating) isEqualPending = true else showAnswer()
+            if (viewModel.isCalculating) {
+                isEqualPending = true
+                if (isCompactMode) Toast.makeText(this, R.string.calculating, Toast.LENGTH_SHORT).show()
+            } else {
+                showAnswer()
+            }
         }
 
         //memory store click
@@ -508,8 +513,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
      * */
     private fun setupObservers() {
         viewModel.result.observe(this) {
+            if (viewModel.isCalculating) {
+                getResultEditText().setText(R.string.calculating)
+                return@observe
+            }
             setResult(it)
-            if (isEqualPending && !viewModel.isCalculating) {
+            if (isEqualPending) {
                 isEqualPending = false
                 showAnswer()
             }

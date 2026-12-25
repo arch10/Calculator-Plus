@@ -103,8 +103,8 @@ class MainViewModel @Inject constructor(
             show(calculation)
             return
         }
-        setResult("")
         isCalculating = true
+        setResult("")
         calculationJob = viewModelScope.launch {
             val slowCalculation = withContext(Dispatchers.Default) {
                 calculate(exp, TimeLimit { !isActive })

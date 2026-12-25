@@ -216,6 +216,23 @@ class EvaluateUnitTest {
     }
 
     @Test(timeout = 10_000)
+    fun testPowersOfExtremeNumbers() {
+        val large = "(10^400000000)"
+        listOf("2^10!!", "2^$large", "(−2)^$large", "0.5^(−$large)")
+            .forEach { assertFails(CalculationMessage.VALUE_TOO_LARGE, it) }
+        assertFails(CalculationMessage.DOMAIN_ERROR, "(−2)^(1÷$large)")
+        assertCalculated("0", "0.5^$large")
+        assertCalculated("0", "2^(−$large)")
+        assertCalculated("0", "0^$large")
+        assertCalculated("1", "1^$large")
+        assertCalculated("1", "(−1)^$large")
+        assertCalculated("1", "2^(1÷$large)")
+        assertCalculated("1.0000000E-200000000", "(1÷$large)^0.5")
+        assertCalculated("1.0000000E200000000", "(1÷$large)^(−0.5)")
+        assertCalculated("1.0000000E-800000000", "(1÷$large)^2")
+    }
+
+    @Test(timeout = 10_000)
     fun testSlowCalculationsTimeOut() {
         listOf("200000000!", "(200000000!)", "2+200000000!%", "5%+200000000!").forEach {
             val exception = assertThrows(it, CalculationException::class.java) {

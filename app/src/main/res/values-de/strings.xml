@@ -66,6 +66,7 @@
     <string name="value_too_large">Wert zu groß</string>
     <string name="domain_error">Bereichsfehler</string>
     <string name="timeout">Zeitüberschreitung</string>
+    <string name="calculating">Wird berechnet…</string>
     <string name="error">Error</string>
     <string name="choose_theme">Thema wählen</string>
     <string name="choose_number_separator">Wählen Sie die Anzahl Separator</string>

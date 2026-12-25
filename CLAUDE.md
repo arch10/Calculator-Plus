@@ -96,7 +96,8 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 
 - Uses `ch.obermuhlner:big-math:2.3.2` for arbitrary-precision arithmetic — never swap this for `java.lang.Math`.
 - Throws `CalculationException(msg: CalculationMessage)` for five error states: `INVALID_EXPRESSION`, `DIVIDE_BY_ZERO`, `VALUE_TOO_LARGE`, `DOMAIN_ERROR`, `TIMEOUT`.
-- Only factorials can be slow. Their loop calls `TimeLimit.check()`, which ends the calculation after `CALCULATION_TIMEOUT` (5 seconds) or when it is cancelled. Any other slow operation has to do the same: a coroutine timeout cannot stop it.
+- Only factorials are slow for ordinary numbers. Their loop calls `TimeLimit.check()`, which ends the calculation after `CALCULATION_TIMEOUT` (5 seconds) or when it is cancelled. Any other slow operation has to do the same: a coroutine timeout cannot stop it.
+- `BigDecimalMath` writes out all digits of extreme numbers such as `10^400000000` and cannot be stopped, so `power()` handles those itself.
 - `prepareExpression(expr)` normalises the string before evaluation (converts display symbols to math operators).
 - `tryBalancingBrackets(expr)` is called by `MainViewModel` when the expression is unbalanced and Smart Calculation is on.
 - A minus binds looser than `^`: `−2^2` is `−4` and `(−2)^2` is `4`.
@@ -105,7 +106,7 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 - Everything behind the views (evaluator, history, memory, saved expression) uses `,` for grouping and `.` for decimals. `applyDecimalSeparator` swaps them where text is shown or read back, so never store or evaluate text straight from a view.
 - `=` puts a fraction result into the expression as `(3÷8)`, see `resultToExpression`.
 
-**Never call the evaluator on the main thread without a short `TimeLimit`.** `MainViewModel.calculateExpression()` is called from `afterTextChanged`. It tries for 50 ms on the main thread, so that ordinary results are there at once, and then starts over in the background. `isCalculating` is true meanwhile, and a press of `=` waits for the result.
+**Never call the evaluator on the main thread without a short `TimeLimit`.** `MainViewModel.calculateExpression()` is called from `afterTextChanged`. It tries for 50 ms on the main thread, so that ordinary results are there at once, and then starts over in the background. `isCalculating` is true meanwhile, the result line shows "Calculating…", and a press of `=` waits for the result.
 
 ---
 
