@@ -154,6 +154,11 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 - An accent overrides six roles: `colorPrimary`, `colorPrimaryContainer`, `colorSecondaryContainer` and their `colorOn*` pairs. A new accent needs those six colors in both `colors.xml` files.
 - **Use M3 roles (`?attr/colorPrimaryContainer`, …), never a raw `@color`**, or Dynamic Colors will not reach the view.
 
+### Font
+
+- Google Sans Flex (rounded), bundled in `res/font/` as `google_sans_flex` (regular and bold) and `google_sans_flex_medium`. `docs/fonts/build_fonts.py` builds the files: they hold only the characters the app shows, and `π` and `∛` are drawn by the script.
+- A text style must set **both** `fontFamily` and `android:fontFamily`. The Material parents set `fontFamily`, which wins, so setting only the other keeps the system font.
+
 ### Keypad
 
 - Keys use the `Widget.CalculatorPlus.Key.*` styles (`Digit`, `Function`, `Operator`, `Equal`, `Scientific`, `Memory`). Text sizes and gaps are dimens (`key_*`), overridden per screen size — do not set them in layouts.

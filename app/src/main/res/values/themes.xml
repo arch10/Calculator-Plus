@@ -28,6 +28,16 @@
         <!-- Custom attrs point at M3 roles so Dynamic Colors reaches them too -->
         <item name="textPrimary">?attr/colorOnSurface</item>
         <item name="textDisable">?attr/colorOnSurfaceVariant</item>
+        <!-- Brings the app font to dialogs, menus, buttons and other library views -->
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.CalculatorPlus.Role.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.CalculatorPlus.Role.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.CalculatorPlus.Role.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.CalculatorPlus.Role.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.CalculatorPlus.Role.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.CalculatorPlus.Role.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.CalculatorPlus.Role.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.CalculatorPlus.Role.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.CalculatorPlus.Role.LabelMedium</item>
         <!-- Edge-to-edge support -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
@@ -240,71 +250,133 @@
         <item name="android:defaultFocusHighlightEnabled" tools:targetApi="o">false</item>
     </style>
 
-    <!-- Text Styles — M3 type scale parents -->
+    <!-- Text Styles — M3 type scale parents. They set fontFamily, which wins over
+         android:fontFamily, so a style that sets only the latter silently keeps the system font. -->
     <style name="TextAppearance.CalculatorPlus.Headline2" parent="TextAppearance.Material3.DisplayMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.Headline3" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.Headline4" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Headline5" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Headline6" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Subtitle1" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Subtitle2" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Body1" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Body2" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Button" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Caption" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textColor">?attr/textPrimary</item>
     </style>
     <style name="TextAppearance.CalculatorPlus.Key.Digit" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textSize">@dimen/key_text_size</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.Key.Operator" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textSize">@dimen/key_operator_text_size</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.Key.Scientific" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textSize">@dimen/key_scientific_text_size</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.ToolbarAction" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- The M3 type scale in the app font, without a color so that library views keep their own -->
+    <style name="TextAppearance.CalculatorPlus.Role.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/google_sans_flex</item>
+        <item name="android:fontFamily">@font/google_sans_flex</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.Role.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
 </resources>

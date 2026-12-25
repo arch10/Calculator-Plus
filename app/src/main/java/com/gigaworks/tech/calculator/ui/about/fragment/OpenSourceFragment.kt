@@ -34,6 +34,12 @@ class OpenSourceFragment : BaseFragment<FragmentOpenSourceBinding>() {
             "Apache License, Version 2.0",
             "https://github.com/firebase/firebase-android-sdk"
         ),
+        License(
+            "Google Sans Flex",
+            "googlefonts",
+            "SIL Open Font License, Version 1.1",
+            "https://github.com/googlefonts/googlesans-flex"
+        ),
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
