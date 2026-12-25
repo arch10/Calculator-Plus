@@ -79,7 +79,11 @@ internal fun isImplicitMultiplication(left: Char, right: Char): Boolean {
 }
 
 //solves the given expression and returns the result
-fun getResult(expression: String, angleType: String): String {
+fun getResult(
+    expression: String,
+    angleType: String,
+    timeLimit: TimeLimit = TimeLimit()
+): String {
     if (expression.isEmpty()) return ""
     var exp = expression
     var lastChar = exp.last()
@@ -119,7 +123,7 @@ fun getResult(expression: String, angleType: String): String {
                 newStack.push(stack.pop())
             }
             stack.pop()
-            stack.push(solveExpression(newStack, angleType))
+            stack.push(solveExpression(newStack, angleType, timeLimit))
         } else {
             temp.append(char)
         }
@@ -129,7 +133,7 @@ fun getResult(expression: String, angleType: String): String {
     }
     stack.reverse()
 
-    return solveExpression(stack, angleType)
+    return solveExpression(stack, angleType, timeLimit)
 }
 
 //rounds the provided number to the given precision

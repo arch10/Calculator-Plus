@@ -110,6 +110,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
+    private var isEqualPending = false
     private var appliedDefaultKeypad: DefaultKeypad? = null
     private val historyPullDown by lazy {
         HistoryPullDown(
@@ -117,6 +118,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             binding = binding,
             currentCalculation = { CurrentCalculation(getExpression(), getResult()) },
             onBeforeOpen = {
+                isEqualPending = false
                 mCurrentAnimator?.end()
                 textSizeAnimator?.end()
             },
@@ -300,10 +302,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
 
         override fun afterTextChanged(s: Editable?) {
+            isEqualPending = false
             setResult("")
             getResultEditText().setTextColor(getResultTextColor())
             val expression = toInternal(s)
-            if (!isValue(expression)) {
+            if (isValue(expression)) {
+                viewModel.cancelCalculation()
+            } else {
                 viewModel.calculateExpression(expression)
             }
         }
@@ -386,46 +391,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         //equal onClick
         binding.numPad.equal.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val expression = removeNumberSeparator(getExpression())
-            val result = getResult()
-            if (expression.isNotEmpty()) {
-                if (!isResult(result)) {
-                    if (isCompactMode) {
-                        val errorStringId = viewModel.error.value ?: R.string.invalid
-                        if (errorStringId != -1) {
-                            val shake = AnimationUtils.loadAnimation(this, R.anim.shake)
-                            getExpressionEditText().startAnimation(shake)
-                            Toast.makeText(this, getString(errorStringId), Toast.LENGTH_SHORT).show()
-                        }
-                    } else {
-                        val shake = AnimationUtils.loadAnimation(this, R.anim.shake)
-                        getResultEditText().setTextColor(getResultTextColor(true))
-                        val errorStringId = viewModel.error.value ?: R.string.invalid
-                        if (errorStringId == -1) {
-                            setResult("")
-                        } else {
-                            getResultEditText().setText(errorStringId)
-                            getResultEditText().startAnimation(shake)
-                        }
-                    }
-                } else {
-                    val balancedExpression = viewModel.getCalculatedExpression()
-                    val history = History(
-                        expression = balancedExpression,
-                        result = result,
-                        date = System.currentTimeMillis()
-                    )
-                    viewModel.insertHistory(history)
-                    viewModel.isPrevResult = true
-                    if (isCompactMode) {
-                        setExpression(resultToExpression(result))
-                        setResult("")
-                    } else {
-                        setExpressionAfterEqual(resultToExpression(result))
-                    }
-                    logEvent(EVALUATE)
-                }
-            }
+            // the result observer continues once a slow result is there
+            if (viewModel.isCalculating) isEqualPending = true else showAnswer()
         }
 
         //memory store click
@@ -482,6 +449,49 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     }
 
+    private fun showAnswer() {
+        val expression = removeNumberSeparator(getExpression())
+        val result = getResult()
+        if (expression.isNotEmpty()) {
+            if (!isResult(result)) {
+                if (isCompactMode) {
+                    val errorStringId = viewModel.error.value ?: R.string.invalid
+                    if (errorStringId != -1) {
+                        val shake = AnimationUtils.loadAnimation(this, R.anim.shake)
+                        getExpressionEditText().startAnimation(shake)
+                        Toast.makeText(this, getString(errorStringId), Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    val shake = AnimationUtils.loadAnimation(this, R.anim.shake)
+                    getResultEditText().setTextColor(getResultTextColor(true))
+                    val errorStringId = viewModel.error.value ?: R.string.invalid
+                    if (errorStringId == -1) {
+                        setResult("")
+                    } else {
+                        getResultEditText().setText(errorStringId)
+                        getResultEditText().startAnimation(shake)
+                    }
+                }
+            } else {
+                val balancedExpression = viewModel.getCalculatedExpression()
+                val history = History(
+                    expression = balancedExpression,
+                    result = result,
+                    date = System.currentTimeMillis()
+                )
+                viewModel.insertHistory(history)
+                viewModel.isPrevResult = true
+                if (isCompactMode) {
+                    setExpression(resultToExpression(result))
+                    setResult("")
+                } else {
+                    setExpressionAfterEqual(resultToExpression(result))
+                }
+                logEvent(EVALUATE)
+            }
+        }
+    }
+
     private fun pasteExpression() {
         val pasted = parsePastedExpression(getTextToPaste(), viewModel.getDecimalSeparator())
         if (pasted == null) {
@@ -499,6 +509,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private fun setupObservers() {
         viewModel.result.observe(this) {
             setResult(it)
+            if (isEqualPending && !viewModel.isCalculating) {
+                isEqualPending = false
+                showAnswer()
+            }
         }
     }
 

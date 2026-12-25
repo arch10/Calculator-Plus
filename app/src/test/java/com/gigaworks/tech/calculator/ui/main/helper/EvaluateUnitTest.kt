@@ -209,9 +209,30 @@ class EvaluateUnitTest {
         assertCalculated("2.8462597E35659", "10000!")
         assertCalculated("-2.8462597E35659", "(−10000)!")
         assertCalculated("2.6012189E1746", "3!!!")
-        listOf("10001!", "(−10001)!", "12!!", "20!!", "25!!", "9!!!", "5+12!!×2")
+        assertCalculated("1.6097144E1859933", "9!!")
+        listOf("250000001!", "(−250000001)!", "12!!", "20!!", "25!!", "9!!!", "5+12!!×2")
             .forEach { assertFails(CalculationMessage.VALUE_TOO_LARGE, it) }
         listOf("2.5!", "(1÷3)!").forEach { assertFails(CalculationMessage.DOMAIN_ERROR, it) }
+    }
+
+    @Test(timeout = 10_000)
+    fun testSlowCalculationsTimeOut() {
+        listOf("200000000!", "(200000000!)", "2+200000000!%", "5%+200000000!").forEach {
+            val exception = assertThrows(it, CalculationException::class.java) {
+                getResult(prepareExpression(it), AngleType.DEG.name, TimeLimit(100))
+            }
+            assertEquals(it, CalculationMessage.TIMEOUT, exception.msg)
+        }
+    }
+
+    @Test(timeout = 10_000)
+    fun testCancelledCalculationStops() {
+        var checks = 0
+        val exception = assertThrows(CalculationException::class.java) {
+            getResult("200000000!", AngleType.DEG.name, TimeLimit(60_000) { ++checks == 3 })
+        }
+        assertEquals(CalculationMessage.TIMEOUT, exception.msg)
+        assertEquals(3, checks)
     }
 
     private fun assertFails(message: CalculationMessage, expression: String) {

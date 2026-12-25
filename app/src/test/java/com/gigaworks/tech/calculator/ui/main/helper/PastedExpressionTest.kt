@@ -82,7 +82,7 @@ class PastedExpressionTest {
             "5!+10%" to "5!+10%"
         )
         // the text is a calculation, even though the answer is an error
-        assertPasted(POINT, "1/0" to "1÷0", "√(-4)" to "√(−4)", "12!!" to "12!!")
+        assertPasted(POINT, "1/0" to "1÷0", "√(-4)" to "√(−4)", "12!!" to "12!!", "200000000!" to "200000000!")
     }
 
     @Test
