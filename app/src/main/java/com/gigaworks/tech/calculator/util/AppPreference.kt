@@ -62,6 +62,9 @@ class AppPreference(context: Context) {
         const val LAUNCH_COUNT = "app_launch_count"
         const val LAST_LAUNCH_DAY = "app_last_launch_day"
         const val DISABLE_ADS = "app_disable_ads"
+        const val KEEP_SCREEN_ON = "app_keep_screen_on"
+        const val CLEAR_ON_START = "app_clear_on_start"
+        const val DEFAULT_KEYPAD = "app_default_keypad"
         const val HAPTIC_FEEDBACK = "app_haptic_feedback"
     }
 }

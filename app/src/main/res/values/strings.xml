@@ -97,4 +97,11 @@
     <string name="format_scientific">Scientific</string>
     <string name="format_engineering">Engineering</string>
     <string name="format_fraction">Fraction</string>
+    <string name="clear_on_start">Start with a Clear Screen</string>
+    <string name="clear_on_start_desc">Don’t bring back the last calculation</string>
+    <string name="keep_screen_on">Keep Screen On</string>
+    <string name="keep_screen_on_desc">While the calculator is open</string>
+    <string name="default_keypad">Default Keypad</string>
+    <string name="keypad_basic">Basic</string>
+    <string name="keypad_scientific">Scientific</string>
 </resources>

@@ -4,4 +4,7 @@
          coexist with the chrome, expression and five numpad rows, so below that it
          clips the pads rather than costing an impression. -->
     <bool name="show_banner_ad">false</bool>
+
+    <!-- Wider screens always show the scientific keys, see KeypadLayout. -->
+    <bool name="has_collapsible_keypad">true</bool>
 </resources>

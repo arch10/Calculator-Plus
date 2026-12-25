@@ -58,6 +58,24 @@ class SettingsViewModel @Inject constructor(
     val disableAds: LiveData<Boolean>
         get() = _disableAds
 
+    private val _keepScreenOn = MutableLiveData(
+        appPreference.getBooleanPreference(AppPreference.KEEP_SCREEN_ON, false)
+    )
+    val keepScreenOn: LiveData<Boolean>
+        get() = _keepScreenOn
+
+    private val _clearOnStart = MutableLiveData(
+        appPreference.getBooleanPreference(AppPreference.CLEAR_ON_START, false)
+    )
+    val clearOnStart: LiveData<Boolean>
+        get() = _clearOnStart
+
+    private val _defaultKeypad = MutableLiveData(
+        appPreference.getEnumPreference(AppPreference.DEFAULT_KEYPAD, DefaultKeypad.BASIC)
+    )
+    val defaultKeypad: LiveData<DefaultKeypad>
+        get() = _defaultKeypad
+
     private val _hapticFeedback = MutableLiveData(getHapticFeedback())
     val hapticFeedback: LiveData<HapticFeedback>
         get() = _hapticFeedback
@@ -181,6 +199,21 @@ class SettingsViewModel @Inject constructor(
     fun setDisableAds(isDisabled: Boolean) {
         _disableAds.value = isDisabled
         appPreference.setBooleanPreference(AppPreference.DISABLE_ADS, isDisabled)
+    }
+
+    fun setKeepScreenOn(isEnabled: Boolean) {
+        _keepScreenOn.value = isEnabled
+        appPreference.setBooleanPreference(AppPreference.KEEP_SCREEN_ON, isEnabled)
+    }
+
+    fun setClearOnStart(isEnabled: Boolean) {
+        _clearOnStart.value = isEnabled
+        appPreference.setBooleanPreference(AppPreference.CLEAR_ON_START, isEnabled)
+    }
+
+    fun setDefaultKeypad(defaultKeypad: DefaultKeypad) {
+        _defaultKeypad.value = defaultKeypad
+        appPreference.setStringPreference(AppPreference.DEFAULT_KEYPAD, defaultKeypad.name)
     }
 
     fun getHapticFeedback(): HapticFeedback {

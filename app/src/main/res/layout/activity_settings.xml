@@ -270,6 +270,51 @@
                         android:background="?attr/colorSurface" />
 
                     <LinearLayout
+                        android:id="@+id/clearOnStartCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/clear_on_start" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/clear_on_start" />
+
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/clear_on_start_desc" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/clearOnStartSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_l" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:background="?attr/colorSurface" />
+
+                    <LinearLayout
                         android:id="@+id/deleteHistoryCard"
                         style="@style/Widget.CalculatorPlus.ListRow"
                         android:layout_width="match_parent"
@@ -400,6 +445,91 @@
                                 android:layout_height="wrap_content"
                                 tools:text="Blue" />
                         </LinearLayout>
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:background="?attr/colorSurface" />
+
+                    <LinearLayout
+                        android:id="@+id/defaultKeypadCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/default_keypad" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/default_keypad" />
+
+                            <TextView
+                                android:id="@+id/defaultKeypadSubtitle"
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/defaultKeypadDivider"
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:background="?attr/colorSurface" />
+
+                    <LinearLayout
+                        android:id="@+id/keepScreenOnCard"
+                        style="@style/Widget.CalculatorPlus.ListRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            style="@style/Widget.CalculatorPlus.ListRow.Icon"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/keep_screen_on" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Title"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/keep_screen_on" />
+
+                            <TextView
+                                style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/keep_screen_on_desc" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/keepScreenOnSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_l" />
 
                     </LinearLayout>
 

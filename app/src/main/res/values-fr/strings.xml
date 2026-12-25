@@ -83,4 +83,11 @@
     <string name="format_scientific">Scientifique</string>
     <string name="format_engineering">Ingénieur</string>
     <string name="format_fraction">Fraction</string>
+    <string name="clear_on_start">Démarrer avec un écran vide</string>
+    <string name="clear_on_start_desc">Ne pas rétablir le dernier calcul</string>
+    <string name="keep_screen_on">Garder l’écran allumé</string>
+    <string name="keep_screen_on_desc">Tant que la calculatrice est ouverte</string>
+    <string name="default_keypad">Clavier par défaut</string>
+    <string name="keypad_basic">Basique</string>
+    <string name="keypad_scientific">Scientifique</string>
 </resources>

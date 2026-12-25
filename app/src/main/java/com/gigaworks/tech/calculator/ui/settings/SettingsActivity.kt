@@ -27,10 +27,13 @@ import com.gigaworks.tech.calculator.util.AccentTheme
 import com.gigaworks.tech.calculator.util.AdPlacement
 import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.CHANGE_ACCENT_COLOR
+import com.gigaworks.tech.calculator.util.CHANGE_CLEAR_ON_START
 import com.gigaworks.tech.calculator.util.CHANGE_DECIMAL_SEPARATOR
+import com.gigaworks.tech.calculator.util.CHANGE_DEFAULT_KEYPAD
 import com.gigaworks.tech.calculator.util.CHANGE_DISABLE_ADS
 import com.gigaworks.tech.calculator.util.CHANGE_HAPTIC_FEEDBACK
 import com.gigaworks.tech.calculator.util.CHANGE_HISTORY_DELETE
+import com.gigaworks.tech.calculator.util.CHANGE_KEEP_SCREEN_ON
 import com.gigaworks.tech.calculator.util.CHANGE_NUMBER_SEPARATOR
 import com.gigaworks.tech.calculator.util.CHANGE_PRECISION
 import com.gigaworks.tech.calculator.util.CHANGE_RESULT_FORMAT
@@ -39,6 +42,7 @@ import com.gigaworks.tech.calculator.util.CHANGE_THEME
 import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.CLICK_ABOUT
 import com.gigaworks.tech.calculator.util.DecimalSeparator
+import com.gigaworks.tech.calculator.util.DefaultKeypad
 import com.gigaworks.tech.calculator.util.FOLLOW_ME
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
@@ -102,6 +106,10 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         ResultFormat.ENGINEERING to R.string.format_engineering,
         ResultFormat.FRACTION to R.string.format_fraction
     )
+
+    private val keypadItems by lazy {
+        arrayOf(getString(R.string.keypad_basic), getString(R.string.keypad_scientific))
+    }
 
     private val viewModel by viewModels<SettingsViewModel>()
     private var dialog: AlertDialog? = null
@@ -278,6 +286,15 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         viewModel.disableAds.observe(this) {
             binding.disableAdsSwitch.isChecked = it
         }
+        viewModel.keepScreenOn.observe(this) {
+            binding.keepScreenOnSwitch.isChecked = it
+        }
+        viewModel.clearOnStart.observe(this) {
+            binding.clearOnStartSwitch.isChecked = it
+        }
+        viewModel.defaultKeypad.observe(this) {
+            binding.defaultKeypadSubtitle.text = keypadItems[it.ordinal]
+        }
         viewModel.hapticFeedback.observe(this) {
             binding.hapticFeedbackSubtitle.text = hapticItems[it.ordinal]
         }
@@ -396,6 +413,35 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                 val resultFormat = ResultFormat.entries[it]
                 viewModel.setResultFormat(resultFormat)
                 logEvent(CHANGE_RESULT_FORMAT, bundleOf("value" to resultFormat.name))
+            }
+        }
+
+        binding.clearOnStartCard.setOnClickListener { binding.clearOnStartSwitch.toggle() }
+        binding.clearOnStartSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked == viewModel.clearOnStart.value) return@setOnCheckedChangeListener
+            viewModel.setClearOnStart(isChecked)
+            logEvent(CHANGE_CLEAR_ON_START, bundleOf("value" to isChecked))
+        }
+
+        binding.keepScreenOnCard.setOnClickListener { binding.keepScreenOnSwitch.toggle() }
+        binding.keepScreenOnSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked == viewModel.keepScreenOn.value) return@setOnCheckedChangeListener
+            viewModel.setKeepScreenOn(isChecked)
+            logEvent(CHANGE_KEEP_SCREEN_ON, bundleOf("value" to isChecked))
+        }
+
+        val hasCollapsibleKeypad = resources.getBoolean(R.bool.has_collapsible_keypad)
+        binding.defaultKeypadCard.visible(hasCollapsibleKeypad)
+        binding.defaultKeypadDivider.visible(hasCollapsibleKeypad)
+        binding.defaultKeypadCard.setOnClickListener {
+            showChoiceDialog(
+                R.string.default_keypad,
+                keypadItems,
+                viewModel.defaultKeypad.value?.ordinal ?: 0
+            ) {
+                val defaultKeypad = DefaultKeypad.entries[it]
+                viewModel.setDefaultKeypad(defaultKeypad)
+                logEvent(CHANGE_DEFAULT_KEYPAD, bundleOf("value" to defaultKeypad.name))
             }
         }
 

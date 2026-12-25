@@ -83,4 +83,11 @@
     <string name="format_scientific">Wissenschaftlich</string>
     <string name="format_engineering">Technisch</string>
     <string name="format_fraction">Bruch</string>
+    <string name="clear_on_start">Mit leerem Display starten</string>
+    <string name="clear_on_start_desc">Letzte Berechnung nicht wiederherstellen</string>
+    <string name="keep_screen_on">Display eingeschaltet lassen</string>
+    <string name="keep_screen_on_desc">Solange der Rechner geöffnet ist</string>
+    <string name="default_keypad">Standardtastatur</string>
+    <string name="keypad_basic">Einfach</string>
+    <string name="keypad_scientific">Wissenschaftlich</string>
 </resources>

@@ -90,6 +90,15 @@ const val HIDDEN_SETTINGS_ENABLED = "hidden_settings_enabled"
 //change disable ads
 const val CHANGE_DISABLE_ADS = "change_disable_ads"
 
+//change keep screen on
+const val CHANGE_KEEP_SCREEN_ON = "change_keep_screen_on"
+
+//change clear on start
+const val CHANGE_CLEAR_ON_START = "change_clear_on_start"
+
+//change default keypad
+const val CHANGE_DEFAULT_KEYPAD = "change_default_keypad"
+
 //change haptic feedback
 const val CHANGE_HAPTIC_FEEDBACK = "change_haptic_feedback"
 

@@ -22,6 +22,7 @@ import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage
 import com.gigaworks.tech.calculator.util.DecimalSeparator
+import com.gigaworks.tech.calculator.util.DefaultKeypad
 import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.ResultFormat
@@ -192,6 +193,18 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             historyRepository.saveHistory(history)
         }
+    }
+
+    fun getKeepScreenOn(): Boolean {
+        return appPreference.getBooleanPreference(AppPreference.KEEP_SCREEN_ON, false)
+    }
+
+    fun getClearOnStart(): Boolean {
+        return appPreference.getBooleanPreference(AppPreference.CLEAR_ON_START, false)
+    }
+
+    fun getDefaultKeypad(): DefaultKeypad {
+        return appPreference.getEnumPreference(AppPreference.DEFAULT_KEYPAD, DefaultKeypad.BASIC)
     }
 
     fun getDisableAds(): Boolean {

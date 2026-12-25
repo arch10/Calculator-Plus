@@ -18,6 +18,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewAnimationUtils
+import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.AnimationUtils
 import android.widget.Button
@@ -92,6 +93,7 @@ import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.isResult
 import com.gigaworks.tech.calculator.ui.main.helper.isValue
 import com.gigaworks.tech.calculator.ui.main.helper.resultToExpression
+import com.gigaworks.tech.calculator.util.DefaultKeypad
 
 
 @AndroidEntryPoint
@@ -102,6 +104,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
+    private var appliedDefaultKeypad: DefaultKeypad? = null
     private val historyViewModel: HistoryViewModel by viewModels()
     private val historyPullDown by lazy {
         HistoryPullDown(
@@ -117,6 +120,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setupActionBar(binding.toolbar)
+        if (savedInstanceState == null && viewModel.getClearOnStart()) {
+            viewModel.saveExpression("")
+        }
 
         setupView()
         setupObservers()
@@ -496,11 +502,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         /**
-         * On back pressed, collapse the scientific pad if it is expanded
+         * On back pressed, collapse the scientific pad if it was expanded by hand
          * else close the app.
          */
         override fun handleOnBackPressed() {
-            if (binding.keypad?.isExpanded == true) {
+            val isExpandedByHand = binding.keypad?.isExpanded == true &&
+                    viewModel.getDefaultKeypad() == DefaultKeypad.BASIC
+            if (isExpandedByHand) {
                 binding.keypad?.setExpanded(false)
             } else {
                 finish()
@@ -878,7 +886,26 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     override fun onStart() {
         super.onStart()
         binding.numPad.decimal.text = toDisplayed(".")
+        applyKeepScreenOn()
+        applyDefaultKeypad()
         setExpression(formatExpression(viewModel.getSavedExpression()))
+    }
+
+    private fun applyKeepScreenOn() {
+        if (viewModel.getKeepScreenOn()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    // Only a new default moves the keypad; otherwise it stays the way the user left it. After a
+    // rotation the saved state is restored later than this and wins.
+    private fun applyDefaultKeypad() {
+        val defaultKeypad = viewModel.getDefaultKeypad()
+        if (defaultKeypad == appliedDefaultKeypad) return
+        appliedDefaultKeypad = defaultKeypad
+        binding.keypad?.setExpanded(defaultKeypad == DefaultKeypad.SCIENTIFIC, animate = false)
     }
 
     override fun onResume() {
