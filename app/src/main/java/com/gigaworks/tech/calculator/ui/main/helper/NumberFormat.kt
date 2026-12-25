@@ -4,14 +4,18 @@ import ch.obermuhlner.math.big.BigDecimalMath
 import com.gigaworks.tech.calculator.util.AngleType
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage.*
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import java.lang.Math.cbrt
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.regex.Pattern
 import kotlin.math.*
+
+private val EXPONENT_AT_END = Regex("E[+-]?\\d*$")
 
 fun removeNumberSeparator(expression: String, separator: Char = ','): String {
     return expression.replace(separator.toString(), "")
@@ -34,6 +38,22 @@ fun addNumberSeparator(
     val stringBuilder = StringBuilder()
     expressionList.forEach { stringBuilder.append(it) }
     return stringBuilder.toString()
+}
+
+/**
+ * Converts between the app's internal form, which always uses "," for grouping and "." for
+ * decimals, and the text on screen. The conversion is its own inverse and keeps every character
+ * in place, so cursor positions stay valid.
+ */
+fun applyDecimalSeparator(text: String, decimalSeparator: DecimalSeparator): String {
+    if (decimalSeparator == DecimalSeparator.POINT) return text
+    return text.map {
+        when (it) {
+            '.' -> ','
+            ',' -> '.'
+            else -> it
+        }
+    }.joinToString("")
 }
 
 private fun addSeparator(string: String, separator: Char, isIndian: Boolean): String {
@@ -98,7 +118,8 @@ fun removeFromEndUntil(expression: String, condition: (Char) -> Boolean): String
 }
 
 fun formatNumber(x: BigDecimal, scale: Int): String {
-    val formatter = DecimalFormat("0.0E0")
+    // The result is parsed again, so it can't use the decimal comma of the device locale.
+    val formatter = DecimalFormat("0.0E0", DecimalFormatSymbols(Locale.US))
     formatter.roundingMode = RoundingMode.HALF_UP
     formatter.minimumFractionDigits = scale
     formatter.minimumIntegerDigits = 1
@@ -394,7 +415,7 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
             }
             "log" -> {
                 var num = stack.pop().toDouble()
-                if (num < 0)
+                if (num <= 0)
                     throw CalculationException(DOMAIN_ERROR)
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
@@ -403,7 +424,7 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
             }
             "ln" -> {
                 var num = stack.pop().toDouble()
-                if (num < 0)
+                if (num <= 0)
                     throw CalculationException(DOMAIN_ERROR)
                 if (!num.isFinite())
                     throw CalculationException(VALUE_TOO_LARGE)
@@ -419,44 +440,34 @@ private fun solveTrigonometricExpression(stack: Stack<String>, angleType: String
 
 private fun solveLeftUnary(stack: Stack<String>): Stack<String> {
     val tempStack = Stack<String>()
-    var temp: String
     while (stack.isNotEmpty()) {
-        temp = stack.pop()
-        when (temp) {
-            "√", "∛" -> {
-                var nextToken = stack.peek()
-                val num = if (nextToken[0].isLeftUnaryOperator()) {
-                    val gg = Stack<String>()
-                    while (stack.isNotEmpty() && nextToken[0].isLeftUnaryOperator()) {
-                        gg.push(stack.pop())
-                        if (stack.isNotEmpty())
-                            nextToken = stack.peek()
-                    }
-                    if (stack.peek().isNumber()) {
-                        gg.push(stack.pop())
-                    }
-                    if (temp == "∛") {
-                        cbrt(solveRoots(gg)).toString()
-                    } else {
-                        sqrt(solveRoots(gg)).toString()
-                    }
-                } else {
-                    val number = stack.pop().toDouble()
-                    if (!number.isFinite())
-                        throw CalculationException(VALUE_TOO_LARGE)
-                    if (temp == "∛") {
-                        cbrt(number).toString()
-                    } else {
-                        sqrt(number).toString()
-                    }
-                }
-                tempStack.push(num)
-            }
-            else -> tempStack.push(temp)
+        if (stack.peek() == "√" || stack.peek() == "∛") {
+            tempStack.push(solveRoot(stack).toString())
+        } else {
+            tempStack.push(stack.pop())
         }
     }
     tempStack.reverse()
     return tempStack
+}
+
+private fun solveRoot(stack: Stack<String>): Double {
+    return when (val token = stack.pop()) {
+        "√" -> {
+            val num = solveRoot(stack)
+            if (num < 0)
+                throw CalculationException(DOMAIN_ERROR)
+            sqrt(num)
+        }
+        "∛" -> cbrt(solveRoot(stack))
+        "-" -> -solveRoot(stack)
+        else -> {
+            val num = token.toDouble()
+            if (!num.isFinite())
+                throw CalculationException(VALUE_TOO_LARGE)
+            num
+        }
+    }
 }
 
 private fun solveRightUnary(stack: Stack<String>): Stack<String> {
@@ -525,6 +536,8 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
             var exponent = stack.pop()
             if (exponent == "-") exponent = negate(stack.pop())
             val num2 = BigDecimalMath.toBigDecimal(exponent)
+            if (num1.signum() == 0 && num2.signum() < 0)
+                throw CalculationException(DIVIDE_BY_ZERO)
             if (num2.compareTo(BigDecimal.ONE) == 0) {
                 tempStack.push(num1.toString())
             } else {
@@ -542,9 +555,7 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
                             tempStack.push("-$result")
                         }
                     } else {
-                        // Fractional exponent with negative base - use the original BigDecimalMath behavior
-                        val result = BigDecimalMath.pow(num1, num2, precision)
-                        tempStack.push(result.toString())
+                        throw CalculationException(DOMAIN_ERROR)
                     }
                 } else {
                     // Positive base: result is always positive
@@ -560,21 +571,8 @@ private fun solvePower(stack: Stack<String>): Stack<String> {
     return tempStack
 }
 
-private fun solveRoots(stack: Stack<String>): Double {
-    var num = stack.pop().toDouble()
-    while (stack.isNotEmpty()) {
-        val kk = stack.pop()
-        if (kk == "√") {
-            num = sqrt(num)
-        }
-        if (kk == "∛") {
-            num = cbrt(num)
-        }
-    }
-    return num
-}
-
 fun canPlaceDecimal(expression: String): Boolean {
+    if (EXPONENT_AT_END.containsMatchIn(expression)) return false
     var j = expression.lastIndex
     var count = 0
     while (j >= 0 && (expression[j].isDigit() || expression[j] == '.')) {
@@ -588,7 +586,7 @@ fun canPlaceDecimal(expression: String): Boolean {
 }
 
 fun String.isNumber(): Boolean {
-    return Pattern.matches("-?\\d+(\\.\\d+(E\\d+)?)?", this)
+    return Pattern.matches("-?\\d+(\\.\\d+)?(E[+-]?\\d+)?", this)
 }
 
 fun Char.isNumber(): Boolean {

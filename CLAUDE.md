@@ -76,6 +76,11 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/Evaluate.kt` | Core expression evaluator using `ch.obermuhlner:big-math` |
 | `app/src/main/java/.../ui/main/helper/HandleButtonClicks.kt` | Pure functions for expression string manipulation |
 | `app/src/main/java/.../ui/main/helper/ExpressionCursor.kt` | Applies button clicks and deletes at the cursor position |
+| `app/src/main/java/.../ui/main/helper/Memory.kt` | Decimal arithmetic and storage format of the memory keys |
+| `app/src/main/java/.../ui/main/helper/FormatResult.kt` | Normal, scientific, engineering and fraction results |
+| `app/src/main/java/.../ui/main/helper/PastedExpression.kt` | Turns clipboard text into an expression, or rejects it |
+| `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
+| `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
 | `app/src/main/java/.../util/GoogleMobileAdsConsentManager.kt` | GDPR/UMP consent flow wrapper |
 
@@ -92,6 +97,9 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 - A minus binds looser than `^`: `−2^2` is `−4` and `(−2)^2` is `4`.
 - Trig functions respect the `AngleType` (DEG/RAD) preference passed into `getResult(expression, angleType)`.
 
+- Everything behind the views (evaluator, history, memory, saved expression) uses `,` for grouping and `.` for decimals. `applyDecimalSeparator` swaps them where text is shown or read back, so never store or evaluate text straight from a view.
+- `=` puts a fraction result into the expression as `(3÷8)`, see `resultToExpression`.
+
 **Never call the evaluator on the main thread for long expressions.** `MainViewModel.calculateExpression()` runs synchronously but is called from `afterTextChanged`; keep expression prep fast.
 
 ---
@@ -106,6 +114,11 @@ All preference keys are `const val` in `AppPreference.companion`. The SharedPref
 | `NUMBER_SEPARATOR` | `INTERNATIONAL` | Thousands separator style |
 | `SMART_CALCULATION` | `true` | Auto-balance brackets |
 | `ANSWER_PRECISION` | `6` | Decimal places in result |
+| `DECIMAL_SEPARATOR` | `POINT` | Decimal point or comma on screen |
+| `RESULT_FORMAT` | `NORMAL` | Normal, scientific, engineering or fraction |
+| `KEEP_SCREEN_ON` | `false` | Keep the screen on while the calculator is open |
+| `CLEAR_ON_START` | `false` | Start without the saved expression |
+| `DEFAULT_KEYPAD` | `BASIC` | Whether the scientific pad starts expanded |
 | `MEMORY` | `""` | Stored memory value |
 | `EXPRESSION` | `""` | Saved expression across sessions |
 | `APP_THEME` | `SYSTEM_DEFAULT` | Light / Dark / System |
@@ -184,6 +197,9 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `HandleButtonClickTest.kt` | Button click expression building |
 | `ExpressionCursorTest.kt` | Inserting and deleting at the cursor position |
 | `CursorEvaluationTest.kt` | Results of expressions edited at the cursor, including seeded random edits |
+| `MemoryTest.kt` | Memory store, add and subtract |
+| `FormatResultTest.kt` | Result formats and reusing a result |
+| `PastedExpressionTest.kt` | Accepted and rejected clipboard text |
 
 `util/AccentThemeTest.kt` checks that every accent resolves to its style and has readable colors in light and dark.
 

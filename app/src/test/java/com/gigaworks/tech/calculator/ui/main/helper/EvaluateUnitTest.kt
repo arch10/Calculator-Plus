@@ -1,6 +1,8 @@
 package com.gigaworks.tech.calculator.ui.main.helper
 
 import com.gigaworks.tech.calculator.util.AngleType
+import com.gigaworks.tech.calculator.util.CalculationException
+import com.gigaworks.tech.calculator.util.CalculationMessage
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -164,6 +166,49 @@ class EvaluateUnitTest {
         assertEquals("15.707963", roundMyAnswer(getResult(prepareExpression("5π"), deg)))
         assertEquals("24", roundMyAnswer(getResult(prepareExpression("2(3)4"), deg)))
         assertEquals("8", roundMyAnswer(getResult(prepareExpression("5.+3"), deg)))
+    }
+
+    @Test
+    fun testSmallResultsCanBeReused() {
+        val small = roundMyAnswer(getResult(prepareExpression("1÷3000000"), AngleType.DEG.name))
+        assertEquals("3.3333333E-7", small)
+        assertTrue(small.isNumber())
+        assertCalculated("6.6666666E-7", "$small×2")
+        assertCalculated("-6.6666666E-7", "−$small×2")
+        assertCalculated("-1", "3.0E-7−1")
+        assertCalculated("-6.0000000E-7", "2×−3.0E-7")
+        assertCalculated("1", "2^3.0E-7")
+        assertCalculated("2.0000000E-4", "√4.0E-8")
+        assertCalculated("0", "3.0E-7−3.0E-7")
+        assertCalculated("1", "(3.0E-7)÷3.0E-7")
+        assertCalculated("5", "5−3.0E-7")
+    }
+
+    @Test
+    fun testRoots() {
+        assertCalculated("0.001", "√√(1÷10^12)")
+        assertCalculated("1.0000000E10", "√√(10^40)")
+        assertCalculated("-2", "∛−8")
+        assertCalculated("-2", "∛(0−8)")
+        assertCalculated("-2", "√4×−√1")
+        assertCalculated("0", "√0")
+    }
+
+    @Test
+    fun testDomainErrors() {
+        listOf(
+            "√(0−4)", "√−4", "√√(0−4)", "√∛(0−8)", "5+√(0−4)",
+            "log(0)", "ln(0)", "log(0−1)", "ln(0−1)", "(0−2)^0.5"
+        ).forEach { assertFails(CalculationMessage.DOMAIN_ERROR, it) }
+        assertFails(CalculationMessage.DIVIDE_BY_ZERO, "0^−1")
+        assertFails(CalculationMessage.DIVIDE_BY_ZERO, "0^(0−0.5)")
+    }
+
+    private fun assertFails(message: CalculationMessage, expression: String) {
+        val exception = assertThrows(expression, CalculationException::class.java) {
+            getResult(prepareExpression(expression), AngleType.DEG.name)
+        }
+        assertEquals(expression, message, exception.msg)
     }
 
 }

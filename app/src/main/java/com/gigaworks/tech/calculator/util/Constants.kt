@@ -15,6 +15,12 @@ const val CHANGE_ANGLE = "change_angle"
 //share expression
 const val SHARE_EXPRESSION = "share_expression"
 
+//copy an expression or result
+const val COPY_CALCULATION = "copy_calculation"
+
+//paste an expression
+const val PASTE_EXPRESSION = "paste_expression"
+
 //click settings
 const val CLICK_SETTINGS = "click_settings"
 
@@ -39,8 +45,14 @@ const val CHANGE_SMART_CALCULATION = "change_smart_calculation"
 //change number separator
 const val CHANGE_NUMBER_SEPARATOR = "change_number_separator"
 
+//change decimal separator
+const val CHANGE_DECIMAL_SEPARATOR = "change_decimal_separator"
+
 //change answer precision
 const val CHANGE_PRECISION = "change_precision"
+
+//change result format
+const val CHANGE_RESULT_FORMAT = "change_result_format"
 
 //change auto delete history
 const val CHANGE_HISTORY_DELETE = "change_history_delete"
@@ -83,6 +95,15 @@ const val HIDDEN_SETTINGS_ENABLED = "hidden_settings_enabled"
 
 //change disable ads
 const val CHANGE_DISABLE_ADS = "change_disable_ads"
+
+//change keep screen on
+const val CHANGE_KEEP_SCREEN_ON = "change_keep_screen_on"
+
+//change clear on start
+const val CHANGE_CLEAR_ON_START = "change_clear_on_start"
+
+//change default keypad
+const val CHANGE_DEFAULT_KEYPAD = "change_default_keypad"
 
 //change haptic feedback
 const val CHANGE_HAPTIC_FEEDBACK = "change_haptic_feedback"

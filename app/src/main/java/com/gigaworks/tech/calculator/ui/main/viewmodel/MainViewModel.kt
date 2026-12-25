@@ -8,10 +8,12 @@ import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.repository.HistoryRepository
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.formatResult
 import com.gigaworks.tech.calculator.ui.main.helper.getResult
 import com.gigaworks.tech.calculator.ui.main.helper.isExpressionBalanced
 import com.gigaworks.tech.calculator.ui.main.helper.isNumber
 import com.gigaworks.tech.calculator.ui.main.helper.prepareExpression
+import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.roundMyAnswer
 import com.gigaworks.tech.calculator.ui.main.helper.tryBalancingBrackets
 import com.gigaworks.tech.calculator.util.AngleType
@@ -19,8 +21,11 @@ import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage
+import com.gigaworks.tech.calculator.util.DecimalSeparator
+import com.gigaworks.tech.calculator.util.DefaultKeypad
 import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.NumberSeparator
+import com.gigaworks.tech.calculator.util.ResultFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -63,24 +68,18 @@ class MainViewModel @Inject constructor(
     }
 
     fun calculateExpression(expression: String) {
-        val exp = if (isExpressionBalanced(expression)) {
+        val balanced = balanceBrackets(expression)
+        val exp = if (balanced != null) {
             setError(-1)
             calculatedExpression = expression
-            prepareExpression(expression)
+            prepareExpression(balanced)
         } else {
-            val exp = tryBalancingBrackets(expression)
-            if (getSmartCalculation() && isExpressionBalanced(exp)) {
-                setError(-1)
-                calculatedExpression = expression
-                prepareExpression(exp)
-            } else {
-                setError(R.string.invalid)
-                ""
-            }
+            setError(R.string.invalid)
+            ""
         }
         try {
             val rawResult = getResult(exp)
-            val result = roundMyAnswer(rawResult, getAnswerPrecision())
+            val result = formatResult(rawResult, getAnswerPrecision(), getResultFormat())
             val formattedResult = if (getNumberSeparator() != NumberSeparator.OFF) {
                 addNumberSeparator(
                     expression = result,
@@ -104,6 +103,27 @@ class MainViewModel @Inject constructor(
             setResult("")
         }
 
+    }
+
+    private fun balanceBrackets(expression: String): String? {
+        if (isExpressionBalanced(expression)) return expression
+        if (!getSmartCalculation()) return null
+        return tryBalancingBrackets(expression).takeIf(::isExpressionBalanced)
+    }
+
+    /** The value on screen as a plain number, or an empty string if there is none. */
+    fun getDisplayedValue(expression: String): String {
+        if (removeNumberSeparator(expression).isNumber()) return expression
+        val balanced = balanceBrackets(expression) ?: return ""
+        return try {
+            roundMyAnswer(getResult(prepareExpression(balanced)), getAnswerPrecision())
+        } catch (e: Exception) {
+            ""
+        }
+    }
+
+    private fun getResultFormat(): ResultFormat {
+        return appPreference.getEnumPreference(AppPreference.RESULT_FORMAT, ResultFormat.NORMAL)
     }
 
     private fun getResult(expression: String): String {
@@ -154,6 +174,13 @@ class MainViewModel @Inject constructor(
             ?: NumberSeparator.INTERNATIONAL
     }
 
+    fun getDecimalSeparator(): DecimalSeparator {
+        return appPreference.getEnumPreference(
+            AppPreference.DECIMAL_SEPARATOR,
+            DecimalSeparator.POINT
+        )
+    }
+
     fun getAngleType(): String {
         return appPreference.getStringPreference(AppPreference.ANGLE_TYPE, AngleType.DEG.name)
     }
@@ -166,6 +193,18 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             historyRepository.saveHistory(history)
         }
+    }
+
+    fun getKeepScreenOn(): Boolean {
+        return appPreference.getBooleanPreference(AppPreference.KEEP_SCREEN_ON, false)
+    }
+
+    fun getClearOnStart(): Boolean {
+        return appPreference.getBooleanPreference(AppPreference.CLEAR_ON_START, false)
+    }
+
+    fun getDefaultKeypad(): DefaultKeypad {
+        return appPreference.getEnumPreference(AppPreference.DEFAULT_KEYPAD, DefaultKeypad.BASIC)
     }
 
     fun getDisableAds(): Boolean {

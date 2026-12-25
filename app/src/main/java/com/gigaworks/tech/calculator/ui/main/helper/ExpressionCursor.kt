@@ -72,8 +72,33 @@ fun handleConstantClickAtCursor(
     return ExpressionInput(before + joint + after, before.length)
 }
 
+/** Inserts an expression from the clipboard, with a "×" wherever two values would touch. */
+fun handlePasteAtCursor(
+    input: ExpressionInput,
+    pasted: String,
+    isPrevResult: Boolean
+): ExpressionInput {
+    val after = input.afterCursor
+    var before = if (isPrevResult && after.isEmpty()) "" else input.beforeCursor
+    if (areValuesTouching(before, pasted)) before += "×"
+    before += pasted
+    val joint = if (areValuesTouching(before, after)) "×" else ""
+    return ExpressionInput(before + joint + after, before.length)
+}
+
+private fun areValuesTouching(left: String, right: String): Boolean {
+    val last = left.lastOrNull() ?: return false
+    val first = right.firstOrNull() ?: return false
+    val areDigits = (last.isDigit() || last == '.') && (first.isDigit() || first == '.')
+    return areDigits || isImplicitMultiplication(last, first)
+}
+
 fun handleDeleteAtCursor(input: ExpressionInput): ExpressionInput {
-    val before = handleDelete(input.beforeCursor)
+    var before = handleDelete(input.beforeCursor)
+    // Without its digits, the leftover "E-" of "3.0E-7" would no longer be part of a number.
+    if (before.endsWith("E-") && input.afterCursor.firstOrNull()?.isDigit() != true) {
+        before = before.dropLast(2)
+    }
     return ExpressionInput(before + input.afterCursor, before.length)
 }
 

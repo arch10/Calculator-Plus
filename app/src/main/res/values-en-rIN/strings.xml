@@ -80,4 +80,22 @@
     <string name="hidden_settings">Hidden Settings</string>
     <string name="hidden_disable_ads">Disable Ads</string>
     <string name="hidden_disable_ads_desc">This will disable all ads in the app</string>
+    <string name="decimal_separator">Decimal Separator</string>
+    <string name="decimal_point">Point</string>
+    <string name="decimal_comma">Comma</string>
+    <string name="result_format">Result Format</string>
+    <string name="format_normal">Normal</string>
+    <string name="format_scientific">Scientific</string>
+    <string name="format_engineering">Engineering</string>
+    <string name="format_fraction">Fraction</string>
+    <string name="clear_on_start">Start with a Clear Screen</string>
+    <string name="clear_on_start_desc">Don’t bring back the last calculation</string>
+    <string name="keep_screen_on">Keep Screen On</string>
+    <string name="keep_screen_on_desc">While the calculator is open</string>
+    <string name="default_keypad">Default Keypad</string>
+    <string name="keypad_basic">Basic</string>
+    <string name="keypad_scientific">Scientific</string>
+    <string name="copy_result">Copy result</string>
+    <string name="copied">Copied</string>
+    <string name="paste_error">Can’t paste this as a calculation</string>
 </resources>

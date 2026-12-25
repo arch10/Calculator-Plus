@@ -32,6 +32,7 @@ This document outlines planned features and potential improvements for **Calcula
 - [ ] **Gesture Shortcuts:**
     - [ ] Swipe left on the expression field to clear the last character (alternative to backspace).
     - [ ] Shake device to clear the current expression (re-enable the disabled shake sensor).
+- [x] **Copy and Paste:** Long-press the expression or result to copy, and long-press the expression to paste a number or calculation.
 - [ ] **Clipboard Smart Paste:** When the clipboard contains a number, show a paste chip above the keyboard so users can inject it into the expression in one tap.
 
 ## 3. Technical Enhancements

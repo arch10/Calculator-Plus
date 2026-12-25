@@ -22,6 +22,7 @@ import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
 import com.gigaworks.tech.calculator.ui.history.adapter.HistoryAdapter
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
 import com.gigaworks.tech.calculator.ui.view.SwipeDownLayout
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.google.android.material.color.MaterialColors
 
 /**
@@ -49,6 +50,7 @@ class HistoryPullDown(
     private var dragStartOffset = 0f
     private var history: List<HistoryEntity>? = null
     private var isPreviewStale = false
+    private var boundDecimalSeparator: DecimalSeparator? = null
 
     init {
         // the calculator relied on the window background, which would let the preview show through
@@ -172,13 +174,16 @@ class HistoryPullDown(
 
     private fun bindHistory() {
         val rows = history ?: return
-        if (!isPreviewStale) return
+        val decimalSeparator = historyViewModel.getDecimalSeparator()
+        if (!isPreviewStale && decimalSeparator == boundDecimalSeparator) return
         isPreviewStale = false
+        boundDecimalSeparator = decimalSeparator
         preview.rv.isVisible = rows.isNotEmpty()
         preview.noHistory.isVisible = rows.isEmpty()
         preview.rv.swapAdapter(
             HistoryAdapter(
                 historyViewModel.transformHistory(rows.map { it.toDomain() }),
+                decimalSeparator,
                 object : HistoryAdapter.OnHistoryClickListener {
                     override fun onHistoryClick(history: HistoryAdapterItem) = Unit
                 }

@@ -4,4 +4,8 @@
          coexist with the chrome, expression and five numpad rows, so below that it
          clips the pads rather than costing an impression. -->
     <bool name="show_banner_ad">false</bool>
+
+    <!-- True where KeypadLayout can expand in portrait: phones with at least 640dp of height.
+         Landscape can't tell the portrait height, so phones always get it there. -->
+    <bool name="has_collapsible_keypad">false</bool>
 </resources>

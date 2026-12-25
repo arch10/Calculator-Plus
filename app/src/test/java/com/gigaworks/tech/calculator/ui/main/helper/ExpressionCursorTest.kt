@@ -19,6 +19,41 @@ class ExpressionCursorTest {
 
     private fun delete(marked: String) = handleDeleteAtCursor(input(marked)).marked()
 
+    private fun paste(marked: String, pasted: String, isPrevResult: Boolean = false) =
+        handlePasteAtCursor(input(marked), pasted, isPrevResult).marked()
+
+    @Test
+    fun testPasteInsertsAtCursor() {
+        assertEquals("42|", paste("|", "42"))
+        assertEquals("5+42|", paste("5+|", "42"))
+        assertEquals("5+42|×3", paste("5+|×3", "42"))
+        assertEquals("5−3|", paste("5|", "−3"))
+        assertEquals("sin(30|)", paste("sin(|)", "30"))
+    }
+
+    @Test
+    fun testPasteKeepsValuesApart() {
+        assertEquals("5×42|", paste("5|", "42"))
+        assertEquals("5×42|×3", paste("5|3", "42"))
+        assertEquals("π×2|", paste("π|", "2"))
+        assertEquals("(2)×(3)|", paste("(2)|", "(3)"))
+        assertEquals("2×√4|", paste("2|", "√4"))
+    }
+
+    @Test
+    fun testPasteReplacesAFreshResult() {
+        assertEquals("42|", paste("8|", "42", isPrevResult = true))
+        assertEquals("42|×8", paste("|8", "42", isPrevResult = true))
+    }
+
+    @Test
+    fun testDeleteRemovesAnEmptyNegativeExponent() {
+        assertEquals("3.0|", delete("3.0E-7|"))
+        assertEquals("3.0E-1|", delete("3.0E-12|"))
+        assertEquals("3.0E-|2", delete("3.0E-1|2"))
+        assertEquals("3.0|×2", delete("3.0E-7|×2"))
+    }
+
     @Test
     fun testClickInsertsAtCursor() {
         assertEquals("125|3", click("12|3", "5"))

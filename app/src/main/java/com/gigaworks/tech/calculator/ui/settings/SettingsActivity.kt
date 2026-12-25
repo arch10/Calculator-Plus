@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import com.gigaworks.tech.calculator.BuildConfig
@@ -16,6 +17,8 @@ import com.gigaworks.tech.calculator.databinding.PrecisionDialogBinding
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.main.MainActivity
+import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.formatResult
 import com.gigaworks.tech.calculator.ui.settings.helper.getString
 import com.gigaworks.tech.calculator.ui.settings.viewmodel.SettingsViewModel
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
@@ -24,15 +27,22 @@ import com.gigaworks.tech.calculator.util.AccentTheme
 import com.gigaworks.tech.calculator.util.AdPlacement
 import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.CHANGE_ACCENT_COLOR
+import com.gigaworks.tech.calculator.util.CHANGE_CLEAR_ON_START
+import com.gigaworks.tech.calculator.util.CHANGE_DECIMAL_SEPARATOR
+import com.gigaworks.tech.calculator.util.CHANGE_DEFAULT_KEYPAD
 import com.gigaworks.tech.calculator.util.CHANGE_DISABLE_ADS
 import com.gigaworks.tech.calculator.util.CHANGE_HAPTIC_FEEDBACK
 import com.gigaworks.tech.calculator.util.CHANGE_HISTORY_DELETE
+import com.gigaworks.tech.calculator.util.CHANGE_KEEP_SCREEN_ON
 import com.gigaworks.tech.calculator.util.CHANGE_NUMBER_SEPARATOR
 import com.gigaworks.tech.calculator.util.CHANGE_PRECISION
+import com.gigaworks.tech.calculator.util.CHANGE_RESULT_FORMAT
 import com.gigaworks.tech.calculator.util.CHANGE_SMART_CALCULATION
 import com.gigaworks.tech.calculator.util.CHANGE_THEME
 import com.gigaworks.tech.calculator.util.HapticFeedback
 import com.gigaworks.tech.calculator.util.CLICK_ABOUT
+import com.gigaworks.tech.calculator.util.DecimalSeparator
+import com.gigaworks.tech.calculator.util.DefaultKeypad
 import com.gigaworks.tech.calculator.util.FOLLOW_ME
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
@@ -40,6 +50,7 @@ import com.gigaworks.tech.calculator.util.INLINE_ADS_ENABLED
 import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.RATE_APP
 import com.gigaworks.tech.calculator.util.REPORT_PROBLEM
+import com.gigaworks.tech.calculator.util.ResultFormat
 import com.gigaworks.tech.calculator.util.SEND_FEEDBACK
 import com.gigaworks.tech.calculator.util.SETTINGS_AD_ID
 import com.gigaworks.tech.calculator.util.SETTINGS_INLINE_AD_ID
@@ -80,6 +91,24 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
     private val hapticItems by lazy {
         arrayOf("Follow system", "Enabled", "Disabled")
+    }
+
+    private val decimalSeparatorItems by lazy {
+        arrayOf(
+            "${getString(R.string.decimal_point)} (1,234.56)",
+            "${getString(R.string.decimal_comma)} (1.234,56)"
+        )
+    }
+
+    private val resultFormatNames = mapOf(
+        ResultFormat.NORMAL to R.string.format_normal,
+        ResultFormat.SCIENTIFIC to R.string.format_scientific,
+        ResultFormat.ENGINEERING to R.string.format_engineering,
+        ResultFormat.FRACTION to R.string.format_fraction
+    )
+
+    private val keypadItems by lazy {
+        arrayOf(getString(R.string.keypad_basic), getString(R.string.keypad_scientific))
     }
 
     private val viewModel by viewModels<SettingsViewModel>()
@@ -238,8 +267,14 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
             binding.numberSeparatorSubtitle.text =
                 it.name.lowercase(Locale.ROOT).capitalize()
         }
+        viewModel.decimalSeparator.observe(this) {
+            binding.decimalSeparatorSubtitle.text = decimalSeparatorItems[it.ordinal]
+        }
         viewModel.autoDeleteHistory.observe(this) {
             binding.deleteHistorySubtitle.text = it.getString()
+        }
+        viewModel.resultFormat.observe(this) {
+            binding.resultFormatSubtitle.setText(resultFormatNames.getValue(it))
         }
         viewModel.precision.observe(this) {
             val precisionSubtitle = "${getString(R.string.precision)}: $it"
@@ -250,6 +285,15 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
         viewModel.disableAds.observe(this) {
             binding.disableAdsSwitch.isChecked = it
+        }
+        viewModel.keepScreenOn.observe(this) {
+            binding.keepScreenOnSwitch.isChecked = it
+        }
+        viewModel.clearOnStart.observe(this) {
+            binding.clearOnStartSwitch.isChecked = it
+        }
+        viewModel.defaultKeypad.observe(this) {
+            binding.defaultKeypadSubtitle.text = keypadItems[it.ordinal]
         }
         viewModel.hapticFeedback.observe(this) {
             binding.hapticFeedbackSubtitle.text = hapticItems[it.ordinal]
@@ -346,6 +390,59 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
                 .setNegativeButton(getString(R.string.cancel)) { dialog, _ ->
                     dialog.dismiss()
                 }.show()
+        }
+
+        binding.decimalSeparatorCard.setOnClickListener {
+            showChoiceDialog(
+                R.string.decimal_separator,
+                decimalSeparatorItems,
+                viewModel.decimalSeparator.value?.ordinal ?: 0
+            ) {
+                val decimalSeparator = DecimalSeparator.entries[it]
+                viewModel.setDecimalSeparator(decimalSeparator)
+                logEvent(CHANGE_DECIMAL_SEPARATOR, bundleOf("value" to decimalSeparator.name))
+            }
+        }
+
+        binding.resultFormatCard.setOnClickListener {
+            showChoiceDialog(
+                R.string.result_format,
+                ResultFormat.entries.map(::describeResultFormat).toTypedArray(),
+                viewModel.resultFormat.value?.ordinal ?: 0
+            ) {
+                val resultFormat = ResultFormat.entries[it]
+                viewModel.setResultFormat(resultFormat)
+                logEvent(CHANGE_RESULT_FORMAT, bundleOf("value" to resultFormat.name))
+            }
+        }
+
+        binding.clearOnStartCard.setOnClickListener { binding.clearOnStartSwitch.toggle() }
+        binding.clearOnStartSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked == viewModel.clearOnStart.value) return@setOnCheckedChangeListener
+            viewModel.setClearOnStart(isChecked)
+            logEvent(CHANGE_CLEAR_ON_START, bundleOf("value" to isChecked))
+        }
+
+        binding.keepScreenOnCard.setOnClickListener { binding.keepScreenOnSwitch.toggle() }
+        binding.keepScreenOnSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked == viewModel.keepScreenOn.value) return@setOnCheckedChangeListener
+            viewModel.setKeepScreenOn(isChecked)
+            logEvent(CHANGE_KEEP_SCREEN_ON, bundleOf("value" to isChecked))
+        }
+
+        val hasCollapsibleKeypad = resources.getBoolean(R.bool.has_collapsible_keypad)
+        binding.defaultKeypadCard.visible(hasCollapsibleKeypad)
+        binding.defaultKeypadDivider.visible(hasCollapsibleKeypad)
+        binding.defaultKeypadCard.setOnClickListener {
+            showChoiceDialog(
+                R.string.default_keypad,
+                keypadItems,
+                viewModel.defaultKeypad.value?.ordinal ?: 0
+            ) {
+                val defaultKeypad = DefaultKeypad.entries[it]
+                viewModel.setDefaultKeypad(defaultKeypad)
+                logEvent(CHANGE_DEFAULT_KEYPAD, bundleOf("value" to defaultKeypad.name))
+            }
         }
 
         binding.deleteHistoryCard.setOnClickListener {
@@ -462,6 +559,29 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
     }
 
+    private fun describeResultFormat(resultFormat: ResultFormat): String {
+        val example = applyDecimalSeparator(
+            formatResult(RESULT_FORMAT_EXAMPLE, viewModel.getAnswerPrecision(), resultFormat),
+            viewModel.decimalSeparator.value ?: DecimalSeparator.POINT
+        )
+        return "${getString(resultFormatNames.getValue(resultFormat))} ($example)"
+    }
+
+    private fun showChoiceDialog(
+        @StringRes title: Int,
+        items: Array<String>,
+        selected: Int,
+        onConfirm: (index: Int) -> Unit
+    ) {
+        var choice = selected
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(items, selected) { _, which -> choice = which }
+            .setPositiveButton(R.string.ok) { _, _ -> onConfirm(choice) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun applyAccent(accent: AccentTheme) {
         viewModel.setAccentTheme(accent)
         logEvent(CHANGE_ACCENT_COLOR, bundleOf("value" to accent.name))
@@ -507,6 +627,7 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         ActivitySettingsBinding.inflate(inflater)
 
     companion object {
+        private const val RESULT_FORMAT_EXAMPLE = "12345.5"
         const val DOWNLOAD_LINK =
             "https://play.google.com/store/apps/details?id=com.gigaworks.tech.calculator"
         const val REPORT_BUG_LINK =

@@ -75,4 +75,22 @@
     <string name="hidden_settings">Configuraciones ocultas</string>
     <string name="hidden_disable_ads">Desactivar los anuncios</string>
     <string name="hidden_disable_ads_desc">Esto desactivará todos los anuncios en la aplicación.</string>
+    <string name="decimal_separator">Separador decimal</string>
+    <string name="decimal_point">Punto</string>
+    <string name="decimal_comma">Coma</string>
+    <string name="result_format">Formato del resultado</string>
+    <string name="format_normal">Normal</string>
+    <string name="format_scientific">Científico</string>
+    <string name="format_engineering">Ingeniería</string>
+    <string name="format_fraction">Fracción</string>
+    <string name="clear_on_start">Iniciar con la pantalla vacía</string>
+    <string name="clear_on_start_desc">No recuperar el último cálculo</string>
+    <string name="keep_screen_on">Mantener la pantalla encendida</string>
+    <string name="keep_screen_on_desc">Mientras la calculadora esté abierta</string>
+    <string name="default_keypad">Teclado predeterminado</string>
+    <string name="keypad_basic">Básico</string>
+    <string name="keypad_scientific">Científico</string>
+    <string name="copy_result">Copiar resultado</string>
+    <string name="copied">Copiado</string>
+    <string name="paste_error">No se puede pegar como cálculo</string>
 </resources>

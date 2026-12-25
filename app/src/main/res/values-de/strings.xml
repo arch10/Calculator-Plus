@@ -75,4 +75,22 @@
     <string name="hidden_settings">Versteckte Einstellungen</string>
     <string name="hidden_disable_ads">Werbungen ausschalten</string>
     <string name="hidden_disable_ads_desc">Dadurch werden alle Anzeigen in der App deaktiviert</string>
+    <string name="decimal_separator">Dezimaltrennzeichen</string>
+    <string name="decimal_point">Punkt</string>
+    <string name="decimal_comma">Komma</string>
+    <string name="result_format">Ergebnisformat</string>
+    <string name="format_normal">Normal</string>
+    <string name="format_scientific">Wissenschaftlich</string>
+    <string name="format_engineering">Technisch</string>
+    <string name="format_fraction">Bruch</string>
+    <string name="clear_on_start">Mit leerem Display starten</string>
+    <string name="clear_on_start_desc">Letzte Berechnung nicht wiederherstellen</string>
+    <string name="keep_screen_on">Display eingeschaltet lassen</string>
+    <string name="keep_screen_on_desc">Solange der Rechner geöffnet ist</string>
+    <string name="default_keypad">Standardtastatur</string>
+    <string name="keypad_basic">Einfach</string>
+    <string name="keypad_scientific">Wissenschaftlich</string>
+    <string name="copy_result">Ergebnis kopieren</string>
+    <string name="copied">Kopiert</string>
+    <string name="paste_error">Das kann nicht als Rechnung eingefügt werden</string>
 </resources>

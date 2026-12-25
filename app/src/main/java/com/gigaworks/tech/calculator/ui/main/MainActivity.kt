@@ -18,6 +18,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewAnimationUtils
+import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.AnimationUtils
 import android.widget.Button
@@ -39,13 +40,15 @@ import com.gigaworks.tech.calculator.ui.history.HistoryActivity
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
 import com.gigaworks.tech.calculator.ui.main.helper.handleClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleConstantClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleDeleteAtCursor
-import com.gigaworks.tech.calculator.ui.main.helper.isNumber
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.subtractFromMemory
 import com.gigaworks.tech.calculator.ui.main.helper.toDisplayedCursor
 import com.gigaworks.tech.calculator.ui.main.helper.toExpressionInput
+import com.gigaworks.tech.calculator.ui.main.helper.toMemoryValue
 import com.gigaworks.tech.calculator.ui.main.viewmodel.MainViewModel
 import com.gigaworks.tech.calculator.ui.settings.SettingsActivity
 import com.gigaworks.tech.calculator.ui.view.CalculatorEditText
@@ -86,6 +89,17 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 import androidx.core.view.isGone
+import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
+import com.gigaworks.tech.calculator.ui.main.helper.handlePasteAtCursor
+import com.gigaworks.tech.calculator.ui.main.helper.isResult
+import com.gigaworks.tech.calculator.ui.main.helper.isValue
+import com.gigaworks.tech.calculator.ui.main.helper.parsePastedExpression
+import com.gigaworks.tech.calculator.ui.main.helper.resultToExpression
+import com.gigaworks.tech.calculator.util.COPY_CALCULATION
+import com.gigaworks.tech.calculator.util.DefaultKeypad
+import com.gigaworks.tech.calculator.util.PASTE_EXPRESSION
+import com.gigaworks.tech.calculator.util.copyCalculation
+import com.gigaworks.tech.calculator.util.getTextToPaste
 
 
 @AndroidEntryPoint
@@ -96,6 +110,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private val isMobileAdsInitializeCalled = AtomicBoolean(false)
     private lateinit var googleMobileAdsConsentManager: GoogleMobileAdsConsentManager
     private var isCompactMode = false
+    private var appliedDefaultKeypad: DefaultKeypad? = null
     private val historyViewModel: HistoryViewModel by viewModels()
     private val historyPullDown by lazy {
         HistoryPullDown(
@@ -111,6 +126,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         setupActionBar(binding.toolbar)
+        if (savedInstanceState == null && viewModel.getClearOnStart()) {
+            viewModel.saveExpression("")
+        }
 
         setupView()
         setupObservers()
@@ -237,7 +255,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val buttonClick = View.OnClickListener {
         it.performAppHapticFeedback(viewModel.getHapticFeedback())
-        val text = (it as Button).text.toString()
+        val text = toInternal((it as Button).text)
         editExpression { input -> handleClickAtCursor(input, text, viewModel.isPrevResult) }
         viewModel.isPrevResult = false
     }
@@ -274,8 +292,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         override fun afterTextChanged(s: Editable?) {
             setResult("")
             getResultEditText().setTextColor(getResultTextColor())
-            if (!removeNumberSeparator(s.toString()).isNumber()) {
-                viewModel.calculateExpression(s.toString())
+            val expression = toInternal(s)
+            if (!isValue(expression)) {
+                viewModel.calculateExpression(expression)
             }
         }
 
@@ -360,7 +379,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             val expression = removeNumberSeparator(getExpression())
             val result = getResult()
             if (expression.isNotEmpty()) {
-                if (result.isEmpty() || !removeNumberSeparator(result).isNumber()) {
+                if (!isResult(result)) {
                     if (isCompactMode) {
                         val errorStringId = viewModel.error.value ?: R.string.invalid
                         if (errorStringId != -1) {
@@ -375,7 +394,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                         if (errorStringId == -1) {
                             setResult("")
                         } else {
-                            setResult(getString(errorStringId))
+                            getResultEditText().setText(errorStringId)
                             getResultEditText().startAnimation(shake)
                         }
                     }
@@ -389,10 +408,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                     viewModel.insertHistory(history)
                     viewModel.isPrevResult = true
                     if (isCompactMode) {
-                        setExpression(result)
+                        setExpression(resultToExpression(result))
                         setResult("")
                     } else {
-                        setExpressionAfterEqual(result)
+                        setExpressionAfterEqual(resultToExpression(result))
                     }
                     logEvent(EVALUATE)
                 }
@@ -402,10 +421,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         //memory store click
         binding.scientificPad.memoryStore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val result = removeNumberSeparator(getResult())
-            if (result.isNumber()) {
-                Toast.makeText(this, result, Toast.LENGTH_SHORT).show()
-                viewModel.setMemory(result)
+            toMemoryValue(viewModel.getDisplayedValue(getExpression()))?.let { memory ->
+                Toast.makeText(this, toDisplayed(memory), Toast.LENGTH_SHORT).show()
+                viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
         }
@@ -414,31 +432,27 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         binding.scientificPad.memoryRestore.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
             val memory = viewModel.getMemory()
-            editExpression { input ->
-                handleConstantClickAtCursor(input, memory, viewModel.isPrevResult)
+            if (memory.isNotEmpty()) {
+                editExpression { input ->
+                    handleConstantClickAtCursor(input, memory, viewModel.isPrevResult)
+                }
+                viewModel.isPrevResult = false
+                logEvent(CLICK_MEMORY)
             }
-            viewModel.isPrevResult = false
-            logEvent(CLICK_MEMORY)
         }
 
         binding.scientificPad.memoryAdd.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val memory = viewModel.getMemory()
-            val result = removeNumberSeparator(getResult())
-            if (result.isNumber() && memory.isNumber()) {
-                val newMemory = memory.toDouble() + result.toDouble()
-                viewModel.setMemory(newMemory.toString())
+            addToMemory(viewModel.getMemory(), viewModel.getDisplayedValue(getExpression()))?.let { memory ->
+                viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
         }
 
         binding.scientificPad.memorySub.setOnClickListener {
             it.performAppHapticFeedback(viewModel.getHapticFeedback())
-            val memory = viewModel.getMemory()
-            val result = removeNumberSeparator(getResult())
-            if (result.isNumber() && memory.isNumber()) {
-                val newMemory = memory.toDouble() - result.toDouble()
-                viewModel.setMemory(newMemory.toString())
+            subtractFromMemory(viewModel.getMemory(), viewModel.getDisplayedValue(getExpression()))?.let { memory ->
+                viewModel.setMemory(memory)
                 logEvent(CLICK_MEMORY)
             }
         }
@@ -448,7 +462,25 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         }
 
         binding.resultPad.root.setOnSwipeDownListener(historyPullDown)
+        binding.resultPad.setupCopyAndPaste(
+            onCopy = {
+                copyCalculation(toInternal(it), viewModel.getDecimalSeparator())
+                logEvent(COPY_CALCULATION)
+            },
+            onPaste = ::pasteExpression
+        )
 
+    }
+
+    private fun pasteExpression() {
+        val pasted = parsePastedExpression(getTextToPaste(), viewModel.getDecimalSeparator())
+        if (pasted == null) {
+            Toast.makeText(this, R.string.paste_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        editExpression { input -> handlePasteAtCursor(input, pasted, viewModel.isPrevResult) }
+        viewModel.isPrevResult = false
+        logEvent(PASTE_EXPRESSION)
     }
 
     private fun startHistoryActivity() {
@@ -494,11 +526,13 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         /**
-         * On back pressed, collapse the scientific pad if it is expanded
+         * On back pressed, collapse the scientific pad if it was expanded by hand
          * else close the app.
          */
         override fun handleOnBackPressed() {
-            if (binding.keypad?.isExpanded == true) {
+            val isExpandedByHand = binding.keypad?.isExpanded == true &&
+                    viewModel.getDefaultKeypad() == DefaultKeypad.BASIC
+            if (isExpandedByHand) {
                 binding.keypad?.setExpanded(false)
             } else {
                 finish()
@@ -684,11 +718,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     private fun getShareEquation(): String {
         if (getExpression().isNotEmpty()) {
             val result = getResult()
-            return if (result == "" || !removeNumberSeparator(result).isNumber()) {
+            return if (!isResult(result)) {
                 ""
             } else {
                 val expression = viewModel.getCalculatedExpression()
-                "$expression = $result"
+                toDisplayed("$expression = $result")
             }
         }
         return ""
@@ -752,7 +786,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         // accounting for how the scale will affect the final position of the text.
         val expression = getExpressionEditText()
         val result = getResultEditText()
-        val resultScale = expression.getVariableTextSize(answer) / result.textSize
+        val displayedAnswer = toDisplayed(answer)
+        val resultScale = expression.getVariableTextSize(displayedAnswer) / result.textSize
         val resultTranslationX = (1.0f - resultScale) * (result.width / 2.0f - result.paddingEnd)
         val resultTranslationY = (1.0f - resultScale) *
                 (result.height / 2.0f - result.paddingBottom) +
@@ -792,7 +827,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 expression.translationY = 0.0f
 
                 // Finally update the formula to use the current result.
-                expression.setText(answer)
+                expression.setText(displayedAnswer)
                 result.setText("")
                 mCurrentAnimator = null
             }
@@ -831,7 +866,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private fun setExpression(expression: String, cursor: Int = expression.length) {
         with(getExpressionEditText()) {
-            setText(expression)
+            setText(toDisplayed(expression))
             setSelection(cursor.coerceIn(0, expression.length))
         }
     }
@@ -852,21 +887,49 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         )
     }
 
+    private fun toDisplayed(text: String): String {
+        return applyDecimalSeparator(text, viewModel.getDecimalSeparator())
+    }
+
+    private fun toInternal(displayed: CharSequence?): String {
+        return applyDecimalSeparator(displayed?.toString().orEmpty(), viewModel.getDecimalSeparator())
+    }
+
     private fun setResult(result: String) {
-        getResultEditText().setText(result)
+        getResultEditText().setText(toDisplayed(result))
     }
 
     private fun getExpression(): String {
-        return binding.resultPad.expression.text.toString().trim()
+        return toInternal(binding.resultPad.expression.text).trim()
     }
 
     private fun getResult(): String {
-        return binding.resultPad.result.text.toString().trim()
+        return toInternal(binding.resultPad.result.text).trim()
     }
 
     override fun onStart() {
         super.onStart()
+        binding.numPad.decimal.text = toDisplayed(".")
+        applyKeepScreenOn()
+        applyDefaultKeypad()
         setExpression(formatExpression(viewModel.getSavedExpression()))
+    }
+
+    private fun applyKeepScreenOn() {
+        if (viewModel.getKeepScreenOn()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
+    // Only a new default moves the keypad; otherwise it stays the way the user left it. After a
+    // rotation the saved state is restored later than this and wins.
+    private fun applyDefaultKeypad() {
+        val defaultKeypad = viewModel.getDefaultKeypad()
+        if (defaultKeypad == appliedDefaultKeypad) return
+        appliedDefaultKeypad = defaultKeypad
+        binding.keypad?.setExpanded(defaultKeypad == DefaultKeypad.SCIENTIFIC, animate = false)
     }
 
     override fun onResume() {

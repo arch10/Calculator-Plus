@@ -1,8 +1,10 @@
 package com.gigaworks.tech.calculator.ui.main.helper
 
 import ch.obermuhlner.math.big.BigDecimalMath
+import com.gigaworks.tech.calculator.util.DecimalSeparator
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.util.Locale
 
 class CalculationUnitTest {
 
@@ -31,6 +33,15 @@ class CalculationUnitTest {
     }
 
     @Test
+    fun testDecimalSeparator() {
+        val internal = "1,234.5×sin⁻¹(0.5)"
+        assertEquals(internal, applyDecimalSeparator(internal, DecimalSeparator.POINT))
+        val displayed = applyDecimalSeparator(internal, DecimalSeparator.COMMA)
+        assertEquals("1.234,5×sin⁻¹(0,5)", displayed)
+        assertEquals(internal, applyDecimalSeparator(displayed, DecimalSeparator.COMMA))
+    }
+
+    @Test
     fun testRemoveNumberSeparator() {
         val expression = "6,55,46,56,455"
         assertEquals("6554656455", removeNumberSeparator(expression = expression))
@@ -54,6 +65,21 @@ class CalculationUnitTest {
         assertEquals("6.5656000E4", formatNumber(num2, 7))
         val num3 = BigDecimalMath.toBigDecimal("-5655455454")
         assertEquals("-5.6554555E9", formatNumber(num3, 7))
+    }
+
+    @Test
+    fun testFormatNumberIgnoresDeviceLocale() {
+        val defaultLocale = Locale.getDefault()
+        try {
+            listOf("de-DE", "fr-FR", "es-ES", "pt-BR", "ar-EG").forEach {
+                Locale.setDefault(Locale.forLanguageTag(it))
+                val result = roundMyAnswer(getResult(prepareExpression("2^100"), "DEG"))
+                assertEquals(it, "1.2676506E30", result)
+                assertEquals(it, "6.3382530E29", roundMyAnswer(getResult(prepareExpression("$result÷2"), "DEG")))
+            }
+        } finally {
+            Locale.setDefault(defaultLocale)
+        }
     }
 
     @Test
