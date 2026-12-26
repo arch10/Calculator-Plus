@@ -16,7 +16,6 @@ import com.gigaworks.tech.calculator.ui.base.BaseFragment
 import com.gigaworks.tech.calculator.ui.history.adapter.HistoryAdapter
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryList
 import com.gigaworks.tech.calculator.ui.history.viewmodel.HistoryViewModel
-import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
 import com.gigaworks.tech.calculator.ui.view.SwipeDetector
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
@@ -287,7 +286,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
         binding.rv.swapAdapter(
             HistoryAdapter(
                 history.rows,
-                history.decimalSeparator,
+                history.numberStyle,
                 object : HistoryAdapter.OnHistoryClickListener {
                     override fun onHistoryClick(
                         history: HistoryAdapterItem,
@@ -322,10 +321,8 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
             102 -> {
                 val position = item.groupId
                 val history = (binding.rv.adapter as HistoryAdapter).getHistory(position)
-                val sharedEquation = applyDecimalSeparator(
-                    "${history.expression} = ${history.result}",
-                    viewModel.getDecimalSeparator()
-                )
+                val sharedEquation = viewModel.getNumberStyle()
+                    .toDisplayed("${history.expression} = ${history.result}")
                 logEvent(SHARE_EXPRESSION)
                 startActivity(
                     Intent.createChooser(
@@ -342,7 +339,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
 
             103 -> {
                 val history = (binding.rv.adapter as HistoryAdapter).getHistory(item.groupId)
-                requireContext().copyCalculation(history.result, viewModel.getDecimalSeparator())
+                requireContext().copyCalculation(history.result, viewModel.getNumberStyle())
                 logEvent(COPY_CALCULATION)
                 true
             }

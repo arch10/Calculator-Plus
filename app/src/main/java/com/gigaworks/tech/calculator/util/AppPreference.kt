@@ -46,6 +46,13 @@ class AppPreference(context: Context) {
         return enumValues<T>().find { it.name == name } ?: def
     }
 
+    fun getNumberStyle(): NumberStyle {
+        return NumberStyle(
+            getEnumPreference(NUMBER_SEPARATOR, NumberSeparator.INTERNATIONAL),
+            getEnumPreference(DECIMAL_SEPARATOR, DecimalSeparator.POINT)
+        )
+    }
+
     companion object {
         private const val SHARED_PREF = BuildConfig.APPLICATION_ID
         const val ANGLE_TYPE = "app_angle_type"

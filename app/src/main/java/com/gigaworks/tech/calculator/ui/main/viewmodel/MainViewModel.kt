@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.repository.HistoryRepository
-import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.formatResult
 import com.gigaworks.tech.calculator.ui.main.helper.getResult
 import com.gigaworks.tech.calculator.ui.main.helper.isExpressionBalanced
@@ -21,10 +20,9 @@ import com.gigaworks.tech.calculator.util.AppPreference
 import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage
-import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.DefaultKeypad
 import com.gigaworks.tech.calculator.util.HapticFeedback
-import com.gigaworks.tech.calculator.util.NumberSeparator
+import com.gigaworks.tech.calculator.util.NumberStyle
 import com.gigaworks.tech.calculator.util.ResultFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -80,15 +78,7 @@ class MainViewModel @Inject constructor(
         try {
             val rawResult = getResult(exp)
             val result = formatResult(rawResult, getAnswerPrecision(), getResultFormat())
-            val formattedResult = if (getNumberSeparator() != NumberSeparator.OFF) {
-                addNumberSeparator(
-                    expression = result,
-                    isIndian = (getNumberSeparator() == NumberSeparator.INDIAN)
-                )
-            } else {
-                result
-            }
-            setResult(formattedResult)
+            setResult(getNumberStyle().group(result))
         } catch (e: CalculationException) {
             val errorMessage = when (e.msg) {
                 CalculationMessage.INVALID_EXPRESSION -> R.string.invalid
@@ -165,21 +155,7 @@ class MainViewModel @Inject constructor(
         return appPreference.getBooleanPreference(AppPreference.SMART_CALCULATION, true)
     }
 
-    fun getNumberSeparator(): NumberSeparator {
-        val numberSeparator = appPreference.getStringPreference(
-            AppPreference.NUMBER_SEPARATOR,
-            NumberSeparator.INTERNATIONAL.name
-        )
-        return NumberSeparator.entries.find { it.name == numberSeparator }
-            ?: NumberSeparator.INTERNATIONAL
-    }
-
-    fun getDecimalSeparator(): DecimalSeparator {
-        return appPreference.getEnumPreference(
-            AppPreference.DECIMAL_SEPARATOR,
-            DecimalSeparator.POINT
-        )
-    }
+    fun getNumberStyle(): NumberStyle = appPreference.getNumberStyle()
 
     fun getAngleType(): String {
         return appPreference.getStringPreference(AppPreference.ANGLE_TYPE, AngleType.DEG.name)

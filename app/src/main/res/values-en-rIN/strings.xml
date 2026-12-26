@@ -41,7 +41,9 @@
     <string name="general">General</string>
     <string name="smart_calculation">Smart Calculation</string>
     <string name="smart_calculation_desc">Enables auto complete equation</string>
-    <string name="number_separator">Number Separator</string>
+    <string name="number_separator">Digit Grouping</string>
+    <string name="number_separator_none">None</string>
+    <string name="number_separator_indian">Indian</string>
     <string name="answer_precision">Answer Precision</string>
     <string name="delete_history">Auto Delete History</string>
     <string name="never">Never</string>
@@ -72,7 +74,6 @@
     <string name="clear_history_desc">This deletes every saved calculation. It can’t be undone.</string>
     <string name="delete">Delete</string>
     <string name="choose_theme">Choose theme</string>
-    <string name="choose_number_separator">Choose number separator</string>
     <string name="set_answer_precision">Set answer precision</string>
     <string name="current_precision">Current precision</string>963.
     <string name="precision">Precision</string>

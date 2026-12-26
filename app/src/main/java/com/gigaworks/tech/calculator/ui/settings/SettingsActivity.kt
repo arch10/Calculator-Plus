@@ -17,7 +17,6 @@ import com.gigaworks.tech.calculator.databinding.PrecisionDialogBinding
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.main.MainActivity
-import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.formatResult
 import com.gigaworks.tech.calculator.ui.settings.helper.getString
 import com.gigaworks.tech.calculator.ui.settings.viewmodel.SettingsViewModel
@@ -48,6 +47,7 @@ import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
 import com.gigaworks.tech.calculator.util.INLINE_ADS_ENABLED
 import com.gigaworks.tech.calculator.util.NumberSeparator
+import com.gigaworks.tech.calculator.util.NumberStyle
 import com.gigaworks.tech.calculator.util.RATE_APP
 import com.gigaworks.tech.calculator.util.REPORT_PROBLEM
 import com.gigaworks.tech.calculator.util.ResultFormat
@@ -56,7 +56,6 @@ import com.gigaworks.tech.calculator.util.SETTINGS_AD_ID
 import com.gigaworks.tech.calculator.util.SETTINGS_INLINE_AD_ID
 import com.gigaworks.tech.calculator.util.SHARE_APP
 import com.gigaworks.tech.calculator.util.TRIGGER_STORE_FEEDBACK
-import com.gigaworks.tech.calculator.util.capitalize
 import com.gigaworks.tech.calculator.util.createInlineAdView
 import com.gigaworks.tech.calculator.util.getClassName
 import com.gigaworks.tech.calculator.util.logAdSource
@@ -76,7 +75,6 @@ import com.google.firebase.Firebase
 import com.google.firebase.remoteconfig.get
 import com.google.firebase.remoteconfig.remoteConfig
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.Locale
 
 @AndroidEntryPoint
 class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
@@ -91,13 +89,6 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
     private val hapticItems by lazy {
         arrayOf("Follow system", "Enabled", "Disabled")
-    }
-
-    private val decimalSeparatorItems by lazy {
-        arrayOf(
-            "${getString(R.string.decimal_point)} (1,234.56)",
-            "${getString(R.string.decimal_comma)} (1.234,56)"
-        )
     }
 
     private val resultFormatNames = mapOf(
@@ -263,12 +254,9 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         viewModel.smartCalculation.observe(this) {
             binding.smartCalculationSwitch.isChecked = it
         }
-        viewModel.numberSeparator.observe(this) {
-            binding.numberSeparatorSubtitle.text =
-                it.name.lowercase(Locale.ROOT).capitalize()
-        }
-        viewModel.decimalSeparator.observe(this) {
-            binding.decimalSeparatorSubtitle.text = decimalSeparatorItems[it.ordinal]
+        viewModel.numberStyle.observe(this) {
+            binding.numberSeparatorSubtitle.text = describeNumberSeparator(it)
+            binding.decimalSeparatorSubtitle.text = describeDecimalSeparator(it)
         }
         viewModel.autoDeleteHistory.observe(this) {
             binding.deleteHistorySubtitle.text = it.getString()
@@ -368,35 +356,28 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
 
         binding.numberSeparatorCard.setOnClickListener {
-            var numberSeparator = viewModel.getNumberSeparator()
-            val list =
+            val style = viewModel.getNumberStyle()
+            showChoiceDialog(
+                R.string.number_separator,
                 NumberSeparator.entries
-                    .map { it.name.lowercase(Locale.ROOT).capitalize() }
-                    .toTypedArray()
-            dialog = MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.choose_number_separator))
-                .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
-                    viewModel.changeNumberSeparator(numberSeparator)
-                    logEvent(CHANGE_NUMBER_SEPARATOR, bundleOf("value" to numberSeparator.name))
-                    dialog.dismiss()
-                }
-                .setSingleChoiceItems(
-                    list,
-                    viewModel.numberSeparator.value!!.ordinal
-                ) { _, which ->
-                    numberSeparator = NumberSeparator.entries.find { it.ordinal == which }
-                        ?: NumberSeparator.INTERNATIONAL
-                }
-                .setNegativeButton(getString(R.string.cancel)) { dialog, _ ->
-                    dialog.dismiss()
-                }.show()
+                    .map { describeNumberSeparator(style.copy(numberSeparator = it)) }
+                    .toTypedArray(),
+                style.numberSeparator.ordinal
+            ) {
+                val numberSeparator = NumberSeparator.entries[it]
+                viewModel.setNumberSeparator(numberSeparator)
+                logEvent(CHANGE_NUMBER_SEPARATOR, bundleOf("value" to numberSeparator.name))
+            }
         }
 
         binding.decimalSeparatorCard.setOnClickListener {
+            val style = viewModel.getNumberStyle()
             showChoiceDialog(
                 R.string.decimal_separator,
-                decimalSeparatorItems,
-                viewModel.decimalSeparator.value?.ordinal ?: 0
+                DecimalSeparator.entries
+                    .map { describeDecimalSeparator(style.copy(decimalSeparator = it)) }
+                    .toTypedArray(),
+                style.decimalSeparator.ordinal
             ) {
                 val decimalSeparator = DecimalSeparator.entries[it]
                 viewModel.setDecimalSeparator(decimalSeparator)
@@ -559,10 +540,27 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
         }
     }
 
+    private fun describeNumberSeparator(style: NumberStyle): String {
+        val example = style.toDisplayed(style.group(NUMBER_SEPARATOR_EXAMPLE))
+        return when (style.numberSeparator) {
+            NumberSeparator.OFF -> "${getString(R.string.number_separator_none)} ($example)"
+            NumberSeparator.INDIAN -> "$example (${getString(R.string.number_separator_indian)})"
+            else -> example
+        }
+    }
+
+    private fun describeDecimalSeparator(style: NumberStyle): String {
+        val name = when (style.decimalSeparator) {
+            DecimalSeparator.POINT -> R.string.decimal_point
+            DecimalSeparator.COMMA -> R.string.decimal_comma
+        }
+        val example = style.toDisplayed(style.group(DECIMAL_SEPARATOR_EXAMPLE))
+        return "${getString(name)} ($example)"
+    }
+
     private fun describeResultFormat(resultFormat: ResultFormat): String {
-        val example = applyDecimalSeparator(
-            formatResult(RESULT_FORMAT_EXAMPLE, viewModel.getAnswerPrecision(), resultFormat),
-            viewModel.decimalSeparator.value ?: DecimalSeparator.POINT
+        val example = viewModel.getNumberStyle().toDisplayed(
+            formatResult(RESULT_FORMAT_EXAMPLE, viewModel.getAnswerPrecision(), resultFormat)
         )
         return "${getString(resultFormatNames.getValue(resultFormat))} ($example)"
     }
@@ -628,6 +626,10 @@ class SettingsActivity : BaseActivity<ActivitySettingsBinding>() {
 
     companion object {
         private const val RESULT_FORMAT_EXAMPLE = "12345.5"
+
+        // Long enough to tell the Indian grouping apart.
+        private const val NUMBER_SEPARATOR_EXAMPLE = "1234567.89"
+        private const val DECIMAL_SEPARATOR_EXAMPLE = "1234.56"
         const val DOWNLOAD_LINK =
             "https://play.google.com/store/apps/details?id=com.gigaworks.tech.calculator"
         const val REPORT_BUG_LINK =

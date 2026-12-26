@@ -43,7 +43,9 @@
     <string name="general">General</string>
     <string name="smart_calculation">Smart Calculation</string>
     <string name="smart_calculation_desc">Enables auto complete equation</string>
-    <string name="number_separator">Number Separator</string>
+    <string name="number_separator">Digit Grouping</string>
+    <string name="number_separator_none">None</string>
+    <string name="number_separator_indian">Indian</string>
     <string name="answer_precision">Answer Precision</string>
     <string name="delete_history">Auto Delete History</string>
     <string name="never">Never</string>
@@ -80,7 +82,6 @@
     <string name="choose_theme">Choose theme</string>
     <string name="haptic_feedback">Haptic Feedback</string>
     <string name="choose_haptic_feedback">Choose haptic feedback</string>
-    <string name="choose_number_separator">Choose number separator</string>
     <string name="set_answer_precision">Set answer precision</string>
     <string name="current_precision">Current precision</string>
     <string name="precision">Precision</string>

@@ -11,8 +11,8 @@ import com.gigaworks.tech.calculator.repository.HistoryRepository
 import com.gigaworks.tech.calculator.ui.history.toHistoryRows
 import com.gigaworks.tech.calculator.ui.settings.helper.getDays
 import com.gigaworks.tech.calculator.util.AppPreference
-import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.HistoryAutoDelete
+import com.gigaworks.tech.calculator.util.NumberStyle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +26,7 @@ import javax.inject.Inject
 
 data class HistoryList(
     val rows: List<HistoryAdapterItem>,
-    val decimalSeparator: DecimalSeparator
+    val numberStyle: NumberStyle
 )
 
 @HiltViewModel
@@ -42,7 +42,7 @@ class HistoryViewModel @Inject constructor(
         combine(historyRepository.getAllHistory().asFlow(), refreshes) { history, _ ->
             HistoryList(
                 toHistoryRows(history.map { it.toDomain() }, ::getFormattedDate),
-                getDecimalSeparator()
+                getNumberStyle()
             )
         }.flowOn(Dispatchers.Default).asLiveData()
 
@@ -81,12 +81,7 @@ class HistoryViewModel @Inject constructor(
         }
     }
 
-    fun getDecimalSeparator(): DecimalSeparator {
-        return appPreference.getEnumPreference(
-            AppPreference.DECIMAL_SEPARATOR,
-            DecimalSeparator.POINT
-        )
-    }
+    fun getNumberStyle(): NumberStyle = appPreference.getNumberStyle()
 
     fun getDisableAds(): Boolean {
         return appPreference.getBooleanPreference(AppPreference.DISABLE_ADS, false)

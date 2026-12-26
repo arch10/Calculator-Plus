@@ -32,7 +32,9 @@
     <string name="general">Général</string>
     <string name="smart_calculation">Calcul intelligent</string>
     <string name="smart_calculation_desc">Permet auto équation complète</string>
-    <string name="number_separator">numéro séparateur</string>
+    <string name="number_separator">Séparateur de milliers</string>
+    <string name="number_separator_none">Aucun</string>
+    <string name="number_separator_indian">Inde</string>
     <string name="answer_precision">Réponse de précision</string>
     <string name="delete_history">Supprimer l\'historique Auto</string>
     <string name="never">Jamais</string>
@@ -67,7 +69,6 @@
     <string name="domain_error">erreur de domaine</string>
     <string name="error">Erreur</string>
     <string name="choose_theme">choisir un thème</string>
-    <string name="choose_number_separator">Choisissez séparateur numéro</string>
     <string name="set_answer_precision">Ensemble précision de réponse</string>
     <string name="current_precision">précision actuelle</string>
     <string name="precision">Précision</string>
