@@ -84,6 +84,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/MorphingText.kt` | Moves the display's texts into the lines of that row |
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
+| `app/src/main/java/.../util/NumberStyle.kt` | Groups digits and converts between internal and displayed numbers |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
 | `app/src/main/java/.../util/GoogleMobileAdsConsentManager.kt` | GDPR/UMP consent flow wrapper |
 
@@ -101,7 +102,7 @@ The evaluator lives in `ui/main/helper/Evaluate.kt`. Key facts:
 - A minus binds looser than `^`: `−2^2` is `−4` and `(−2)^2` is `4`.
 - Trig functions respect the `AngleType` (DEG/RAD) preference passed into `getResult(expression, angleType)`.
 
-- Everything behind the views (evaluator, history, memory, saved expression) uses `,` for grouping and `.` for decimals. `applyDecimalSeparator` swaps them where text is shown or read back, so never store or evaluate text straight from a view.
+- Everything behind the views (evaluator, history, memory, saved expression) uses `,` for grouping and `.` for decimals. `NumberStyle` converts them with `toDisplayed` and `toInternal` where text is shown or read back, so never store or evaluate text straight from a view.
 - `=` puts a fraction result into the expression as `(3÷8)`, see `resultToExpression`.
 
 **Never call the evaluator on the main thread for long expressions.** `MainViewModel.calculateExpression()` runs synchronously but is called from `afterTextChanged`; keep expression prep fast.
@@ -115,7 +116,7 @@ All preference keys are `const val` in `AppPreference.companion`. The SharedPref
 | Key constant | Default | Purpose |
 |---|---|---|
 | `ANGLE_TYPE` | `DEG` | Trig angle unit |
-| `NUMBER_SEPARATOR` | `INTERNATIONAL` | Thousands separator style |
+| `NUMBER_SEPARATOR` | `INTERNATIONAL` | Digit grouping: none, `1,234,567`, Indian, space or apostrophe |
 | `SMART_CALCULATION` | `true` | Auto-balance brackets |
 | `ANSWER_PRECISION` | `6` | Decimal places in result |
 | `DECIMAL_SEPARATOR` | `POINT` | Decimal point or comma on screen |
@@ -215,6 +216,8 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `PastedExpressionTest.kt` | Accepted and rejected clipboard text |
 
 `ui/history/HistoryRowsTest.kt` covers grouping the history by day, and `ui/main/HistoryPullDownTest.kt` when a swipe opens or closes it.
+
+`util/NumberStyleTest.kt` covers how numbers look with every pair of separators, and reading them back.
 
 `util/AccentThemeTest.kt` checks that every accent resolves to its style and has readable colors in light and dark.
 

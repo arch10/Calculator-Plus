@@ -9,9 +9,14 @@ import com.gigaworks.tech.calculator.ui.main.helper.isResult
 import com.gigaworks.tech.calculator.util.hasTextToPaste
 
 /** Long-pressing the expression offers copy and paste, long-pressing the result offers copy. */
-internal fun ResultPadBinding.setupCopyAndPaste(onCopy: (String) -> Unit, onPaste: () -> Unit) {
+internal fun ResultPadBinding.setupCopyAndPaste(
+    getExpression: () -> String,
+    getResult: () -> String,
+    onCopy: (String) -> Unit,
+    onPaste: () -> Unit
+) {
     expression.setOnLongClickListener {
-        val text = expression.text.toString().trim()
+        val text = getExpression()
         showMenu(
             anchor = it,
             onCopy = { onCopy(text) }.takeIf { text.isNotEmpty() },
@@ -19,7 +24,7 @@ internal fun ResultPadBinding.setupCopyAndPaste(onCopy: (String) -> Unit, onPast
         )
     }
     result.setOnLongClickListener {
-        val text = result.text.toString().trim()
+        val text = getResult()
         showMenu(anchor = it, onCopy = { onCopy(text) }.takeIf { isResult(text) })
     }
 }

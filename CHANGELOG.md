@@ -1,5 +1,23 @@
 # Changelog
 
+## v4.1.0
+
+### New Features
+- **Space and apostrophe digit grouping**: numbers can be shown as `1 234 567.89` or `1’234’567.89`, with a decimal point or comma (`NumberSeparator.SPACE`, `NumberSeparator.APOSTROPHE`). The space is a no-break space, so a long number does not wrap at it. Grouping and the conversion between displayed and internal numbers moved into `NumberStyle`, which replaces `applyDecimalSeparator`
+
+### Bug Fixes
+- **Freeze on large factorials and powers**: `12!!` and `2^8!!` could freeze the app, because factorials had no upper limit and `BigDecimalMath.pow` writes out every digit of extreme numbers. Factorials above `100000!` now report "Value too large" (`MAX_FACTORIAL`), and `power()` in `NumberFormat.kt` works out extreme powers without `BigDecimalMath.pow`
+- **Freeze on pasted text**: Android's regex engine tried every way to split a long number before it rejected text such as `1111111111111111&`. `SUPPORTED_EXPRESSION` in `PastedExpression.kt` now uses a possessive quantifier
+- **Keys stayed square after a hold and swipe**: a key that was held until it looked pressed kept that shape when the press turned into a drag of the scientific pad, because a background with a fixed shape never hears of the release. `KeypadLayout` now releases the key before it swaps the shape
+- **Copy was missing for long results with a decimal comma**: `DisplayMenu` checked the text on screen instead of the internal number, so a result with two or more separators, such as `1.234.567`, was not recognized as a number
+
+### UI
+- **Redrawn app icon**: new launcher, round and Play Store icons, with a matching splash screen animation and About icon. The adaptive icon's layers are vector drawables instead of PNGs
+- **Digit Grouping setting**: "Number Separator" is renamed, and its options show an example instead of "International" and "Indian". The examples follow the decimal separator, and those of the Decimal Separator setting follow the grouping
+- The setting's title was mistranslated in German, French, Spanish and Portuguese, and its options were always in English. Both are fixed
+
+---
+
 ## v4.0.0
 
 ### New Features

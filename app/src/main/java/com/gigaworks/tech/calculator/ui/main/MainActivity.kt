@@ -37,7 +37,6 @@ import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
 import com.gigaworks.tech.calculator.ui.history.CurrentCalculation
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
-import com.gigaworks.tech.calculator.ui.main.helper.addNumberSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
 import com.gigaworks.tech.calculator.ui.main.helper.handleClickAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.handleConstantClickAtCursor
@@ -64,7 +63,6 @@ import com.gigaworks.tech.calculator.util.CLICK_SETTINGS
 import com.gigaworks.tech.calculator.util.CLICK_TUTORIAL
 import com.gigaworks.tech.calculator.util.EVALUATE
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
-import com.gigaworks.tech.calculator.util.NumberSeparator
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
 import com.gigaworks.tech.calculator.util.SWIPE_HISTORY
 import com.gigaworks.tech.calculator.util.SWIPE_HISTORY_CLOSE
@@ -88,7 +86,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 import androidx.core.view.isGone
-import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.handlePasteAtCursor
 import com.gigaworks.tech.calculator.ui.main.helper.isResult
 import com.gigaworks.tech.calculator.ui.main.helper.isValue
@@ -473,8 +470,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
         binding.resultPad.root.setOnSwipeListener(historyPullDown.openingSwipeListener)
         binding.resultPad.setupCopyAndPaste(
+            getExpression = ::getExpression,
+            getResult = ::getResult,
             onCopy = {
-                copyCalculation(toInternal(it), viewModel.getDecimalSeparator())
+                copyCalculation(it, viewModel.getNumberStyle())
                 logEvent(COPY_CALCULATION)
             },
             onPaste = ::pasteExpression
@@ -483,7 +482,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     }
 
     private fun pasteExpression() {
-        val pasted = parsePastedExpression(getTextToPaste(), viewModel.getDecimalSeparator())
+        val pasted = parsePastedExpression(
+            getTextToPaste(),
+            viewModel.getNumberStyle().decimalSeparator
+        )
         if (pasted == null) {
             Toast.makeText(this, R.string.paste_error, Toast.LENGTH_SHORT).show()
             return
@@ -887,20 +889,15 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
     }
 
     private fun formatExpression(expression: String): String {
-        val separator = viewModel.getNumberSeparator()
-        if (separator == NumberSeparator.OFF) return expression
-        return addNumberSeparator(
-            expression = expression,
-            isIndian = (separator == NumberSeparator.INDIAN)
-        )
+        return viewModel.getNumberStyle().group(expression)
     }
 
     private fun toDisplayed(text: String): String {
-        return applyDecimalSeparator(text, viewModel.getDecimalSeparator())
+        return viewModel.getNumberStyle().toDisplayed(text)
     }
 
     private fun toInternal(displayed: CharSequence?): String {
-        return applyDecimalSeparator(displayed?.toString().orEmpty(), viewModel.getDecimalSeparator())
+        return viewModel.getNumberStyle().toInternal(displayed?.toString().orEmpty())
     }
 
     private fun setResult(result: String) {

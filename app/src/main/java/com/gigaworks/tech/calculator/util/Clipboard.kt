@@ -7,15 +7,14 @@ import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import com.gigaworks.tech.calculator.R
-import com.gigaworks.tech.calculator.ui.main.helper.applyDecimalSeparator
 import com.gigaworks.tech.calculator.ui.main.helper.removeNumberSeparator
 
 private val Context.clipboard: ClipboardManager?
     get() = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
 
 /** Copies without number separators, which other apps often can't read as part of a number. */
-fun Context.copyCalculation(text: String, decimalSeparator: DecimalSeparator) {
-    val copied = applyDecimalSeparator(removeNumberSeparator(text), decimalSeparator)
+fun Context.copyCalculation(text: String, numberStyle: NumberStyle) {
+    val copied = numberStyle.toDisplayed(removeNumberSeparator(text))
     clipboard?.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), copied))
     // Android 13 and newer show their own confirmation.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {

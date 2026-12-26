@@ -26,15 +26,9 @@ class SettingsViewModel @Inject constructor(
     val smartCalculation: LiveData<Boolean>
         get() = _smartCalculation
 
-    private val _numberSeparator = MutableLiveData(getNumberSeparator())
-    val numberSeparator: LiveData<NumberSeparator>
-        get() = _numberSeparator
-
-    private val _decimalSeparator = MutableLiveData(
-        appPreference.getEnumPreference(AppPreference.DECIMAL_SEPARATOR, DecimalSeparator.POINT)
-    )
-    val decimalSeparator: LiveData<DecimalSeparator>
-        get() = _decimalSeparator
+    private val _numberStyle = MutableLiveData(getNumberStyle())
+    val numberStyle: LiveData<NumberStyle>
+        get() = _numberStyle
 
     private val _autoDeleteHistory = MutableLiveData(getAutoDeleteHistory())
     val autoDeleteHistory: LiveData<HistoryAutoDelete>
@@ -173,23 +167,16 @@ class SettingsViewModel @Inject constructor(
         appPreference.setBooleanPreference(AppPreference.SMART_CALCULATION, isEnabled)
     }
 
-    fun getNumberSeparator(): NumberSeparator {
-        val numberSeparator = appPreference.getStringPreference(
-            AppPreference.NUMBER_SEPARATOR,
-            NumberSeparator.INTERNATIONAL.name
-        )
-        return NumberSeparator.entries.find { it.name == numberSeparator }
-            ?: NumberSeparator.INTERNATIONAL
-    }
+    fun getNumberStyle(): NumberStyle = appPreference.getNumberStyle()
 
-    fun changeNumberSeparator(numberSeparator: NumberSeparator) {
-        _numberSeparator.value = numberSeparator
+    fun setNumberSeparator(numberSeparator: NumberSeparator) {
         appPreference.setStringPreference(AppPreference.NUMBER_SEPARATOR, numberSeparator.name)
+        _numberStyle.value = getNumberStyle()
     }
 
     fun setDecimalSeparator(decimalSeparator: DecimalSeparator) {
-        _decimalSeparator.value = decimalSeparator
         appPreference.setStringPreference(AppPreference.DECIMAL_SEPARATOR, decimalSeparator.name)
+        _numberStyle.value = getNumberStyle()
     }
 
     fun getDisableAds(): Boolean {

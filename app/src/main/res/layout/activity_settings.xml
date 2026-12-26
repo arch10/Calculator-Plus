@@ -141,7 +141,7 @@
                                 style="@style/Widget.CalculatorPlus.ListRow.Subtitle"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                tools:text="International" />
+                                tools:text="1,234,567.89" />
                         </LinearLayout>
 
                     </LinearLayout>
