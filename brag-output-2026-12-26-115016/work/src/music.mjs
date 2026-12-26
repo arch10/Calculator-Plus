@@ -112,8 +112,8 @@ snap(tapAt, 1.2); press(tapAt, 85, .8); typo.slice(1).forEach(k => press(k.b, no
 sweep(swipe[0], swipe[1] - swipe[0], 4000, 500, .9, B.fx, 'arc'); [85, 82, 80, 77, 75].forEach((m, i) => press(swipe[0] + .1 + i * .17, m, .5)); press(pick, 85, 1.1); snap(pick, .8); sweep(back[0], .8, 500, 5200, .8, B.fx, 'arc');
 
 // 48-60 customization: every change of a setting is a note, then everything at once
-sweep(47.7, .8, 500, 6000, .8, B.fx, 'arc'); boom(48, .7); groove(48, ['Fm', 'Ab'], { stab: .35, bright: .7, clap: .8, hat: .7, bass: .9 }); for (let i = 0; i < 7; i++) press(tiles + i * .12, 65 + [0, 3, 7, 10, 12, 15, 19][i], .55);
-live.forEach(([b, id], i) => { const m = [73, 77, 80, 75, 82, 77, 80, 85, 80, 82, 87][i]; press(b, m, 1.15); glass(b, m, .8); stab(b, [m - 12, m - 5, m], .18, .8, 1.3); snap(b, .5); }); for (let b = 55, i = 0; b < 55.8; b += .125, i++) snap(b, .3 + i * .08); sweep(54, 1.8, 500, 9500, .9); riseTone(54, 1.8, 65, 89, .8);
+sweep(47.7, .8, 500, 6000, .8, B.fx, 'arc'); boom(48, .7); groove(48, ['Fm', 'Ab'], { stab: .35, bright: .7, clap: .8, hat: .7, bass: .9 }); for (let i = 0; i < 7; i++) press(tiles + i * .07, 65 + [0, 3, 7, 10, 12, 15, 19][i], .55);
+live.forEach(([b, id], i) => { const m = [73, 77, 80, 85, 77, 80, 85, 80, 82, 87][i]; press(b, m, 1.15); glass(b, m, .8); stab(b, [m - 12, m - 5, m], .18, .8, 1.3); snap(b, .5); }); for (let b = 55, i = 0; b < 55.8; b += .125, i++) snap(b, .3 + i * .08); sweep(54, 1.8, 500, 9500, .9); riseTone(54, 1.8, 65, 89, .8);
 boom(56, 1.1); groove(56, ['Gb'], { bright: 1.5, stab: 1.1, roll: 1 }); tune(56, 2, 1.1); accents.forEach(({ b }, i) => { const m = [73, 75, 77, 80, 82, 85, 77, 80, 82, 85, 87, 89][i]; press(b, m, .9); glass(b, m, .7); }); boom(dark, .6);
 
 // 60-68 outro: typing, the squiggle, and the last fix

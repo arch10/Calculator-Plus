@@ -17,10 +17,10 @@
 
 ## Where every claim comes from
 
-- Every text and result is the output of the app's own `handleClick`, `parsePastedExpression`, `tryBalancingBrackets`, `getResult` and `formatResult` on `main`.
+- Every text and result is the output of the app's own `handleClick`, `parsePastedExpression`, `tryBalancingBrackets`, `getResult` and `formatResult` on `main` (v4.1.0).
 - The app keeps an open bracket open on screen and balances it when it calculates, so the phone shows it that way. The "(" that drops in is only in the hook's typography.
 - "Some calculators" names nobody and is true: GNOME Calculator 46 and `bc` both reject `5*(3+2` and `$1,299 x 3`, and the Standard mode of Windows Calculator works out `2+2×2` from left to right, which is 8.
-- Settings and their values are named as in `strings.xml`.
+- Settings and their values are named and formatted as in v4.1.0 (`strings.xml`, `SettingsActivity.describeNumberSeparator`, `NumberStyle`).
 
 ## Rendering it again (in `work/`)
 
