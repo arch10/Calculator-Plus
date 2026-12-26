@@ -1,7 +1,7 @@
 // Original track, synthesised from scratch: node music.mjs out.wav
 import fs from 'node:fs';
 import './timeline.js';
-const { beat, dur, note, oops, bracket, fourteen, title, smart, rounds, lose, win, fall, typo, tapAt, pull, science, swipe, pick, back, live, accents, dark, tiles, outro, squiggle, correct, cta } = globalThis.TL;
+const { beat, dur, note, oops, bracket, fourteen, title, update, wipe, icon, colors, plus, extras, smart, rounds, lose, win, fall, typo, tapAt, pull, science, swipe, pick, back, live, accents, dark, tiles, outro, squiggle, correct, cta } = globalThis.TL;
 const SR = 48000, N = Math.round(dur * SR), TAU = Math.PI * 2;
 let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 31) - 1;
 const bus = () => [new Float32Array(N), new Float32Array(N)];
@@ -96,31 +96,39 @@ pad(0, [46, 53, 61], 4, 1, 260, 520); boom(0, .5); wrongAt(0, 1.2); [1, 2, 3].fo
 sweep(3, 1, 500, 5000, .6); kick(bracket, 1); clap(bracket, .8); right(bracket, 1.1); pad(bracket, V.Gb, 3.6, 1.3, 600, 5200); sub(bracket, 42, 1.2, .8); snap(4.75, .6); kick(5, .7); snap(5.25, .5);
 [73, 77, 80].forEach((m, i) => { press(fourteen + i * .125, m, 1); glass(fourteen + i * .125, m, .7); }); kick(fourteen, .9); for (let b = 6, i = 0; b < 7.7; b += i < 5 ? .25 : .125, i++) snap(b, .3 + i * .05); kick(6, .8); kick(7, .8); sweep(5.75, 2, 500, 9500, .9); riseTone(5.75, 1.95, 61, 85, .9);
 
-// 8-24 title and Smart Calculation
-boom(title, .9); groove(8, ['Gb', 'Ab', 'Fm', 'Bbm'], { bright: 1.2, roll: 1 }); tune(8, 0, 1.05); tune(12, 1, .5, 'chop', x => x < 1); tune(16, 2, .5, 'chop', x => x < 1); tune(20, 3, .55, 'chop', x => x < 1); [73, 75, 77, 80, 82, 85, 87, 89].forEach((m, i) => press(9.7 + i * .125, m, .35));
-smart.forEach(s => { s.keys.forEach(k => press(k.b, note[k.key], 1)); wrongAt(s.wrong, 1.1); right(s.fix, 1.3); sweep(s.from - .25, .7, 700, 5200, .6, B.fx, 'arc'); }); press(15.76, note.del, .6); press(19.76, note.del, .6);
+// 8-16 version 4: the old screen, the wipe, the new icon
+boom(update, 1); groove(8, ['Gb', 'Ab'], { bright: 1.25, roll: 1 }); tune(8, 0, 1.05); tune(12, 1, .8, 'chop', x => x < .7); [73, 75, 77, 80, 82, 85, 87, 89].forEach((m, i) => press(9.4 + i * .125, m, .35));
+sweep(wipe[0] - .1, wipe[1] - wipe[0] + .2, 600, 9000, 1.1, B.fx, 'arc'); [68, 70, 73, 77, 80, 82, 85, 89].forEach((m, i) => { press(wipe[0] + i * .09, m, .6); glass(wipe[0] + i * .09, m, .4); }); right(wipe[1], .9); sweep(icon - .1, .6, 900, 6000, .5, B.fx, 'arc'); snap(icon, 1); right(icon + .3, 1.3);
 
-// 24-36 round by round
-boom(24, .7); groove(24, ['Gb', 'Fm', 'Ab'], { stab: .8, bright: .8, bass: 1 }); sweep(23.6, .8, 400, 3600, .8, B.fx, 'arc');
-rounds.forEach((r, i) => { if (r.paste) { press(r.b + .1, 77, .9); snap(r.b + .9, 1.2); press(r.b + .95, 85, 1); } else [...r.us].forEach((k, j) => press(r.b + .45 + j * r.step, note[k], .85));
-  if (r.bad === '8') { press(r.b + lose, 61, 1.1); wrongAt(r.b + lose, 1); } else wrongAt(r.b + lose, 1.35); right(r.b + win, 1.5); stab(r.b + win, V.Db.map(m => m + 12), .4, .8 + i * .2, 1.5); [77, 80, 85, 89].slice(0, 2 + i).forEach((m, j) => glass(r.b + win + .25 + j * .125, m, .7)); });
-{ const s = saw(), f = svf(); voice(fall, 1.0 * beat, B.lead, .28, 0, { rev: .3 }, t => f(s(hz(76 - 30 * t / (beat) )), 2400, 1.2, 'lp') * Math.min(1, t * 60)); } boom(36, 1);
-
-// 36-48 easy
-groove(36, ['Bbm', 'Gb', 'Ab'], { sus: 1, bright: .95, light: 1, stab: .9 }); tune(36, 0, .75, 'glass'); tune(40, 1, .75, 'glass'); tune(44, 2, .75, 'glass'); [36, 40, 44].forEach((b, i) => { chop(b + .15, 73, .3, .8, .4); chop(b + .7, [77, 80, 82][i] - 12, .5, .9, 1); if (i) sweep(b - .2, .7, 700, 5200, .6, B.fx, 'arc'); });
-snap(tapAt, 1.2); press(tapAt, 85, .8); typo.slice(1).forEach(k => press(k.b, note[k.key], 1.1)); press(39.76, note.del, .6); sweep(pull[0], pull[1] - pull[0], 500, 5000, .9, B.fx, 'arc'); [68, 70, 73, 75, 77, 80].forEach((m, i) => press(pull[0] + .1 + i * .14, m, .5)); science.forEach(k => press(k.b, note[k.key], 1));
+// 16-28 the new ways to use it
+groove(16, ['Fm', 'Bbm', 'Gb'], { sus: 1, bright: .95, light: 1, stab: .9 }); tune(16, 2, .75, 'glass'); tune(20, 3, .75, 'glass'); tune(24, 0, .75, 'glass'); [16, 20, 24].forEach((b, i) => { chop(b + .15, 73, .3, .8, .4); chop(b + .7, [77, 80, 82][i] - 12, .5, .9, 1); sweep(b - .2, .7, 700, 5200, .6, B.fx, 'arc'); snap(b + .5, .7); });
+snap(tapAt, 1.2); press(tapAt, 85, .8); typo.slice(1).forEach(k => press(k.b, note[k.key], 1.1)); press(19.76, note.del, .6); sweep(pull[0], pull[1] - pull[0], 500, 5000, .9, B.fx, 'arc'); [68, 70, 73, 75, 77, 80].forEach((m, i) => press(pull[0] + .1 + i * .14, m, .5)); science.forEach(k => press(k.b, note[k.key], 1));
 sweep(swipe[0], swipe[1] - swipe[0], 4000, 500, .9, B.fx, 'arc'); [85, 82, 80, 77, 75].forEach((m, i) => press(swipe[0] + .1 + i * .17, m, .5)); press(pick, 85, 1.1); snap(pick, .8); sweep(back[0], .8, 500, 5200, .8, B.fx, 'arc');
 
-// 48-60 customization: every change of a setting is a note, then everything at once
-sweep(47.7, .8, 500, 6000, .8, B.fx, 'arc'); boom(48, .7); groove(48, ['Fm', 'Ab'], { stab: .35, bright: .7, clap: .8, hat: .7, bass: .9 }); for (let i = 0; i < 7; i++) press(tiles + i * .07, 65 + [0, 3, 7, 10, 12, 15, 19][i], .55);
-live.forEach(([b, id], i) => { const m = [73, 77, 80, 85, 77, 80, 85, 80, 82, 87][i]; press(b, m, 1.15); glass(b, m, .8); stab(b, [m - 12, m - 5, m], .18, .8, 1.3); snap(b, .5); }); for (let b = 55, i = 0; b < 55.8; b += .125, i++) snap(b, .3 + i * .08); sweep(54, 1.8, 500, 9500, .9); riseTone(54, 1.8, 65, 89, .8);
-boom(56, 1.1); groove(56, ['Gb'], { bright: 1.5, stab: 1.1, roll: 1 }); tune(56, 2, 1.1); accents.forEach(({ b }, i) => { const m = [73, 75, 77, 80, 82, 85, 77, 80, 82, 85, 87, 89][i]; press(b, m, .9); glass(b, m, .7); }); boom(dark, .6);
+// 28-40 customization: every change of a setting is a note, then the new colors
+sweep(27.7, .8, 500, 6000, .8, B.fx, 'arc'); boom(28, .7); groove(28, ['Fm', 'Ab'], { stab: .35, bright: .7, clap: .8, hat: .7, bass: .9 }); for (let i = 0; i < 7; i++) press(tiles + i * .07, 65 + [0, 3, 7, 10, 12, 15, 19][i], .55);
+live.forEach(([b], i) => { const m = [73, 77, 80, 77, 80, 82, 87][i]; press(b, m, 1.15); glass(b, m, .8); stab(b, [m - 12, m - 5, m], .18, .8, 1.3); snap(b, .5); }); for (let b = 35, i = 0; b < 35.8; b += .125, i++) snap(b, .3 + i * .08); sweep(34, 1.8, 500, 9500, .9); riseTone(34, 1.8, 65, 89, .8);
+boom(colors, 1.1); groove(36, ['Gb'], { bright: 1.5, stab: 1.1, roll: 1 }); tune(36, 2, 1.1); accents.forEach(({ b }, i) => { const m = [73, 77, 80, 82, 85, 87, 89][i]; press(b, m, 1); glass(b, m, .8); }); boom(dark, .6); for (let b = 39, i = 0; b < 39.9; b += .125, i++) snap(b, .3 + i * .08); sweep(38.5, 1.4, 500, 8000, .7);
 
-// 60-68 outro: typing, the squiggle, and the last fix
-[...'CalculaterPlus'].forEach((c, i) => { typeKey(60.3 + i * .125, 1.3); press(60.3 + i * .125, [61, 65, 68, 73][i % 4], .35); }); pad(60, V.Ab, 2.1, .8, 300, 700); wrongAt(squiggle, 1.5); kick(squiggle, .5);
+// 40-56 Smart Calculation
+boom(title, 1); groove(40, ['Ab', 'Fm', 'Bbm', 'Gb'], { bright: 1.2, roll: 1 }); tune(40, 1, 1.05); tune(44, 2, .5, 'chop', x => x < 1); tune(48, 3, .5, 'chop', x => x < 1); tune(52, 0, .55, 'chop', x => x < 1); [73, 75, 77, 80, 82, 85, 87, 89].forEach((m, i) => press(41.7 + i * .125, m, .35));
+smart.forEach(s => { s.keys.forEach(k => press(k.b, note[k.key], 1)); wrongAt(s.wrong, 1.1); right(s.fix, 1.3); sweep(s.from - .25, .7, 700, 5200, .6, B.fx, 'arc'); }); press(47.76, note.del, .6); press(51.76, note.del, .6);
+
+// 56-68 round by round
+boom(56, .7); groove(56, ['Fm', 'Ab', 'Gb'], { stab: .8, bright: .8, bass: 1 }); sweep(55.6, .8, 400, 3600, .8, B.fx, 'arc');
+rounds.forEach((r, i) => { if (r.paste) { press(r.b + .1, 77, .9); snap(r.b + .9, 1.2); press(r.b + .95, 85, 1); } else [...r.us].forEach((k, j) => press(r.b + .45 + j * r.step, note[k], .85));
+  if (r.bad === '8') { press(r.b + lose, 61, 1.1); wrongAt(r.b + lose, 1); } else wrongAt(r.b + lose, 1.35); right(r.b + win, 1.5); stab(r.b + win, V.Db.map(m => m + 12), .4, .8 + i * .2, 1.5); [77, 80, 85, 89].slice(0, 2 + i).forEach((m, j) => glass(r.b + win + .25 + j * .125, m, .7)); });
+{ const s = saw(), f = svf(); voice(fall, 1.0 * beat, B.lead, .28, 0, { rev: .3 }, t => f(s(hz(76 - 30 * t / (beat) )), 2400, 1.2, 'lp') * Math.min(1, t * 60)); } 
+
+// 68-76 plus: a rising note for every feature
+boom(plus, 1.1); groove(68, ['Bbm', 'Ab'], { bright: 1.35, roll: 1 }); tune(68, 0, .95, 'chop', x => x > .8 && x < 1.2); tune(72, 1, .85); chop(68, 73, .4, 1, 1, 68);
+extras.forEach(({ b }, i) => { const m = [70, 73, 75, 77, 80, 82, 85, 87][i]; press(b, m, 1.15); glass(b, m, .8); snap(b, .45); }); sweep(74.2, 1.7, 500, 8500, .8);
+
+// 76-84 outro: typing, the squiggle, and the last fix
+[...'CalculaterPlus'].forEach((c, i) => { typeKey(76.3 + i * .125, 1.3); press(76.3 + i * .125, [61, 65, 68, 73][i % 4], .35); }); pad(76, V.Ab, 2.1, .8, 300, 700); wrongAt(squiggle, 1.5); kick(squiggle, .5);
 boom(correct, .5); right(correct, 1.6); chop(correct, 73, .35, .8, 1, 68); kick(correct); clap(correct + .5, .7); snap(correct + .75, .9);
-groove(64, ['Gb'], { bright: 1.4, stab: 0, bass: 0, hat: .8 }); boom(64, .8); stab(64, V.Gb, .5, 1, 1.4); stab(65, V.Ab, .5, 1, 1.4); sub(64, 30, .9, 1); sub(65, 32, .8, 1); [[64, 77], [64.5, 80], [65, 82], [65.5, 87]].forEach(([b, m]) => { chop(b, m - 12, .35, 1, 1); glass(b, m, .7); }); [0, .25, .5, .75].forEach((x, i) => press(65 + x, [80, 82, 85, 89][i], .8));
-stab(66, [49, 56, 61, 65, 68, 72, 77], 1.4, 1.1, 1.3); pad(66, V.Db, 1.4, 1.3, 3200, 700); sub(66, 37, 1.6, 1); boom(66, .8); clap(66, .8); [73, 77, 80, 84, 89].forEach((m, i) => { press(66 + i * .125, m, .8); glass(66 + i * .125, m, .8); });
+groove(80, ['Gb'], { bright: 1.4, stab: 0, bass: 0, hat: .8 }); boom(80, .8); stab(80, V.Gb, .5, 1, 1.4); stab(81, V.Ab, .5, 1, 1.4); sub(80, 30, .9, 1); sub(81, 32, .8, 1); [[80, 77], [80.5, 80], [81, 82], [81.5, 87]].forEach(([b, m]) => { chop(b, m - 12, .35, 1, 1); glass(b, m, .7); }); [0, .25, .5, .75].forEach((x, i) => press(81 + x, [80, 82, 85, 89][i], .8));
+stab(82, [49, 56, 61, 65, 68, 72, 77], 1.4, 1.1, 1.3); pad(82, V.Db, 1.4, 1.3, 3200, 700); sub(82, 37, 1.6, 1); boom(82, .8); clap(82, .8); [73, 77, 80, 84, 89].forEach((m, i) => { press(82 + i * .125, m, .8); glass(82 + i * .125, m, .8); });
 
 // ---------- mix ----------
 // sidechain
@@ -138,9 +146,9 @@ function reverb([L, R]) { const mk = off => { const cs = [1116, 1188, 1277, 1356
 const RV = reverb(B.rev);
 const lerpAt = (pts, b) => { if (b <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (b < pts[i][0]) { const [b0, v0] = pts[i - 1], [b1, v1] = pts[i]; return v0 * (v1 / v0) ** ((b - b0) / (b1 - b0)); } return pts.at(-1)[1]; };
 // "underwater" while the history covers the calculator
-const cutoff = [[swipe[0], 19000], [swipe[1], 1100], [back[0], 1200], [back[1], 19000], [60, 19000]];
+const cutoff = [[swipe[0], 19000], [swipe[1], 1100], [back[0], 1200], [back[1], 19000], [84, 19000]];
 // quiet hook and breakdown, and a breath before each drop
-const level = [[0, .62], [4, .72], [7.55, .82], [7.66, .82], [7.74, .05], [7.95, .05], [8, 1], [35.2, 1], [35.9, .5], [36, .95], [48, .92], [55.6, .95], [55.82, .95], [55.88, .05], [55.97, .05], [56, 1.08], [59.9, 1.08], [60, .6], [62.9, .6], [63, .95], [68, .95]];
+const level = [[0, .62], [4, .72], [7.55, .82], [7.66, .82], [7.74, .05], [7.95, .05], [8, 1.05], [15.9, 1.05], [16, .95], [28, .92], [35.6, .95], [35.82, .95], [35.88, .05], [35.97, .05], [36, 1.08], [40, 1], [67.2, 1], [67.85, .45], [67.97, .3], [68, 1.08], [75.9, 1.08], [76, .6], [78.9, .6], [79, .95], [84, .95]];
 const shelf = [svf(), svf()];
 const lows = [svf(), svf()], lows2 = [svf(), svf()], hpC = [svf(), svf()], hpL = [svf(), svf()], hpM = [svf(), svf()];
 const out = [new Float32Array(N), new Float32Array(N)];
@@ -155,7 +163,7 @@ for (let i = 0; i < N; i++) { const b = i / SR / beat, d = duck[i], fc = lerpAt(
 const drive = .92, ceil = .80, look = Math.round(.004 * SR); for (const ch of out) for (let i = 0; i < N; i++) ch[i] = Math.tanh(ch[i] * drive);
 const peak = new Float32Array(N); for (let i = 0; i < N; i++) peak[i] = Math.max(Math.abs(out[0][i]), Math.abs(out[1][i]));
 let g = 1; const gains = new Float32Array(N); for (let i = 0; i < N; i++) { let p = 0; for (let k = 0; k < look && i + k < N; k += 2) if (peak[i + k] > p) p = peak[i + k]; const want = p > ceil ? ceil / p : 1; g += (want - g) * (want < g ? .03 : .0004); gains[i] = g; }
-const fadeFrom = at(66.6); const pcm = Buffer.alloc(44 + N * 4); pcm.write('RIFF', 0); pcm.writeUInt32LE(36 + N * 4, 4); pcm.write('WAVEfmt ', 8); pcm.writeUInt32LE(16, 16); pcm.writeUInt16LE(1, 20); pcm.writeUInt16LE(2, 22); pcm.writeUInt32LE(SR, 24); pcm.writeUInt32LE(SR * 4, 28); pcm.writeUInt16LE(4, 32); pcm.writeUInt16LE(16, 34); pcm.write('data', 36); pcm.writeUInt32LE(N * 4, 40);
+const fadeFrom = at(82.6); const pcm = Buffer.alloc(44 + N * 4); pcm.write('RIFF', 0); pcm.writeUInt32LE(36 + N * 4, 4); pcm.write('WAVEfmt ', 8); pcm.writeUInt32LE(16, 16); pcm.writeUInt16LE(1, 20); pcm.writeUInt16LE(2, 22); pcm.writeUInt32LE(SR, 24); pcm.writeUInt32LE(SR * 4, 28); pcm.writeUInt16LE(4, 32); pcm.writeUInt16LE(16, 34); pcm.write('data', 36); pcm.writeUInt32LE(N * 4, 40);
 for (let i = 0; i < N; i++) { const t = i / SR, f = t > fadeFrom ? Math.max(0, 1 - (t - fadeFrom) / (dur - fadeFrom)) ** 1.5 : 1; for (let c = 0; c < 2; c++) pcm.writeInt16LE(Math.round(Math.max(-ceil, Math.min(ceil, out[c][i] * gains[i])) * f * 32767), 44 + i * 4 + c * 2); }
 fs.writeFileSync(process.argv[2], pcm);
 // per-bus level report

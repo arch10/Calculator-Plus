@@ -3,6 +3,8 @@
 @font-face{font-family:G;font-weight:400;src:url(../../../app/src/main/res/font/google_sans_flex_regular.ttf)}
 @font-face{font-family:G;font-weight:500;src:url(../../../app/src/main/res/font/google_sans_flex_medium.ttf)}
 @font-face{font-family:G;font-weight:700;src:url(../../../app/src/main/res/font/google_sans_flex_bold.ttf)}
+@font-face{font-family:Rb;font-weight:400;src:url(v3.3/roboto-latin-400-normal.woff2)}
+@font-face{font-family:Rb;font-weight:500;src:url(v3.3/roboto-latin-500-normal.woff2)}
 *{box-sizing:border-box;margin:0;padding:0}
 #stage *{flex-shrink:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#0D0E11}
@@ -26,6 +28,6 @@ svg{overflow:visible}
 <script src="phone.js"></script>
 <script>
 // phones are measured while they are built, so the fonts have to be there first
-window.ready = Promise.all([400, 500, 700].map(w => document.fonts.load(w + ' 20px G'))).then(() => new Promise((ok, no) => {
+window.ready = Promise.all([...[400, 500, 700].map(w => document.fonts.load(w + ' 20px G')), ...[400, 500].map(w => document.fonts.load(w + ' 20px Rb'))]).then(() => new Promise((ok, no) => {
   measureFont(); const s = document.createElement('script'); s.src = 'scenes.js'; s.onload = ok; s.onerror = no; document.body.append(s); }));
 </script>
