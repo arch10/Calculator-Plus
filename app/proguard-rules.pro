@@ -44,6 +44,7 @@
 -keep @dagger.hilt.android.HiltAndroidApp class * { *; }
 
 # ── TapMind AdMob mediation ──────────────────────────────────────────────────
-# Deliberately no keep rule: tapmindsdk-adapter-admob and tapmindsdk both ship consumer
-# rules that already keep com.tapmind.mediation.TapMindAdmobAdapter (reflected by
-# name from the AdMob console mapping) and the com.tapminds.** SDK internals.
+# The TapMind AARs ship consumer rules for their own classes, but not for this: on startup
+# the SDK looks up com.google.android.gms.ads.mediation.MediationAdapter by name and shuts
+# itself down (CFG-013) if R8 has renamed it. Rule taken from the TapMind AdMob docs.
+-keep class com.google.android.gms.ads.** { *; }
