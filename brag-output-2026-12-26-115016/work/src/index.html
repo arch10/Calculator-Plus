@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>brag</title>
+<style>
+@font-face{font-family:G;font-weight:400;src:url(../../../app/src/main/res/font/google_sans_flex_regular.ttf)}
+@font-face{font-family:G;font-weight:500;src:url(../../../app/src/main/res/font/google_sans_flex_medium.ttf)}
+@font-face{font-family:G;font-weight:700;src:url(../../../app/src/main/res/font/google_sans_flex_bold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+#stage *{flex-shrink:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0D0E11}
+body{font-family:G;font-weight:700;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage>*,.abs{position:absolute}
+.full{position:absolute;inset:0}
+.mid{display:flex;align-items:center;justify-content:center}
+.cap{letter-spacing:-.025em;line-height:1.04;white-space:nowrap}
+.cap span{display:inline-block;white-space:pre}
+.phone{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.phone *{position:absolute}
+.phone .t{white-space:pre;line-height:1;font-weight:500}
+.phone .t span{position:relative;display:inline-block;white-space:pre}
+.key{display:flex;align-items:center;justify-content:center;font-weight:500;line-height:1}
+.key i{font-style:normal;position:relative}
+svg{overflow:visible}
+</style>
+<div id="stage"></div>
+<script src="timeline.js"></script><script src="app-tokens.js"></script>
+<script src="phone.js"></script>
+<script>
+// phones are measured while they are built, so the fonts have to be there first
+window.ready = Promise.all([400, 500, 700].map(w => document.fonts.load(w + ' 20px G'))).then(() => new Promise((ok, no) => {
+  measureFont(); const s = document.createElement('script'); s.src = 'scenes.js'; s.onload = ok; s.onerror = no; document.body.append(s); }));
+</script>
