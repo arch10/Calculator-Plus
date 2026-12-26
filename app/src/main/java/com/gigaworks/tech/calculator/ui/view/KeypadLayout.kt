@@ -46,7 +46,11 @@ class KeypadLayout @JvmOverloads constructor(
 
         fun setPressable(isPressable: Boolean) {
             val shape = if (isPressable) pressableShape else restingShape
-            if (button.shapeAppearance !== shape) button.shapeAppearance = shape
+            if (button.shapeAppearance === shape) return
+            // A background whose shape does not react to presses never hears of the release, and
+            // would come back in its pressed shape.
+            if (!isPressable) button.isPressed = false
+            button.shapeAppearance = shape
         }
     }
 
