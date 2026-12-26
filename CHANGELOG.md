@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Android 17 (API 37) Support
+- **targetSdk 36 → 37**: no code changes were needed. The app doesn't lock its orientation or size, which Android 17 no longer allows on large screens, and neither the app nor its libraries use the reflection on `MessageQueue` that Android 17 breaks
+
+---
+
 ## v4.1.0
 
 ### New Features

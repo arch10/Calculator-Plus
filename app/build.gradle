@@ -43,7 +43,7 @@ android {
         applicationId "com.gigaworks.tech.calculator"
         minSdkVersion 24
         compileSdk 37
-        targetSdkVersion 36
+        targetSdkVersion 37
         versionCode versionProperties['VERSION_CODE'].toInteger()
         versionName "4.1.0"
         buildConfigField "java.util.Date", "buildTime", "new java.util.Date(" + System.currentTimeMillis() + "L)"
