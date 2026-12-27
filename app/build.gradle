@@ -43,7 +43,7 @@ android {
         applicationId "com.gigaworks.tech.calculator"
         minSdkVersion 24
         compileSdk 37
-        targetSdkVersion 36
+        targetSdkVersion 37
         versionCode versionProperties['VERSION_CODE'].toInteger()
         versionName "4.1.0"
         buildConfigField "java.util.Date", "buildTime", "new java.util.Date(" + System.currentTimeMillis() + "L)"
@@ -73,7 +73,7 @@ android {
 
 dependencies {
 
-    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.core:core-ktx:1.20.0'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
@@ -97,7 +97,7 @@ dependencies {
     ksp "com.google.dagger:hilt-android-compiler:$hilt_version"
 
     // ktx extensions
-    implementation 'androidx.activity:activity-ktx:1.13.0'
+    implementation 'androidx.activity:activity-ktx:1.13.1'
 
     // viewModel
     def viewModelVersion = "2.11.1"
