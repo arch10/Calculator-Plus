@@ -1,0 +1,9 @@
+TITLE
+Calculator Plus: autocorrect for math
+
+DESCRIPTION
+Calculator Plus fixes small slips while you type: a missed ×, the wrong operator, a bracket you forgot to close.
+
+Tap a calculation to edit it anywhere, pull down for scientific keys, swipe down for your history, and choose your own color in light or dark.
+
+https://play.google.com/store/apps/details?id=com.gigaworks.tech.calculator
