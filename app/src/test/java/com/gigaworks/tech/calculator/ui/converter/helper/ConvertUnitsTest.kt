@@ -11,7 +11,7 @@ import java.math.BigDecimal
 class ConvertUnitsTest {
 
     private fun convert(value: String, from: MeasurementUnit, to: MeasurementUnit) =
-        convert(BigDecimal(value), UnitPair(from, to))
+        convert(BigDecimal(value), from, to)
 
     private fun assertConverts(
         value: String,
@@ -97,7 +97,7 @@ class ConvertUnitsTest {
             category.units.forEach { from ->
                 category.units.forEach { to ->
                     val value = BigDecimal("123.456")
-                    val back = convert(convert(value, UnitPair(from, to)), UnitPair(to, from))
+                    val back = convert(convert(value, from, to), to, from)
                     assertTrue("$from to $to", (back - value).abs() < BigDecimal("1E-20"))
                 }
             }
@@ -131,10 +131,10 @@ class ConvertUnitsTest {
     @Test
     fun `categories start with two of their own units`() {
         UnitCategory.entries.forEach { category ->
-            val (from, to) = category.defaultUnits
-            assertEquals(category, from.category)
-            assertEquals(category, to.category)
-            assertNotEquals(from, to)
+            val (top, bottom) = category.defaultUnits
+            assertEquals(category, top.category)
+            assertEquals(category, bottom.category)
+            assertNotEquals(top, bottom)
         }
     }
 
@@ -146,9 +146,9 @@ class ConvertUnitsTest {
     @Test
     fun `picking the unit of the other side swaps the units`() {
         val units = UnitPair(KILOMETER, MILE)
-        assertEquals(UnitPair(MILE, KILOMETER), units.withFrom(MILE))
-        assertEquals(UnitPair(MILE, KILOMETER), units.withTo(KILOMETER))
-        assertEquals(UnitPair(METER, MILE), units.withFrom(METER))
-        assertEquals(UnitPair(KILOMETER, FOOT), units.withTo(FOOT))
+        assertEquals(UnitPair(MILE, KILOMETER), units.with(Side.TOP, MILE))
+        assertEquals(UnitPair(MILE, KILOMETER), units.with(Side.BOTTOM, KILOMETER))
+        assertEquals(UnitPair(METER, MILE), units.with(Side.TOP, METER))
+        assertEquals(UnitPair(KILOMETER, FOOT), units.with(Side.BOTTOM, FOOT))
     }
 }

@@ -12,7 +12,7 @@
         android:id="@+id/appBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
+        android:background="?attr/colorSurface"
         app:elevation="0dp"
         app:liftOnScroll="false">
 
@@ -20,27 +20,37 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            app:contentInsetStartWithNavigation="0dp"
             app:navigationContentDescription="@string/navigate_up"
-            app:navigationIcon="@drawable/arrow_left"
-            app:title="@string/title_activity_converter" />
+            app:navigationIcon="@drawable/arrow_left">
 
-        <HorizontalScrollView
-            android:id="@+id/categoryScroll"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/space_l"
-            android:scrollbars="none">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/categories"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/category"
+                style="@style/Widget.CalculatorPlus.ConverterPicker"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true" />
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.ConverterCategory"
+                android:textColor="?attr/colorOnSurface"
+                app:iconTint="?attr/colorOnSurface"
+                tools:text="@string/category_length" />
 
-        </HorizontalScrollView>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sign"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="64dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="@dimen/space_l"
+                android:contentDescription="@string/change_sign"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="±"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.ConverterCategory"
+                android:visibility="gone"
+                tools:ignore="HardcodedText"
+                tools:visibility="visible" />
+
+        </com.google.android.material.appbar.MaterialToolbar>
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -52,8 +62,8 @@
         android:orientation="horizontal">
 
         <include
-            android:id="@+id/display"
-            layout="@layout/converter_display"
+            android:id="@+id/cards"
+            layout="@layout/converter_cards"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1" />

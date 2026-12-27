@@ -21,4 +21,8 @@
     <dimen name="swipe_settle_distance">48dp</dimen>
     <!-- Kept free below the message of an empty history for the calculation on the display -->
     <dimen name="current_row_space">136dp</dimen>
+    <dimen name="converter_value_max">54sp</dimen>
+    <dimen name="converter_card_radius">32dp</dimen>
+    <!-- Kept free at the end of both cards for the swap button between them -->
+    <dimen name="converter_swap_space">72dp</dimen>
 </resources>

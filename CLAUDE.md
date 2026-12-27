@@ -130,7 +130,7 @@ All preference keys are `const val` in `AppPreference.companion`. The SharedPref
 | `MEMORY` | `""` | Stored memory value |
 | `EXPRESSION` | `""` | Saved expression across sessions |
 | `CONVERTER_CATEGORY` | `LENGTH` | Last category of the unit converter |
-| `CONVERTER_FROM_UNIT`, `CONVERTER_TO_UNIT` | `defaultUnits` | Last units of a category; the key ends with the category's name |
+| `CONVERTER_TOP_UNIT`, `CONVERTER_BOTTOM_UNIT` | `defaultUnits` | Last units of a category; the key ends with the category's name |
 | `APP_THEME` | `SYSTEM_DEFAULT` | Light / Dark / System |
 | `ACCENT_THEME` | `BLUE` | Accent color scheme |
 | `HISTORY_AUTO_DELETE` | — | History retention policy |
@@ -204,7 +204,10 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 
 ### Unit converter
 
-- `ConverterActivity` opens from the toolbar of the calculator and has its own keypad (`converter_pad.xml`). `ConverterPadBinding.applyAccentColors()` colors its keys.
+- `ConverterActivity` opens from the toolbar of the calculator and has its own keypad (`converter_pad.xml`). `ActivityConverterBinding.applyAccentColors()` colors its keys.
+- The two cards (`converter_card.xml`) can both be typed into. `Conversion.edited` is the `Side` that is typed, and the other card shows the result. The edited card is the selected view, and the `converter_card_*` color selectors give it the accent.
+- Tapping the other card makes its result the input. The result is rounded on screen, so `ConverterInput` also keeps the exact value until a digit is typed or deleted. Otherwise the first number would change.
+- The category and unit pickers are bottom sheets, see `OptionSheet.kt`.
 - A new unit needs an entry in `MeasurementUnit` and a string; the picker lists the units in enum order. Factors are the exact definition of the unit, so never enter a rounded one. A unit without a finite factor means that the category needs another base, see the comment on `MeasurementUnit`.
 - The names of `UnitCategory` and `MeasurementUnit` are saved in the preferences, so they can't be renamed.
 - Results follow the Answer Precision and Result Format settings, with two exceptions: below 1 the precision counts significant digits, and Fraction shows decimals.

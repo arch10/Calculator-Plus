@@ -76,7 +76,7 @@ class AppPreference(context: Context) {
         const val CONVERTER_CATEGORY = "app_converter_category"
 
         // Followed by the name of the category, because each one remembers its own units.
-        const val CONVERTER_FROM_UNIT = "app_converter_from_"
-        const val CONVERTER_TO_UNIT = "app_converter_to_"
+        const val CONVERTER_TOP_UNIT = "app_converter_top_"
+        const val CONVERTER_BOTTOM_UNIT = "app_converter_bottom_"
     }
 }

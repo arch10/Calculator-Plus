@@ -99,8 +99,8 @@
     <!-- Unit converter -->
     <string name="title_activity_converter">Einheitenumrechner</string>
     <string name="navigate_up">Zurück</string>
-    <string name="convert_from">Umrechnen von</string>
-    <string name="convert_to">Umrechnen in</string>
+    <string name="choose_unit">Einheit wählen</string>
+    <string name="choose_category">Kategorie wählen</string>
     <string name="swap_units">Einheiten tauschen</string>
     <string name="change_sign">Vorzeichen wechseln</string>
     <string name="category_length">Länge</string>

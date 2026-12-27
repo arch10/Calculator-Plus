@@ -99,8 +99,8 @@
     <!-- Unit converter -->
     <string name="title_activity_converter">Convertisseur d’unités</string>
     <string name="navigate_up">Retour</string>
-    <string name="convert_from">Convertir de</string>
-    <string name="convert_to">Convertir en</string>
+    <string name="choose_unit">Choisir une unité</string>
+    <string name="choose_category">Choisir une catégorie</string>
     <string name="swap_units">Inverser les unités</string>
     <string name="change_sign">Changer de signe</string>
     <string name="category_length">Longueur</string>

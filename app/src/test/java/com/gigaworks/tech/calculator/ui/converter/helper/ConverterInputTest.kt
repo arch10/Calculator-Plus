@@ -76,4 +76,21 @@ class ConverterInputTest {
         assertEquals("12,34,567", ConverterInput("1234567").toDisplayed(indian))
         assertEquals("1.234.567,50", ConverterInput("1234567.50").toDisplayed(german))
     }
+
+    @Test
+    fun `converted number keeps its exact value until it is edited`() {
+        val exact = "0.00422675".toBigDecimal()
+        val converted = ConverterInput("0.0042", exact = exact)
+        assertEquals(exact, converted.value)
+        assertEquals(exact.negate(), converted.toggleSign().value)
+        assertEquals(exact, converted.toggleSign().toggleSign().value)
+        assertEquals("0.004".toBigDecimal(), converted.delete().value)
+        assertEquals("7".toBigDecimal(), converted.type('7').value)
+    }
+
+    @Test
+    fun `deleting a number with an exponent clears it`() {
+        assertEquals("0", ConverterInput("1E-12").delete().text)
+        assertEquals("0", ConverterInput("6.5E17").delete().text)
+    }
 }

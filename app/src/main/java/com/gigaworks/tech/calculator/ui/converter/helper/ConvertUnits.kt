@@ -9,8 +9,7 @@ import java.math.RoundingMode
 private const val MAX_SIGNIFICANT_DIGITS = 15
 private const val MIN_PLAIN_EXPONENT = -9
 
-fun convert(value: BigDecimal, units: UnitPair): BigDecimal {
-    val (from, to) = units
+fun convert(value: BigDecimal, from: MeasurementUnit, to: MeasurementUnit): BigDecimal {
     return ((value + from.offset) * from.factor)
         .divide(to.factor, MathContext.DECIMAL128) - to.offset
 }

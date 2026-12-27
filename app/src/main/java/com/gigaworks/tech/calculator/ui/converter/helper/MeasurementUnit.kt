@@ -126,12 +126,25 @@ enum class MeasurementUnit(
     val offset = BigDecimal(offset)
 }
 
-data class UnitPair(val from: MeasurementUnit, val to: MeasurementUnit) {
+/** The two cards of the converter. */
+enum class Side {
+    TOP,
+    BOTTOM;
 
-    fun swapped() = UnitPair(from = to, to = from)
+    val other: Side
+        get() = if (this == TOP) BOTTOM else TOP
+}
+
+data class UnitPair(val top: MeasurementUnit, val bottom: MeasurementUnit) {
+
+    operator fun get(side: Side) = if (side == Side.TOP) top else bottom
+
+    fun swapped() = UnitPair(top = bottom, bottom = top)
 
     /** Picking the unit of the other side swaps the two, so that they always differ. */
-    fun withFrom(unit: MeasurementUnit) = if (unit == to) swapped() else copy(from = unit)
-
-    fun withTo(unit: MeasurementUnit) = if (unit == from) swapped() else copy(to = unit)
+    fun with(side: Side, unit: MeasurementUnit): UnitPair = when {
+        unit == get(side.other) -> swapped()
+        side == Side.TOP -> copy(top = unit)
+        else -> copy(bottom = unit)
+    }
 }

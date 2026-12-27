@@ -113,8 +113,8 @@
     <!-- Unit converter -->
     <string name="title_activity_converter">Unit Converter</string>
     <string name="navigate_up">Back</string>
-    <string name="convert_from">Convert from</string>
-    <string name="convert_to">Convert to</string>
+    <string name="choose_unit">Choose a unit</string>
+    <string name="choose_category">Choose a category</string>
     <string name="swap_units">Swap units</string>
     <string name="change_sign">Change sign</string>
     <string name="category_length">Length</string>
