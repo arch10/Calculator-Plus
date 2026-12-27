@@ -5,6 +5,14 @@
 ### Android 17 (API 37) Support
 - **targetSdk 36 → 37**: no code changes were needed. The app doesn't lock its orientation or size, which Android 17 no longer allows on large screens, and neither the app nor its libraries use the reflection on `MessageQueue` that Android 17 breaks
 
+### Dependencies
+- `androidx.core:core-ktx` 1.19.1 → 1.20.0
+- `androidx.activity:activity-ktx` 1.13.0 → 1.13.1
+- `play-services-ads` 25.5.0 → 25.6.0
+- `google-services` plugin 4.5.0 → 4.6.0
+- `firebase-crashlytics-gradle` 3.0.7 → 3.0.8
+- KSP 2.3.8 → 2.3.16
+
 ---
 
 ## v4.1.0

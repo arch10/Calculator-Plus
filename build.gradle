@@ -10,8 +10,8 @@ buildscript {
         // AGP 9's built-in Kotlin defaults to its bundled KGP (2.2.x); pin it here to override.
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.3.21'
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hilt_version"
-        classpath 'com.google.gms:google-services:4.5.0'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.7'
+        classpath 'com.google.gms:google-services:4.6.0'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
         classpath 'com.google.firebase:perf-plugin:2.0.2'
 
         // NOTE: Do not place your application dependencies here; they belong
@@ -20,7 +20,7 @@ buildscript {
 }
 
 plugins {
-    id 'com.google.devtools.ksp' version '2.3.8' apply false
+    id 'com.google.devtools.ksp' version '2.3.16' apply false
 }
 
 allprojects {

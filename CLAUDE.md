@@ -12,7 +12,7 @@
 |---|---|
 | Gradle | 9.4.1 |
 | Kotlin | 2.3.21 |
-| KSP | 2.3.8 |
+| KSP | 2.3.16 |
 | AGP | 9.2.1 |
 | Java compatibility | VERSION_17 |
 
