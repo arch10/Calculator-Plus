@@ -10,11 +10,15 @@
 - **Freeze on pasted text**: Android's regex engine tried every way to split a long number before it rejected text such as `1111111111111111&`. `SUPPORTED_EXPRESSION` in `PastedExpression.kt` now uses a possessive quantifier
 - **Keys stayed square after a hold and swipe**: a key that was held until it looked pressed kept that shape when the press turned into a drag of the scientific pad, because a background with a fixed shape never hears of the release. `KeypadLayout` now releases the key before it swaps the shape
 - **Copy was missing for long results with a decimal comma**: `DisplayMenu` checked the text on screen instead of the internal number, so a result with two or more separators, such as `1.234.567`, was not recognized as a number
+- **Crash in Google's ads SDK**: `HsdpShimActivity`, which shows the Play Store page of an advertised app, threw `targetPackageName is null` when it started without its intent extras. `hsdp` 2.2.0, a dependency of `play-services-ads` 25.6.0, closes the activity instead
 
 ### UI
 - **Redrawn app icon**: new launcher, round and Play Store icons, with a matching splash screen animation and About icon. The adaptive icon's layers are vector drawables instead of PNGs
 - **Digit Grouping setting**: "Number Separator" is renamed, and its options show an example instead of "International" and "Indian". The examples follow the decimal separator, and those of the Decimal Separator setting follow the grouping
 - The setting's title was mistranslated in German, French, Spanish and Portuguese, and its options were always in English. Both are fixed
+
+### Dependencies
+- `play-services-ads` 25.5.0 → 25.6.0
 
 ---
 
