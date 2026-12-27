@@ -45,6 +45,7 @@ ui/           → Activities, Fragments, ViewModels, custom Views
 ├── base/     → BaseActivity<B: ViewBinding>, BaseFragment<B: ViewBinding>
 ├── main/     → MainActivity, MainViewModel, helper functions
 ├── history/  → HistoryFragment (shown inside MainActivity), HistoryViewModel, HistoryAdapter
+├── converter/ → ConverterActivity, ConverterViewModel, units and conversion helpers
 ├── settings/ → SettingsActivity, SettingsViewModel, SettingsHelper
 └── about/    → AboutActivity, fragments for About/Changelog/OpenSource
 
@@ -83,6 +84,8 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/HistoryTransition.kt` | Turns the display into a history row and back |
 | `app/src/main/java/.../ui/main/MorphingText.kt` | Moves the display's texts into the lines of that row |
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
+| `app/src/main/java/.../ui/converter/helper/MeasurementUnit.kt` | Every unit of the converter, with its category and exact factor |
+| `app/src/main/java/.../ui/converter/helper/ConvertUnits.kt` | Converts between two units and formats the result |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../util/NumberStyle.kt` | Groups digits and converts between internal and displayed numbers |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
@@ -126,6 +129,8 @@ All preference keys are `const val` in `AppPreference.companion`. The SharedPref
 | `DEFAULT_KEYPAD` | `BASIC` | Whether the scientific pad starts expanded |
 | `MEMORY` | `""` | Stored memory value |
 | `EXPRESSION` | `""` | Saved expression across sessions |
+| `CONVERTER_CATEGORY` | `LENGTH` | Last category of the unit converter |
+| `CONVERTER_FROM_UNIT`, `CONVERTER_TO_UNIT` | `defaultUnits` | Last units of a category; the key ends with the category's name |
 | `APP_THEME` | `SYSTEM_DEFAULT` | Light / Dark / System |
 | `ACCENT_THEME` | `BLUE` | Accent color scheme |
 | `HISTORY_AUTO_DELETE` | — | History retention policy |
@@ -197,6 +202,13 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 - The newest entry is at the bottom (`reverseLayout`), so a swipe up right after opening closes the history. The adapter's position 0 is therefore the bottom row, which is the current calculation if there is one.
 - The fragment lives as long as `MainActivity`. Anything that should only run while the history is on screen, such as ads, belongs in `onOpened()` / `onClosed()`, not in the fragment lifecycle.
 
+### Unit converter
+
+- `ConverterActivity` opens from the toolbar of the calculator and has its own keypad (`converter_pad.xml`). `ConverterPadBinding.applyAccentColors()` colors its keys.
+- A new unit needs an entry in `MeasurementUnit` and a string; the picker lists the units in enum order. Factors are the exact definition of the unit, so never enter a rounded one. A unit without a finite factor means that the category needs another base, see the comment on `MeasurementUnit`.
+- The names of `UnitCategory` and `MeasurementUnit` are saved in the preferences, so they can't be renamed.
+- Results follow the Answer Precision and Result Format settings, with two exceptions: below 1 the precision counts significant digits, and Fraction shows decimals.
+
 ---
 
 ## Testing
@@ -216,6 +228,8 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `PastedExpressionTest.kt` | Accepted and rejected clipboard text |
 
 `ui/history/HistoryRowsTest.kt` covers grouping the history by day, and `ui/main/HistoryPullDownTest.kt` when a swipe opens or closes it.
+
+`ui/converter/helper/ConvertUnitsTest.kt` covers the units, conversions and result formatting of the converter, and `ConverterInputTest.kt` typing into it.
 
 `util/NumberStyleTest.kt` covers how numbers look with every pair of separators, and reading them back.
 

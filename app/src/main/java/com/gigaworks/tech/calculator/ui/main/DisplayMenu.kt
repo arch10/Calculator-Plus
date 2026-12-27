@@ -17,7 +17,7 @@ internal fun ResultPadBinding.setupCopyAndPaste(
 ) {
     expression.setOnLongClickListener {
         val text = getExpression()
-        showMenu(
+        showCopyAndPasteMenu(
             anchor = it,
             onCopy = { onCopy(text) }.takeIf { text.isNotEmpty() },
             onPaste = onPaste.takeIf { root.context.hasTextToPaste() }
@@ -25,11 +25,11 @@ internal fun ResultPadBinding.setupCopyAndPaste(
     }
     result.setOnLongClickListener {
         val text = getResult()
-        showMenu(anchor = it, onCopy = { onCopy(text) }.takeIf { isResult(text) })
+        showCopyAndPasteMenu(anchor = it, onCopy = { onCopy(text) }.takeIf { isResult(text) })
     }
 }
 
-private fun showMenu(
+internal fun showCopyAndPasteMenu(
     anchor: View,
     onCopy: (() -> Unit)? = null,
     onPaste: (() -> Unit)? = null

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### New Features
+- **Unit converter**: converts length, weight, temperature, area, volume, speed and data (`ConverterActivity`), and opens from the calculator's toolbar. It works offline and uses exact factors with `BigDecimal` (`MeasurementUnit.kt`, `ConvertUnits.kt`). It remembers the last category and the units of each one, and follows the digit grouping, decimal separator, answer precision and result format settings. Long-press a value to copy it
+
 ### Android 17 (API 37) Support
 - **targetSdk 36 → 37**: no code changes were needed. The app doesn't lock its orientation or size, which Android 17 no longer allows on large screens, and neither the app nor its libraries use the reflection on `MessageQueue` that Android 17 breaks
 

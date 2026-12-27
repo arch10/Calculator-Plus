@@ -73,5 +73,10 @@ class AppPreference(context: Context) {
         const val CLEAR_ON_START = "app_clear_on_start"
         const val DEFAULT_KEYPAD = "app_default_keypad"
         const val HAPTIC_FEEDBACK = "app_haptic_feedback"
+        const val CONVERTER_CATEGORY = "app_converter_category"
+
+        // Followed by the name of the category, because each one remembers its own units.
+        const val CONVERTER_FROM_UNIT = "app_converter_from_"
+        const val CONVERTER_TO_UNIT = "app_converter_to_"
     }
 }

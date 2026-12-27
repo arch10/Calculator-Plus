@@ -241,6 +241,29 @@
         <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.AccentPreview.Key</item>
     </style>
 
+    <!-- Unit converter -->
+    <style name="Widget.CalculatorPlus.UnitButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">@dimen/space_m</item>
+        <item name="android:paddingEnd">@dimen/space_m</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.Subtitle1</item>
+        <item name="iconGravity">textEnd</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ConverterValue" parent="android:Widget.TextView">
+        <item name="android:gravity">center_vertical|end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">@dimen/space_m</item>
+        <item name="android:paddingEnd">@dimen/space_m</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.ConverterValue</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">16sp</item>
+        <item name="autoSizeMaxTextSize">40sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
+    </style>
+
     <!-- Toolbars -->
     <style name="Widget.CalculatorPlus.Toolbar.Main" parent="Widget.Material3.Toolbar">
         <item name="materialThemeOverlay">@style/ThemeOverlay.CalculatorPlus.Toolbar.Main</item>
@@ -397,6 +420,11 @@
         <item name="fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textSize">@dimen/key_scientific_text_size</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.ConverterValue" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.ToolbarAction" parent="TextAppearance.Material3.LabelLarge">

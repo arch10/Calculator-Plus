@@ -35,6 +35,7 @@ import com.gigaworks.tech.calculator.databinding.ActivityMainBinding
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
+import com.gigaworks.tech.calculator.ui.converter.ConverterActivity
 import com.gigaworks.tech.calculator.ui.history.CurrentCalculation
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
@@ -56,6 +57,7 @@ import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CHANGE_ANGLE
 import com.gigaworks.tech.calculator.util.CLICK_ABOUT
 import com.gigaworks.tech.calculator.util.CLICK_CLEAR
+import com.gigaworks.tech.calculator.util.CLICK_CONVERTER
 import com.gigaworks.tech.calculator.util.CLICK_HISTORY
 import com.gigaworks.tech.calculator.util.CLICK_MEMORY
 import com.gigaworks.tech.calculator.util.CLICK_PRIVACY_SETTINGS
@@ -555,6 +557,11 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             R.id.settings -> {
                 logEvent(CLICK_SETTINGS)
                 startActivity(Intent(this, SettingsActivity::class.java))
+            }
+
+            R.id.converter -> {
+                logEvent(CLICK_CONVERTER)
+                startActivity(Intent(this, ConverterActivity::class.java))
             }
 
             R.id.history -> {

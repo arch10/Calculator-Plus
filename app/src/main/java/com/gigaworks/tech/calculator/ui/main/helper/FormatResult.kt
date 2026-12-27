@@ -52,7 +52,7 @@ fun isValue(expression: String): Boolean {
     return text.isNumber() || FRACTION_EXPRESSION.matches(text)
 }
 
-private fun formatWithExponent(value: BigDecimal, precision: Int, step: Int): String {
+internal fun formatWithExponent(value: BigDecimal, precision: Int, step: Int): String {
     if (value.signum() == 0) return "0"
     var exponent = Math.floorDiv(value.precision() - value.scale() - 1, step) * step
     var mantissa = value.movePointLeft(exponent).setScale(precision, RoundingMode.HALF_UP)
