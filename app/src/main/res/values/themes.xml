@@ -241,6 +241,55 @@
         <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.AccentPreview.Key</item>
     </style>
 
+    <!-- Unit converter. The card that is being edited is selected, which gives it the accent. -->
+    <style name="Widget.CalculatorPlus.ConverterCard" parent="Widget.CalculatorPlus.ListGroup">
+        <item name="cardBackgroundColor">@color/converter_card_container</item>
+        <item name="cardCornerRadius">@dimen/converter_card_radius</item>
+        <item name="rippleColor">@color/key_ripple</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ConverterPicker" parent="Widget.Material3.Button.TextButton">
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">@dimen/space_m</item>
+        <item name="android:paddingEnd">@dimen/space_m</item>
+        <item name="iconGravity">textEnd</item>
+        <item name="iconPadding">0dp</item>
+        <item name="icon">@drawable/dropdown</item>
+        <item name="rippleColor">@color/key_ripple</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ConverterSwap" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="cornerRadius">30dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="strokeColor">?attr/colorSurface</item>
+        <item name="strokeWidth">4dp</item>
+    </style>
+
+    <style name="Widget.CalculatorPlus.ConverterValue" parent="android:Widget.TextView">
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">@dimen/space_m</item>
+        <item name="android:textAppearance">@style/TextAppearance.CalculatorPlus.ConverterValue</item>
+        <item name="android:textColor">@color/converter_card_content</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">16sp</item>
+        <item name="autoSizeMaxTextSize">@dimen/converter_value_max</item>
+        <item name="autoSizeStepGranularity">1sp</item>
+    </style>
+
     <!-- Toolbars -->
     <style name="Widget.CalculatorPlus.Toolbar.Main" parent="Widget.Material3.Toolbar">
         <item name="materialThemeOverlay">@style/ThemeOverlay.CalculatorPlus.Toolbar.Main</item>
@@ -397,6 +446,16 @@
         <item name="fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:fontFamily">@font/google_sans_flex_medium</item>
         <item name="android:textSize">@dimen/key_scientific_text_size</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.ConverterCategory" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
+    </style>
+
+    <style name="TextAppearance.CalculatorPlus.ConverterValue" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/google_sans_flex_medium</item>
+        <item name="android:fontFamily">@font/google_sans_flex_medium</item>
     </style>
 
     <style name="TextAppearance.CalculatorPlus.ToolbarAction" parent="TextAppearance.Material3.LabelLarge">

@@ -3,7 +3,7 @@
 This document outlines planned features and potential improvements for **Calculator Plus**.
 
 ## 1. New Features
-- [ ] **Unit Converter:** Support for Length, Weight, Temperature, Speed, Area, and Volume.
+- [x] **Unit Converter:** Length, Weight, Temperature, Speed, Area, Volume, and Data.
 - [ ] **Currency Converter:** Real-time conversion using an external API.
 - [ ] **Floating Calculator:** Overlay mode to use the calculator on top of other applications.
 - [ ] **Date Calculator:** Calculate duration between dates or add/subtract time from a date.

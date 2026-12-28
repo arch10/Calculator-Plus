@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/converter"
+        android:title="@string/title_activity_converter"
+        android:icon="@drawable/converter"
+        app:showAsAction="always" />
+    <item
         android:id="@+id/history"
         android:title="@string/title_activity_history"
         android:icon="@drawable/history"

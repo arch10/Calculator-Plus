@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical"
+    tools:context=".ui.converter.ConverterActivity">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:contentInsetStartWithNavigation="0dp"
+            app:navigationContentDescription="@string/navigate_up"
+            app:navigationIcon="@drawable/arrow_left">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/category"
+                style="@style/Widget.CalculatorPlus.ConverterPicker"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.ConverterCategory"
+                android:textColor="?attr/colorOnSurface"
+                app:iconTint="?attr/colorOnSurface"
+                tools:text="@string/category_length" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sign"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="64dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="@dimen/space_l"
+                android:contentDescription="@string/change_sign"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="±"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.ConverterCategory"
+                android:visibility="gone"
+                tools:ignore="HardcodedText"
+                tools:visibility="visible" />
+
+        </com.google.android.material.appbar.MaterialToolbar>
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <include
+        android:id="@+id/cards"
+        layout="@layout/converter_cards"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="5" />
+
+    <include
+        android:id="@+id/pad"
+        layout="@layout/converter_pad"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="6" />
+
+</LinearLayout>

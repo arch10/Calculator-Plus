@@ -33,6 +33,12 @@ const val SWIPE_HISTORY = "swipe_history"
 //close history by swiping it up
 const val SWIPE_HISTORY_CLOSE = "swipe_history_close"
 
+//click unit converter
+const val CLICK_CONVERTER = "click_converter"
+
+//change the category in the unit converter
+const val CHANGE_CONVERTER_CATEGORY = "change_converter_category"
+
 //click tutorial
 const val CLICK_TUTORIAL = "click_tutorial"
 

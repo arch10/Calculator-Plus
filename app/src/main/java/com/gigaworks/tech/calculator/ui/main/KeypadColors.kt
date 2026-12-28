@@ -2,6 +2,7 @@ package com.gigaworks.tech.calculator.ui.main
 
 import android.content.res.ColorStateList
 import androidx.annotation.AttrRes
+import com.gigaworks.tech.calculator.databinding.ActivityConverterBinding
 import com.gigaworks.tech.calculator.databinding.NumPadBinding
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
@@ -23,13 +24,21 @@ internal fun NumPadBinding.applyAccentColors() {
             content = com.google.android.material.R.attr.colorOnPrimaryContainer
         )
     }
-    listOf(percent, openBracket, closeBracket, delete).forEach {
-        it.setKeyColors(
-            container = com.google.android.material.R.attr.colorSecondaryContainer,
-            content = com.google.android.material.R.attr.colorOnSecondaryContainer
-        )
-    }
+    listOf(percent, openBracket, closeBracket, delete).forEach { it.setFunctionColors() }
 }
+
+internal fun ActivityConverterBinding.applyAccentColors() {
+    cards.swap.setKeyColors(
+        container = androidx.appcompat.R.attr.colorPrimary,
+        content = com.google.android.material.R.attr.colorOnPrimary
+    )
+    listOf(pad.delete, sign).forEach { it.setFunctionColors() }
+}
+
+private fun MaterialButton.setFunctionColors() = setKeyColors(
+    container = com.google.android.material.R.attr.colorSecondaryContainer,
+    content = com.google.android.material.R.attr.colorOnSecondaryContainer
+)
 
 private fun MaterialButton.setKeyColors(@AttrRes container: Int, @AttrRes content: Int) {
     val contentColor = ColorStateList.valueOf(MaterialColors.getColor(this, content))
