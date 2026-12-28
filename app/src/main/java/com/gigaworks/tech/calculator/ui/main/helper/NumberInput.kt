@@ -1,4 +1,4 @@
-package com.gigaworks.tech.calculator.ui.converter.helper
+package com.gigaworks.tech.calculator.ui.main.helper
 
 import com.gigaworks.tech.calculator.util.NumberStyle
 import java.math.BigDecimal
@@ -6,12 +6,12 @@ import java.math.BigDecimal
 private const val MAX_DIGITS = 15
 
 /**
- * The number typed into the converter, in the app's internal form without grouping. It is never
+ * A number that is being typed into a field, in the app's internal form without grouping. It is never
  * empty, but can end with a decimal point. If [isReplacedByTyping], the next key starts a new
  * number, like after "=" in the calculator. A number that was converted before also has its [exact]
  * value, because [text] is rounded.
  */
-data class ConverterInput(
+data class NumberInput(
     val text: String,
     val isReplacedByTyping: Boolean = true,
     private val exact: BigDecimal? = null
@@ -22,7 +22,8 @@ data class ConverterInput(
 
     private val sign get() = if (text.startsWith('-')) "-" else ""
 
-    fun type(key: Char): ConverterInput {
+    /** Ignores a [key] that would make the number larger than [max]. */
+    fun type(key: Char, max: BigDecimal? = null): NumberInput {
         val current = if (isReplacedByTyping) sign + "0" else text
         val typed = when {
             key == '.' -> if ('.' in current) current else "$current."
@@ -30,10 +31,11 @@ data class ConverterInput(
             current.count(Char::isDigit) >= MAX_DIGITS -> current
             else -> current + key
         }
-        return ConverterInput(typed, isReplacedByTyping = false)
+        if (max != null && typed.toBigDecimal() > max) return this
+        return NumberInput(typed, isReplacedByTyping = false)
     }
 
-    fun delete(): ConverterInput {
+    fun delete(): NumberInput {
         val rest = text.dropLast(1)
         val shortened = when {
             // Without its last digit, "1E-12" would be a much larger number or none at all.
@@ -42,11 +44,11 @@ data class ConverterInput(
             rest == "-" -> "-0"
             else -> rest
         }
-        return ConverterInput(shortened, isReplacedByTyping = false)
+        return NumberInput(shortened, isReplacedByTyping = false)
     }
 
     /** The sign can come before the digits, so that "±" and "5" give -5. */
-    fun toggleSign(): ConverterInput {
+    fun toggleSign(): NumberInput {
         return if (sign.isEmpty()) copy(text = "-$text", exact = exact?.negate()) else withoutSign()
     }
 

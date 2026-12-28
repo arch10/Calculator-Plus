@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.CalculatorPlus.ConverterCard"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_marginVertical="@dimen/key_inset"
+    android:layout_weight="1"
+    app:cardCornerRadius="@dimen/list_group_radius">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp">
+
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
+            android:textColor="@color/converter_card_content"
+            tools:text="@string/field_loan_term" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/unit"
+            style="@style/Widget.CalculatorPlus.ConverterPicker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_m"
+            android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
+            android:textColor="@color/converter_card_content"
+            app:iconTint="@color/converter_card_content"
+            tools:text="@string/term_years" />
+
+        <TextView
+            android:id="@+id/value"
+            style="@style/Widget.CalculatorPlus.ToolValue"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/space_l"
+            android:layout_weight="1"
+            android:gravity="center_vertical|end"
+            android:textColor="@color/converter_card_content"
+            tools:text="25,000" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

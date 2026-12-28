@@ -4,13 +4,10 @@ import android.app.Dialog
 import android.os.Bundle
 import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
-import android.view.View
 import androidx.activity.viewModels
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.ActivityConverterBinding
 import com.gigaworks.tech.calculator.databinding.ConverterCardBinding
@@ -21,10 +18,14 @@ import com.gigaworks.tech.calculator.ui.converter.viewmodel.Conversion
 import com.gigaworks.tech.calculator.ui.converter.viewmodel.ConverterViewModel
 import com.gigaworks.tech.calculator.ui.main.applyAccentColors
 import com.gigaworks.tech.calculator.ui.main.showCopyAndPasteMenu
+import com.gigaworks.tech.calculator.ui.view.Option
+import com.gigaworks.tech.calculator.ui.view.applyScreenInsets
+import com.gigaworks.tech.calculator.ui.view.onPress
+import com.gigaworks.tech.calculator.ui.view.setup
+import com.gigaworks.tech.calculator.ui.view.showOptionSheet
 import com.gigaworks.tech.calculator.util.CHANGE_CONVERTER_CATEGORY
 import com.gigaworks.tech.calculator.util.COPY_CALCULATION
 import com.gigaworks.tech.calculator.util.copyCalculation
-import com.gigaworks.tech.calculator.util.performAppHapticFeedback
 import com.gigaworks.tech.calculator.util.visible
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -39,7 +40,7 @@ class ConverterActivity : BaseActivity<ActivityConverterBinding>() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setupInsets()
+        applyScreenInsets(binding.root, binding.appBar)
         binding.applyAccentColors()
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.category.setOnClickListener { showCategories() }
@@ -51,18 +52,6 @@ class ConverterActivity : BaseActivity<ActivityConverterBinding>() {
     override fun onDestroy() {
         sheet?.dismiss()
         super.onDestroy()
-    }
-
-    // In landscape, the navigation bar and the camera cutout can be next to the content.
-    private fun setupInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, windowInsets ->
-            val insets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            root.setPadding(insets.left, 0, insets.right, insets.bottom)
-            binding.appBar.updatePadding(top = insets.top)
-            WindowInsetsCompat.CONSUMED
-        }
     }
 
     private fun showCategories() {
@@ -96,26 +85,16 @@ class ConverterActivity : BaseActivity<ActivityConverterBinding>() {
     }
 
     private fun setupKeys() {
-        with(binding.pad) {
-            decimal.text = viewModel.numberStyle.toDisplayed(".")
-            decimal.onPress { viewModel.type('.') }
-            listOf(zero, one, two, three, four, five, six, seven, eight, nine)
-                .forEachIndexed { digit, key -> key.onPress { viewModel.type('0' + digit) } }
-            delete.onPress(viewModel::delete)
-            delete.setOnLongClickListener {
-                viewModel.clear()
-                true
-            }
-        }
-        binding.sign.onPress(viewModel::toggleSign)
-        binding.cards.swap.onPress(viewModel::swapUnits)
-    }
-
-    private fun View.onPress(action: () -> Unit) {
-        setOnClickListener {
-            performAppHapticFeedback(viewModel.hapticFeedback)
-            action()
-        }
+        val haptics = viewModel.hapticFeedback
+        binding.pad.setup(
+            viewModel.numberStyle,
+            haptics,
+            onType = viewModel::type,
+            onDelete = viewModel::delete,
+            onClear = viewModel::clear
+        )
+        binding.sign.onPress(haptics, viewModel::toggleSign)
+        binding.cards.swap.onPress(haptics, viewModel::swapUnits)
     }
 
     private fun showConversion(conversion: Conversion) {

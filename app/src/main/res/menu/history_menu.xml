@@ -2,8 +2,19 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/history_trash"
-        app:showAsAction="always"
+        android:id="@+id/history_search"
+        android:icon="@drawable/search"
+        android:title="@string/search_history"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/history_search_clear"
+        android:icon="@drawable/close"
         android:title="@string/clear"
-        android:icon="@drawable/trash" />
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/history_trash"
+        android:icon="@drawable/trash"
+        android:title="@string/clear"
+        app:showAsAction="always" />
 </menu>

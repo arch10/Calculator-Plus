@@ -1,4 +1,4 @@
-package com.gigaworks.tech.calculator.ui.converter.helper
+package com.gigaworks.tech.calculator.ui.main.helper
 
 import com.gigaworks.tech.calculator.util.DecimalSeparator
 import com.gigaworks.tech.calculator.util.NumberSeparator
@@ -6,11 +6,11 @@ import com.gigaworks.tech.calculator.util.NumberStyle
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ConverterInputTest {
+class NumberInputTest {
 
     /** Types [keys] into a new converter, where "<" deletes and "~" changes the sign. */
     private fun type(keys: String, start: String = "1") =
-        keys.fold(ConverterInput(start)) { input, key ->
+        keys.fold(NumberInput(start)) { input, key ->
             when (key) {
                 '<' -> input.delete()
                 '~' -> input.toggleSign()
@@ -63,24 +63,24 @@ class ConverterInputTest {
 
     @Test
     fun `value is read while it is being typed`() {
-        listOf("1.", "0.", "-0", "-0.", "-0.0").forEach { ConverterInput(it).value }
-        assertEquals("1.5".toBigDecimal(), ConverterInput("1.5").value)
+        listOf("1.", "0.", "-0", "-0.", "-0.0").forEach { NumberInput(it).value }
+        assertEquals("1.5".toBigDecimal(), NumberInput("1.5").value)
     }
 
     @Test
     fun `digits are grouped while a fraction is being typed`() {
         val indian = NumberStyle(NumberSeparator.INDIAN)
         val german = NumberStyle(NumberSeparator.INTERNATIONAL, DecimalSeparator.COMMA)
-        assertEquals("1,234.", ConverterInput("1234.").toDisplayed(NumberStyle()))
-        assertEquals("-1,234.5678", ConverterInput("-1234.5678").toDisplayed(NumberStyle()))
-        assertEquals("12,34,567", ConverterInput("1234567").toDisplayed(indian))
-        assertEquals("1.234.567,50", ConverterInput("1234567.50").toDisplayed(german))
+        assertEquals("1,234.", NumberInput("1234.").toDisplayed(NumberStyle()))
+        assertEquals("-1,234.5678", NumberInput("-1234.5678").toDisplayed(NumberStyle()))
+        assertEquals("12,34,567", NumberInput("1234567").toDisplayed(indian))
+        assertEquals("1.234.567,50", NumberInput("1234567.50").toDisplayed(german))
     }
 
     @Test
     fun `converted number keeps its exact value until it is edited`() {
         val exact = "0.00422675".toBigDecimal()
-        val converted = ConverterInput("0.0042", exact = exact)
+        val converted = NumberInput("0.0042", exact = exact)
         assertEquals(exact, converted.value)
         assertEquals(exact.negate(), converted.toggleSign().value)
         assertEquals(exact, converted.toggleSign().toggleSign().value)
@@ -90,7 +90,19 @@ class ConverterInputTest {
 
     @Test
     fun `deleting a number with an exponent clears it`() {
-        assertEquals("0", ConverterInput("1E-12").delete().text)
-        assertEquals("0", ConverterInput("6.5E17").delete().text)
+        assertEquals("0", NumberInput("1E-12").delete().text)
+        assertEquals("0", NumberInput("6.5E17").delete().text)
+    }
+
+    @Test
+    fun `ignores keys that exceed the maximum`() {
+        val max = 100.toBigDecimal()
+        fun typePercent(keys: String) =
+            keys.fold(NumberInput("0")) { input, key -> input.type(key, max) }.text
+        assertEquals("100", typePercent("100"))
+        assertEquals("100", typePercent("1000"))
+        assertEquals("10", typePercent("101"))
+        assertEquals("100.0", typePercent("100.05"))
+        assertEquals("99.5", typePercent("99.5"))
     }
 }

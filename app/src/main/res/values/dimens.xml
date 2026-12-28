@@ -25,4 +25,6 @@
     <dimen name="converter_card_radius">32dp</dimen>
     <!-- Kept free at the end of both cards for the swap button between them -->
     <dimen name="converter_swap_space">72dp</dimen>
+    <!-- Grows with the font size -->
+    <dimen name="date_result_height">176sp</dimen>
 </resources>

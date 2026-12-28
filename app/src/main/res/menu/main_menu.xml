@@ -2,9 +2,9 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/converter"
-        android:title="@string/title_activity_converter"
-        android:icon="@drawable/converter"
+        android:id="@+id/tools"
+        android:title="@string/tools"
+        android:icon="@drawable/tools"
         app:showAsAction="always" />
     <item
         android:id="@+id/history"
