@@ -1,6 +1,7 @@
 package com.gigaworks.tech.calculator.ui.history.viewmodel
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.asLiveData
@@ -8,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.gigaworks.tech.calculator.cache.model.toDomain
 import com.gigaworks.tech.calculator.domain.HistoryAdapterItem
 import com.gigaworks.tech.calculator.repository.HistoryRepository
+import com.gigaworks.tech.calculator.ui.history.searchHistory
 import com.gigaworks.tech.calculator.ui.history.toHistoryRows
 import com.gigaworks.tech.calculator.ui.settings.helper.getDays
 import com.gigaworks.tech.calculator.util.AppPreference
@@ -24,27 +26,43 @@ import java.text.DateFormat
 import java.util.*
 import javax.inject.Inject
 
+/** The [rows] that match the [query], or all of them if there is none. */
 data class HistoryList(
     val rows: List<HistoryAdapterItem>,
-    val numberStyle: NumberStyle
-)
+    val numberStyle: NumberStyle,
+    val query: String?
+) {
+    val isSearch: Boolean
+        get() = query != null
+}
 
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val appPreference: AppPreference,
-    private val historyRepository: HistoryRepository
+    private val historyRepository: HistoryRepository,
+    private val savedState: SavedStateHandle
 ) : ViewModel() {
 
     private val refreshes = MutableStateFlow(0)
 
     // Formatting the dates of a long history is too slow for the main thread.
     val historyList: LiveData<HistoryList> =
-        combine(historyRepository.getAllHistory().asFlow(), refreshes) { history, _ ->
-            HistoryList(
-                toHistoryRows(history.map { it.toDomain() }, ::getFormattedDate),
-                getNumberStyle()
-            )
+        combine(
+            historyRepository.getAllHistory().asFlow(),
+            savedState.getStateFlow<String?>(QUERY, null),
+            refreshes
+        ) { entities, query, _ ->
+            val numberStyle = getNumberStyle()
+            val history = searchHistory(entities.map { it.toDomain() }, query.orEmpty(), numberStyle)
+            HistoryList(toHistoryRows(history, ::getFormattedDate), numberStyle, query)
         }.flowOn(Dispatchers.Default).asLiveData()
+
+    /** What is searched for, or null while the search is closed. */
+    var query: String?
+        get() = savedState[QUERY]
+        set(value) {
+            savedState[QUERY] = value
+        }
 
     init {
         deleteExpiredHistory()
@@ -124,6 +142,8 @@ class HistoryViewModel @Inject constructor(
     }
 
     companion object {
+        private const val QUERY = "query"
+
         //milliseconds in 1 day
         private const val MILLI_SECONDS_IN_DAYS = 86_400_000L
     }

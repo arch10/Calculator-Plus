@@ -173,4 +173,55 @@
     <string name="unit_mebibyte">Mebibytes</string>
     <string name="unit_gibibyte">Gibibytes</string>
     <string name="unit_tebibyte">Tebibytes</string>
+
+    <!-- Tools -->
+    <string name="tools">Werkzeuge</string>
+    <string name="tool_split_bill">Rechnung teilen</string>
+    <string name="tool_discount">Rabatt</string>
+    <string name="tool_loan">Kreditrechner</string>
+    <string name="tool_date_difference">Datumsdifferenz</string>
+    <string name="field_bill">Rechnung</string>
+    <string name="field_tip">Trinkgeld</string>
+    <string name="field_people">Personen</string>
+    <string name="field_price">Preis</string>
+    <string name="field_discount">Rabatt</string>
+    <string name="field_loan_amount">Kreditbetrag</string>
+    <string name="field_interest_rate">Zinsen pro Jahr</string>
+    <string name="field_loan_term">Laufzeit</string>
+    <string name="term_years">Jahre</string>
+    <string name="term_months">Monate</string>
+    <string name="result_per_person">Jeder zahlt</string>
+    <string name="result_tip">Trinkgeld</string>
+    <string name="result_total">Gesamt</string>
+    <string name="result_final_price">Endpreis</string>
+    <string name="result_saved">Du sparst</string>
+    <string name="result_monthly_payment">Monatliche Rate</string>
+    <string name="result_total_interest">Zinsen gesamt</string>
+    <string name="result_total_payment">Zahlungen gesamt</string>
+    <string name="start_date">Startdatum</string>
+    <string name="end_date">Enddatum</string>
+    <string name="result_difference">Differenz</string>
+    <string name="result_in_months">In Monaten</string>
+    <string name="result_in_weeks">In Wochen</string>
+    <plurals name="days">
+        <item quantity="one">%s Tag</item>
+        <item quantity="other">%s Tage</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%s Woche</item>
+        <item quantity="other">%s Wochen</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%s Monat</item>
+        <item quantity="other">%s Monate</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%s Jahr</item>
+        <item quantity="other">%s Jahre</item>
+    </plurals>
+
+    <!-- History search -->
+    <string name="search_history">Verlauf durchsuchen</string>
+    <string name="no_search_results">Nichts gefunden</string>
+    <string name="no_search_results_desc">Suche nach einer Zahl oder einem Teil einer Berechnung</string>
 </resources>

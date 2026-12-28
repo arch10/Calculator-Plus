@@ -29,7 +29,7 @@
         <activity
             android:name=".ui.main.MainActivity"
             android:theme="@style/Theme.CalculatorPlus.SplashScreen"
-            android:windowSoftInputMode="stateAlwaysHidden"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -39,6 +39,10 @@
         <activity
             android:name=".ui.converter.ConverterActivity"
             android:label="@string/title_activity_converter" />
+        <activity android:name=".ui.tools.NumberToolActivity" />
+        <activity
+            android:name=".ui.tools.DateDifferenceActivity"
+            android:label="@string/tool_date_difference" />
         <activity android:name=".ui.settings.SettingsActivity" />
         <activity android:name=".ui.about.AboutActivity" />
 

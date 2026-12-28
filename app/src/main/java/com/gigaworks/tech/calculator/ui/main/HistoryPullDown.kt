@@ -114,6 +114,11 @@ class HistoryPullDown(
 
     fun close() = settle(isOpening = false, velocity = 0f)
 
+    /** Ends the search before it closes the history. */
+    fun goBack() {
+        if (fragment?.endSearch() != true) close()
+    }
+
     override fun onStart(owner: LifecycleOwner) {
         if (!isOpen) return
         fragment?.onShown()
@@ -185,6 +190,7 @@ class HistoryPullDown(
     }
 
     private fun startMoving() {
+        fragment?.hideKeyboard()
         settleAnimation?.cancel()
         settleAnimation = null
         calculator.animate().cancel()

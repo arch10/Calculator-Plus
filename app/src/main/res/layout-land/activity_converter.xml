@@ -70,7 +70,7 @@
 
         <include
             android:id="@+id/pad"
-            layout="@layout/converter_pad"
+            layout="@layout/digit_pad"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1" />

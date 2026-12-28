@@ -6,7 +6,8 @@ This document outlines planned features and potential improvements for **Calcula
 - [x] **Unit Converter:** Length, Weight, Temperature, Speed, Area, Volume, and Data.
 - [ ] **Currency Converter:** Real-time conversion using an external API.
 - [ ] **Floating Calculator:** Overlay mode to use the calculator on top of other applications.
-- [ ] **Date Calculator:** Calculate duration between dates or add/subtract time from a date.
+- [x] **Everyday Tools:** Split a bill, discounts and loan payments (EMI).
+- [ ] **Date Calculator:** Calculate duration between dates (done) or add/subtract time from a date.
 - [ ] **Equation Solver:** Solving linear and quadratic equations.
 - [ ] **Scientific Constants:** A library of constants (e.g., Planck's, Speed of Light) for physics and chemistry.
 - [ ] **Programmer Mode:** A dedicated pad for bitwise operations (AND, OR, XOR, NOT, shifts) with base conversion between Binary, Octal, Decimal, and Hexadecimal.
@@ -23,7 +24,7 @@ This document outlines planned features and potential improvements for **Calcula
 - [ ] **Advanced History:**
     - [ ] Add notes to history items.
     - [ ] Export history to CSV/Text.
-    - [ ] Search/filter history by expression or result.
+    - [x] Search/filter history by expression or result.
     - [ ] Pin favourite calculations to the top of the history list.
 - [ ] **Customizable Haptics:** Settings to adjust haptic feedback intensity.
 - [ ] **Subtle Animations:** Enhance UI transitions and button press animations for a more fluid feel.

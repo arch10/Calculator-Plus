@@ -173,4 +173,59 @@
     <string name="unit_mebibyte">Mébioctets</string>
     <string name="unit_gibibyte">Gibioctets</string>
     <string name="unit_tebibyte">Tébioctets</string>
+
+    <!-- Tools -->
+    <string name="tools">Outils</string>
+    <string name="tool_split_bill">Partager l’addition</string>
+    <string name="tool_discount">Remise</string>
+    <string name="tool_loan">Prêt</string>
+    <string name="tool_date_difference">Écart entre deux dates</string>
+    <string name="field_bill">Addition</string>
+    <string name="field_tip">Pourboire</string>
+    <string name="field_people">Personnes</string>
+    <string name="field_price">Prix</string>
+    <string name="field_discount">Remise</string>
+    <string name="field_loan_amount">Montant du prêt</string>
+    <string name="field_interest_rate">Intérêt annuel</string>
+    <string name="field_loan_term">Durée</string>
+    <string name="term_years">ans</string>
+    <string name="term_months">mois</string>
+    <string name="result_per_person">Chaque personne paie</string>
+    <string name="result_tip">Pourboire</string>
+    <string name="result_total">Total</string>
+    <string name="result_final_price">Prix final</string>
+    <string name="result_saved">Vous économisez</string>
+    <string name="result_monthly_payment">Mensualité</string>
+    <string name="result_total_interest">Total des intérêts</string>
+    <string name="result_total_payment">Total à payer</string>
+    <string name="start_date">Date de début</string>
+    <string name="end_date">Date de fin</string>
+    <string name="result_difference">Écart</string>
+    <string name="result_in_months">En mois</string>
+    <string name="result_in_weeks">En semaines</string>
+    <plurals name="days">
+        <item quantity="one">%s jour</item>
+        <item quantity="many">%s jours</item>
+        <item quantity="other">%s jours</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%s semaine</item>
+        <item quantity="many">%s semaines</item>
+        <item quantity="other">%s semaines</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%s mois</item>
+        <item quantity="many">%s mois</item>
+        <item quantity="other">%s mois</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%s an</item>
+        <item quantity="many">%s ans</item>
+        <item quantity="other">%s ans</item>
+    </plurals>
+
+    <!-- History search -->
+    <string name="search_history">Rechercher dans l’historique</string>
+    <string name="no_search_results">Aucun résultat</string>
+    <string name="no_search_results_desc">Essayez un nombre ou une partie d’un calcul</string>
 </resources>

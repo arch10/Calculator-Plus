@@ -21,7 +21,26 @@
             android:layout_height="?attr/actionBarSize"
             app:navigationContentDescription="Back"
             app:navigationIcon="@drawable/arrow_left"
-            app:title="@string/title_activity_history" />
+            app:title="@string/title_activity_history">
+
+            <!-- The view model keeps the text -->
+            <EditText
+                android:id="@+id/search"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autofillHints=""
+                android:background="@null"
+                android:hint="@string/search_history"
+                android:imeOptions="actionSearch|flagNoExtractUi"
+                android:inputType="textNoSuggestions"
+                android:maxLength="100"
+                android:saveEnabled="false"
+                android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+
+        </com.google.android.material.appbar.MaterialToolbar>
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout
@@ -50,6 +69,7 @@
                 android:orientation="vertical">
 
                 <ImageView
+                    android:id="@+id/noHistoryIcon"
                     android:layout_width="96dp"
                     android:layout_height="96dp"
                     android:layout_gravity="center_horizontal"
@@ -60,6 +80,7 @@
                     app:tint="?attr/colorOnSecondaryContainer" />
 
                 <TextView
+                    android:id="@+id/noHistoryTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
@@ -69,6 +90,7 @@
                     android:textAppearance="@style/TextAppearance.CalculatorPlus.Headline6" />
 
                 <TextView
+                    android:id="@+id/noHistoryDescription"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"

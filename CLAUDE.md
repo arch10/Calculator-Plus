@@ -46,6 +46,7 @@ ui/           → Activities, Fragments, ViewModels, custom Views
 ├── main/     → MainActivity, MainViewModel, helper functions
 ├── history/  → HistoryFragment (shown inside MainActivity), HistoryViewModel, HistoryAdapter
 ├── converter/ → ConverterActivity, ConverterViewModel, units and conversion helpers
+├── tools/    → Tool (sheet and fields), NumberToolActivity, DateDifferenceActivity, calculations
 ├── settings/ → SettingsActivity, SettingsViewModel, SettingsHelper
 └── about/    → AboutActivity, fragments for About/Changelog/OpenSource
 
@@ -86,6 +87,10 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/DisplayMenu.kt` | Copy and paste menu of the display |
 | `app/src/main/java/.../ui/converter/helper/MeasurementUnit.kt` | Every unit of the converter, with its category and exact factor |
 | `app/src/main/java/.../ui/converter/helper/ConvertUnits.kt` | Converts between two units and formats the result |
+| `app/src/main/java/.../ui/main/helper/NumberInput.kt` | A number typed with the digit pad, for the converter and the tools |
+| `app/src/main/java/.../ui/tools/Tool.kt` | Every tool with its fields, and the sheet that lists them |
+| `app/src/main/java/.../ui/tools/helper/ToolCalculations.kt` | Split bill, discount and loan |
+| `app/src/main/java/.../ui/history/HistorySearch.kt` | Which entries a search finds |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../util/NumberStyle.kt` | Groups digits and converts between internal and displayed numbers |
 | `app/src/main/java/.../ui/main/helper/NumberFormat.kt` | Number separator, rounding, formatting helpers |
@@ -201,13 +206,21 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 - A single line that is aligned to its end is scrolled by about a million pixels (`scrollX`), and `offsetDescendantRectToMyCoords` subtracts that. Use `boundsOf`, which does not.
 - The newest entry is at the bottom (`reverseLayout`), so a swipe up right after opening closes the history. The adapter's position 0 is therefore the bottom row, which is the current calculation if there is one.
 - The fragment lives as long as `MainActivity`. Anything that should only run while the history is on screen, such as ads, belongs in `onOpened()` / `onClosed()`, not in the fragment lifecycle.
+- `HistoryViewModel.query` is null while the search is closed. A search hides the "Current" row, the ads and the trash button, and ends when the history closes.
+- `searchHistory` compares both sides without grouping and reads the query in the user's `NumberStyle`. Symbols that a keyboard lacks have typed forms (`*`, `/`, `sqrt`, `pi`) in `TYPED_SYMBOLS`.
+
+### Tools
+
+- The calculator's toolbar opens a sheet with every `Tool` (`showToolSheet`). A tool that calculates from a few numbers only needs an entry in `Tool` with its `ToolField`s and a branch in `calculateTool`; `NumberToolActivity` shows it. The first `ToolResult` is the large one, and there is room for two more.
+- Kotlin's `/` on `BigDecimal` rounds to the scale of the number before it, so divide with a `MathContext` instead. Amounts are only rounded by `formatAmount`.
+- `java.time` needs Android 8, so `getDateDifference` uses `Calendar`. Its test compares it with `java.time.Period`.
 
 ### Unit converter
 
-- `ConverterActivity` opens from the toolbar of the calculator and has its own keypad (`converter_pad.xml`). `ActivityConverterBinding.applyAccentColors()` colors its keys.
+- `ConverterActivity` opens from the tools and types with the same digit pad as them (`digit_pad.xml`, `DigitPad.kt`). `ActivityConverterBinding.applyAccentColors()` colors its keys.
 - The two cards (`converter_card.xml`) can both be typed into. `Conversion.edited` is the `Side` that is typed, and the other card shows the result. The edited card is the selected view, and the `converter_card_*` color selectors give it the accent.
-- Tapping the other card makes its result the input. The result is rounded on screen, so `ConverterInput` also keeps the exact value until a digit is typed or deleted. Otherwise the first number would change.
-- The category and unit pickers are bottom sheets, see `OptionSheet.kt`.
+- Tapping the other card makes its result the input. The result is rounded on screen, so `NumberInput` also keeps the exact value until a digit is typed or deleted. Otherwise the first number would change.
+- The category and unit pickers are bottom sheets, see `ui/view/OptionSheet.kt`.
 - A new unit needs an entry in `MeasurementUnit` and a string; the picker lists the units in enum order. Factors are the exact definition of the unit, so never enter a rounded one. A unit without a finite factor means that the category needs another base, see the comment on `MeasurementUnit`.
 - The names of `UnitCategory` and `MeasurementUnit` are saved in the preferences, so they can't be renamed.
 - Results follow the Answer Precision and Result Format settings, with two exceptions: below 1 the precision counts significant digits, and Fraction shows decimals.
@@ -229,10 +242,13 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 | `MemoryTest.kt` | Memory store, add and subtract |
 | `FormatResultTest.kt` | Result formats and reusing a result |
 | `PastedExpressionTest.kt` | Accepted and rejected clipboard text |
+| `NumberInputTest.kt` | Typing a number in the converter and the tools |
 
-`ui/history/HistoryRowsTest.kt` covers grouping the history by day, and `ui/main/HistoryPullDownTest.kt` when a swipe opens or closes it.
+`ui/history/HistoryRowsTest.kt` covers grouping the history by day, `HistorySearchTest.kt` searching it, and `ui/main/HistoryPullDownTest.kt` when a swipe opens or closes it.
 
-`ui/converter/helper/ConvertUnitsTest.kt` covers the units, conversions and result formatting of the converter, and `ConverterInputTest.kt` typing into it.
+`ui/converter/helper/ConvertUnitsTest.kt` covers the units, conversions and result formatting of the converter.
+
+`ui/tools/helper/ToolCalculationsTest.kt` and `DateDifferenceTest.kt` cover the tools.
 
 `util/NumberStyleTest.kt` covers how numbers look with every pair of separators, and reading them back.
 

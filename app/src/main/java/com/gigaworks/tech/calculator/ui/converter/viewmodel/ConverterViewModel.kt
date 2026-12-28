@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import com.gigaworks.tech.calculator.ui.converter.helper.ConverterInput
+import com.gigaworks.tech.calculator.ui.main.helper.NumberInput
 import com.gigaworks.tech.calculator.ui.converter.helper.MeasurementUnit
 import com.gigaworks.tech.calculator.ui.converter.helper.Side
 import com.gigaworks.tech.calculator.ui.converter.helper.UnitCategory
@@ -23,8 +23,8 @@ data class Conversion(
     val category: UnitCategory,
     val units: UnitPair,
     val edited: Side,
-    val input: ConverterInput,
-    val result: ConverterInput
+    val input: NumberInput,
+    val result: NumberInput
 )
 
 @HiltViewModel
@@ -48,7 +48,7 @@ class ConverterViewModel @Inject constructor(
         appPreference.getEnumPreference(AppPreference.CONVERTER_CATEGORY, UnitCategory.LENGTH)
     private var units = getSavedUnits(category)
     private var edited = savedState[EDITED_SIDE] ?: Side.TOP
-    private var input = ConverterInput(savedState[INPUT] ?: "1")
+    private var input = NumberInput(savedState[INPUT] ?: "1")
 
     private val _conversion = MutableLiveData(getConversion())
     val conversion: LiveData<Conversion>
@@ -58,7 +58,7 @@ class ConverterViewModel @Inject constructor(
         category = selected
         units = getSavedUnits(selected)
         edited = Side.TOP
-        input = ConverterInput(input.text)
+        input = NumberInput(input.text)
         if (!selected.allowsNegative) input = input.withoutSign()
         appPreference.setStringPreference(AppPreference.CONVERTER_CATEGORY, selected.name)
         update()
@@ -80,7 +80,7 @@ class ConverterViewModel @Inject constructor(
 
     fun delete() = edit(input.delete())
 
-    fun clear() = edit(ConverterInput("0"))
+    fun clear() = edit(NumberInput("0"))
 
     fun toggleSign() = edit(input.toggleSign())
 
@@ -91,7 +91,7 @@ class ConverterViewModel @Inject constructor(
         update()
     }
 
-    private fun edit(changed: ConverterInput) {
+    private fun edit(changed: NumberInput) {
         input = changed
         update()
     }
@@ -104,7 +104,7 @@ class ConverterViewModel @Inject constructor(
 
     private fun getConversion(): Conversion {
         val converted = convert(input.value, from = units[edited], to = units[edited.other])
-        val result = ConverterInput(
+        val result = NumberInput(
             text = formatConversion(converted, precision, resultFormat),
             exact = converted
         )

@@ -64,7 +64,9 @@ abstract class BaseFragment<B : ViewBinding> : Fragment() {
         applyToRoot: Boolean = false
     ) {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
             if (applyToRoot) {
                 // Apply both top and bottom insets to root view
                 binding.root.setPadding(

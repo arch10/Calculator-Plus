@@ -6,8 +6,13 @@ import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.RecyclerView
 import com.gigaworks.tech.calculator.R
 import com.gigaworks.tech.calculator.databinding.FragmentHistoryBinding
 import com.gigaworks.tech.calculator.databinding.HistoryItemBinding
@@ -26,6 +31,7 @@ import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
 import com.gigaworks.tech.calculator.util.HISTORY_AD_ID
 import com.gigaworks.tech.calculator.util.HISTORY_INLINE_AD_ID
 import com.gigaworks.tech.calculator.util.INLINE_ADS_ENABLED
+import com.gigaworks.tech.calculator.util.SEARCH_HISTORY
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
 import com.gigaworks.tech.calculator.util.copyCalculation
 import com.gigaworks.tech.calculator.util.createInlineAdView
@@ -79,10 +85,28 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
         with(binding) {
             toolbar.inflateMenu(R.menu.history_menu)
             toolbar.setOnMenuItemClickListener {
-                confirmClearHistory()
+                when (it.itemId) {
+                    R.id.history_search -> startSearch()
+                    R.id.history_search_clear -> search.text.clear()
+                    R.id.history_trash -> confirmClearHistory()
+                }
                 true
             }
-            toolbar.setNavigationOnClickListener { host?.onCloseHistory() }
+            toolbar.setNavigationOnClickListener { if (!endSearch()) host?.onCloseHistory() }
+            search.setText(viewModel.query)
+            search.doAfterTextChanged {
+                if (viewModel.query != null) viewModel.query = it?.toString().orEmpty()
+                updateToolbar()
+            }
+            search.setOnEditorActionListener { _, _, _ ->
+                hideKeyboard()
+                true
+            }
+            rv.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    if (newState == RecyclerView.SCROLL_STATE_DRAGGING) hideKeyboard()
+                }
+            })
             root.scrollingView = rv
             host?.let { root.setOnSwipeListener(it) }
         }
@@ -92,6 +116,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
         )
         // the window has usually dispatched its insets long before this view is added
         view.requestApplyInsets()
+        updateToolbar()
         viewModel.historyList.observe(viewLifecycleOwner) {
             latestHistory = it
             // otherwise left for the next drag, to keep this work out of the "=" animation
@@ -102,6 +127,48 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     override fun onDestroyView() {
         removeAds()
         super.onDestroyView()
+    }
+
+    private fun startSearch() {
+        viewModel.query = ""
+        updateToolbar()
+        binding.search.requestFocus()
+        getKeyboard()?.show(WindowInsetsCompat.Type.ime())
+        logEvent(SEARCH_HISTORY)
+    }
+
+    /** Returns false if there was no search to end. */
+    fun endSearch(): Boolean {
+        if (viewModel.query == null) return false
+        hideKeyboard()
+        viewModel.query = null
+        binding.search.text.clear()
+        updateToolbar()
+        return true
+    }
+
+    fun hideKeyboard() {
+        if (view == null || !binding.search.hasFocus()) return
+        getKeyboard()?.hide(WindowInsetsCompat.Type.ime())
+        binding.search.clearFocus()
+    }
+
+    private fun getKeyboard(): WindowInsetsControllerCompat? =
+        activity?.window?.let { WindowCompat.getInsetsController(it, binding.search) }
+
+    private fun updateToolbar() {
+        val isSearching = viewModel.query != null
+        with(binding) {
+            toolbar.title = if (isSearching) null else getString(R.string.title_activity_history)
+            search.visible(isSearching)
+            toolbar.menu.findItem(R.id.history_search).isVisible = !isSearching && !isHistoryEmpty
+            // next to a search, it would look like it only deletes what was found
+            toolbar.menu.findItem(R.id.history_trash).isVisible = !isSearching
+            toolbar.menu.findItem(R.id.history_search_clear).isVisible =
+                isSearching && search.text.isNotEmpty()
+            // otherwise the banner would sit right above the keyboard
+            adViewContainer.visible(bannerAdView != null && !isSearching)
+        }
     }
 
     val handle: View
@@ -116,6 +183,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
         pickedRow?.takeIf { it.root.parent === rv }?.let {
             return SharedHistoryRow(it.card, it.expression, it.result, isPicked = true)
         }
+        if (boundHistory?.isSearch == true) return null
         val isAnswerShown = currentRow == null && !current?.expression.isNullOrBlank()
         if (currentRow == null && !isAnswerShown) return null
         val holder = rv.findViewHolderForLayoutPosition(0) as? HistoryAdapter.HistoryViewHolder
@@ -157,6 +225,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     fun onClosed() {
         isShown = false
         pickedRow = null
+        endSearch()
         if (!isOpen) return
         isOpen = false
         logScreen("Calculator", requireActivity().getClassName())
@@ -199,13 +268,13 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     }
 
     private fun showBottomBannerAd(adUnitId: String) {
-        binding.adViewContainer.visible(true)
         val adRequest = AdRequest.Builder().build()
         val adView = AdView(requireContext())
         bannerAdView = adView
         adView.setAdSize(AdSize.BANNER)
         adView.adUnitId = adUnitId
         binding.adViewContainer.addView(adView)
+        updateToolbar()
         adView.adListener = object : AdListener() {
             override fun onAdLoaded() {
                 adView.responseInfo.logAdSource(getClassName())
@@ -236,6 +305,8 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
      * event can happen first.
      */
     private fun attachInlineAd(adView: AdView) {
+        // what was found is better off without an ad in between
+        if (boundHistory?.isSearch == true) return
         if (isHistoryEmpty) {
             (adView.parent as? ViewGroup)?.removeView(adView)
             binding.noHistoryAdContainer.removeAllViews()
@@ -271,12 +342,23 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
     private fun bindHistory() {
         val history = latestHistory ?: return
         if (history == boundHistory && current == boundCurrent) return
+        val isNewSearch = history.query != boundHistory?.query
         boundHistory = history
         boundCurrent = current
         currentRow = current
-            ?.takeUnless { isAnswerOf(it, history.rows.firstOrNull()) }
+            ?.takeUnless { history.isSearch || isAnswerOf(it, history.rows.firstOrNull()) }
             ?.let { toCurrentRow(it, getString(R.string.current_calculation)) }
         binding.noHistory.visible(isHistoryEmpty)
+        binding.noHistoryIcon.setImageResource(
+            if (history.isSearch) R.drawable.search else R.drawable.history
+        )
+        binding.noHistoryTitle.setText(
+            if (history.isSearch) R.string.no_search_results else R.string.no_history
+        )
+        binding.noHistoryDescription.setText(
+            if (history.isSearch) R.string.no_search_results_desc else R.string.no_history_desc
+        )
+        if (history.isSearch) binding.noHistoryAdContainer.visible(false)
         binding.noHistory.updatePadding(
             bottom = if (currentRow == null) 0
             else resources.getDimensionPixelSize(R.dimen.current_row_space)
@@ -301,12 +383,14 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>() {
                     }
                 },
                 // an empty history shows the ad below its message instead
-                inlineAdView.takeIf { isInlineAdLoaded && !isHistoryEmpty },
+                inlineAdView.takeIf { isInlineAdLoaded && !isHistoryEmpty && !history.isSearch },
                 currentRow
             ),
             true
         )
         inlineAdView.takeIf { isInlineAdLoaded }?.let { attachInlineAd(it) }
+        if (isNewSearch) binding.rv.scrollToPosition(0)
+        updateToolbar()
     }
 
     override fun onContextItemSelected(item: MenuItem): Boolean {

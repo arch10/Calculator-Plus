@@ -187,4 +187,55 @@
     <string name="unit_mebibyte">Mebibytes</string>
     <string name="unit_gibibyte">Gibibytes</string>
     <string name="unit_tebibyte">Tebibytes</string>
+
+    <!-- Tools -->
+    <string name="tools">Tools</string>
+    <string name="tool_split_bill">Split Bill</string>
+    <string name="tool_discount">Discount</string>
+    <string name="tool_loan">Loan (EMI)</string>
+    <string name="tool_date_difference">Date Difference</string>
+    <string name="field_bill">Bill</string>
+    <string name="field_tip">Tip</string>
+    <string name="field_people">People</string>
+    <string name="field_price">Price</string>
+    <string name="field_discount">Discount</string>
+    <string name="field_loan_amount">Loan amount</string>
+    <string name="field_interest_rate">Interest per year</string>
+    <string name="field_loan_term">Loan term</string>
+    <string name="term_years">years</string>
+    <string name="term_months">months</string>
+    <string name="result_per_person">Each person pays</string>
+    <string name="result_tip">Tip</string>
+    <string name="result_total">Total</string>
+    <string name="result_final_price">Final price</string>
+    <string name="result_saved">You save</string>
+    <string name="result_monthly_payment">Monthly payment (EMI)</string>
+    <string name="result_total_interest">Total interest</string>
+    <string name="result_total_payment">Total payment</string>
+    <string name="start_date">Start date</string>
+    <string name="end_date">End date</string>
+    <string name="result_difference">Difference</string>
+    <string name="result_in_months">In months</string>
+    <string name="result_in_weeks">In weeks</string>
+    <plurals name="days">
+        <item quantity="one">%s day</item>
+        <item quantity="other">%s days</item>
+    </plurals>
+    <plurals name="weeks">
+        <item quantity="one">%s week</item>
+        <item quantity="other">%s weeks</item>
+    </plurals>
+    <plurals name="months">
+        <item quantity="one">%s month</item>
+        <item quantity="other">%s months</item>
+    </plurals>
+    <plurals name="years">
+        <item quantity="one">%s year</item>
+        <item quantity="other">%s years</item>
+    </plurals>
+
+    <!-- History search -->
+    <string name="search_history">Search history</string>
+    <string name="no_search_results">Nothing found</string>
+    <string name="no_search_results_desc">Try a number, or part of a calculation</string>
 </resources>

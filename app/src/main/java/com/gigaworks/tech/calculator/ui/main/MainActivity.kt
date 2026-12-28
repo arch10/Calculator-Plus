@@ -35,7 +35,6 @@ import com.gigaworks.tech.calculator.databinding.ActivityMainBinding
 import com.gigaworks.tech.calculator.domain.History
 import com.gigaworks.tech.calculator.ui.about.AboutActivity
 import com.gigaworks.tech.calculator.ui.base.BaseActivity
-import com.gigaworks.tech.calculator.ui.converter.ConverterActivity
 import com.gigaworks.tech.calculator.ui.history.CurrentCalculation
 import com.gigaworks.tech.calculator.ui.main.helper.ExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.addToMemory
@@ -49,6 +48,8 @@ import com.gigaworks.tech.calculator.ui.main.helper.toExpressionInput
 import com.gigaworks.tech.calculator.ui.main.helper.toMemoryValue
 import com.gigaworks.tech.calculator.ui.main.viewmodel.MainViewModel
 import com.gigaworks.tech.calculator.ui.settings.SettingsActivity
+import com.gigaworks.tech.calculator.ui.tools.Tool
+import com.gigaworks.tech.calculator.ui.tools.showToolSheet
 import com.gigaworks.tech.calculator.ui.view.CalculatorEditText
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
 import com.gigaworks.tech.calculator.util.ADS_ENABLED
@@ -62,9 +63,11 @@ import com.gigaworks.tech.calculator.util.CLICK_HISTORY
 import com.gigaworks.tech.calculator.util.CLICK_MEMORY
 import com.gigaworks.tech.calculator.util.CLICK_PRIVACY_SETTINGS
 import com.gigaworks.tech.calculator.util.CLICK_SETTINGS
+import com.gigaworks.tech.calculator.util.CLICK_TOOLS
 import com.gigaworks.tech.calculator.util.CLICK_TUTORIAL
 import com.gigaworks.tech.calculator.util.EVALUATE
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
+import com.gigaworks.tech.calculator.util.OPEN_TOOL
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
 import com.gigaworks.tech.calculator.util.SWIPE_HISTORY
 import com.gigaworks.tech.calculator.util.SWIPE_HISTORY_CLOSE
@@ -539,7 +542,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
          */
         override fun handleOnBackPressed() {
             if (historyPullDown.isOpen) {
-                historyPullDown.close()
+                historyPullDown.goBack()
                 return
             }
             val isExpandedByHand = binding.keypad?.isExpanded == true &&
@@ -559,9 +562,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 startActivity(Intent(this, SettingsActivity::class.java))
             }
 
-            R.id.converter -> {
-                logEvent(CLICK_CONVERTER)
-                startActivity(Intent(this, ConverterActivity::class.java))
+            R.id.tools -> {
+                logEvent(CLICK_TOOLS)
+                showToolSheet(this) { tool ->
+                    if (tool == Tool.UNIT_CONVERTER) logEvent(CLICK_CONVERTER)
+                    else logEvent(OPEN_TOOL) { param("tool", tool.name) }
+                }
             }
 
             R.id.history -> {

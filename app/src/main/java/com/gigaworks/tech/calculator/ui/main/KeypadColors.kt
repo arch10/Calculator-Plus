@@ -3,6 +3,7 @@ package com.gigaworks.tech.calculator.ui.main
 import android.content.res.ColorStateList
 import androidx.annotation.AttrRes
 import com.gigaworks.tech.calculator.databinding.ActivityConverterBinding
+import com.gigaworks.tech.calculator.databinding.DigitPadBinding
 import com.gigaworks.tech.calculator.databinding.NumPadBinding
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
@@ -32,8 +33,11 @@ internal fun ActivityConverterBinding.applyAccentColors() {
         container = androidx.appcompat.R.attr.colorPrimary,
         content = com.google.android.material.R.attr.colorOnPrimary
     )
-    listOf(pad.delete, sign).forEach { it.setFunctionColors() }
+    sign.setFunctionColors()
+    pad.applyAccentColors()
 }
+
+internal fun DigitPadBinding.applyAccentColors() = delete.setFunctionColors()
 
 private fun MaterialButton.setFunctionColors() = setKeyColors(
     container = com.google.android.material.R.attr.colorSecondaryContainer,
