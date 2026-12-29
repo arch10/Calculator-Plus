@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers show four shortcuts. The calculator is below each tool, so that back leads to it. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:targetApi="25">
+
+    <shortcut
+        android:icon="@drawable/shortcut_unit_converter"
+        android:shortcutId="unit_converter"
+        android:shortcutShortLabel="@string/title_activity_converter">
+        <!-- The same intent as the app icon has, or that would open a second calculator -->
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="com.gigaworks.tech.calculator.ui.main.MainActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <categories android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.gigaworks.tech.calculator.ui.converter.ConverterActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <extra
+                android:name="shortcut"
+                android:value="unit_converter" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:icon="@drawable/shortcut_split_bill"
+        android:shortcutId="split_bill"
+        android:shortcutShortLabel="@string/tool_split_bill">
+        <!-- The same intent as the app icon has, or that would open a second calculator -->
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="com.gigaworks.tech.calculator.ui.main.MainActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <categories android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.gigaworks.tech.calculator.ui.tools.NumberToolActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <extra
+                android:name="tool"
+                android:value="SPLIT_BILL" />
+            <extra
+                android:name="shortcut"
+                android:value="split_bill" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:icon="@drawable/shortcut_discount"
+        android:shortcutId="discount"
+        android:shortcutShortLabel="@string/tool_discount">
+        <!-- The same intent as the app icon has, or that would open a second calculator -->
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="com.gigaworks.tech.calculator.ui.main.MainActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <categories android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.gigaworks.tech.calculator.ui.tools.NumberToolActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <extra
+                android:name="tool"
+                android:value="DISCOUNT" />
+            <extra
+                android:name="shortcut"
+                android:value="discount" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:icon="@drawable/shortcut_loan"
+        android:shortcutId="loan"
+        android:shortcutShortLabel="@string/tool_loan">
+        <!-- The same intent as the app icon has, or that would open a second calculator -->
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="com.gigaworks.tech.calculator.ui.main.MainActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <categories android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.gigaworks.tech.calculator.ui.tools.NumberToolActivity"
+            android:targetPackage="com.gigaworks.tech.calculator">
+            <extra
+                android:name="tool"
+                android:value="LOAN" />
+            <extra
+                android:name="shortcut"
+                android:value="loan" />
+        </intent>
+    </shortcut>
+
+</shortcuts>

@@ -110,12 +110,7 @@ class SettingsViewModel @Inject constructor(
     fun changeTheme(themeId: Int) {
         val theme = getAppThemeByOrdinal(themeId)
         appPreference.setStringPreference(APP_THEME, theme.name)
-        val themeMode = when (theme) {
-            AppTheme.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-            AppTheme.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
-        AppCompatDelegate.setDefaultNightMode(themeMode)
+        AppCompatDelegate.setDefaultNightMode(theme.nightMode)
         _selectedTheme.value = theme
     }
 

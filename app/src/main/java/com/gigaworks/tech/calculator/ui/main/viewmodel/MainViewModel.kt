@@ -17,7 +17,6 @@ import com.gigaworks.tech.calculator.ui.main.helper.roundMyAnswer
 import com.gigaworks.tech.calculator.ui.main.helper.tryBalancingBrackets
 import com.gigaworks.tech.calculator.util.AngleType
 import com.gigaworks.tech.calculator.util.AppPreference
-import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CalculationException
 import com.gigaworks.tech.calculator.util.CalculationMessage
 import com.gigaworks.tech.calculator.util.DefaultKeypad
@@ -118,13 +117,6 @@ class MainViewModel @Inject constructor(
 
     private fun getResult(expression: String): String {
         return getResult(expression, getAngleType())
-    }
-
-    fun getAppTheme(): String {
-        return appPreference.getStringPreference(
-            AppPreference.APP_THEME,
-            AppTheme.SYSTEM_DEFAULT.name
-        )
     }
 
     fun getCalculatedExpression() = calculatedExpression

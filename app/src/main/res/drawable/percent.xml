@@ -1,3 +1,4 @@
+<!-- White for the app shortcuts, where theme attributes do not exist. Tint it inside the app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -6,19 +7,19 @@
     <path
         android:pathData="M18.5,5.5L5.5,18.5"
         android:strokeWidth="2"
-        android:strokeColor="?attr/textPrimary"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M7,9.5A2.5,2.5 0,1 0,7 4.5A2.5,2.5 0,1 0,7 9.5Z"
         android:strokeWidth="2"
-        android:strokeColor="?attr/textPrimary"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
         android:pathData="M17,19.5A2.5,2.5 0,1 0,17 14.5A2.5,2.5 0,1 0,17 19.5Z"
         android:strokeWidth="2"
-        android:strokeColor="?attr/textPrimary"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>
