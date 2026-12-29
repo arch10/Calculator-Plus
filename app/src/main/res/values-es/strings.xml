@@ -229,4 +229,41 @@
     <string name="search_history">Buscar en el historial</string>
     <string name="no_search_results">No se encontró nada</string>
     <string name="no_search_results_desc">Prueba con un número o parte de un cálculo</string>
+
+    <!-- Scientific constants -->
+    <string name="tool_constants">Constantes</string>
+    <string name="constants_general">General</string>
+    <string name="constants_electricity">Electricidad y magnetismo</string>
+    <string name="constants_atoms">Átomos y partículas</string>
+    <string name="constants_chemistry">Calor y química</string>
+    <string name="constants_astronomy">Astronomía</string>
+    <string name="constant_speed_of_light">Velocidad de la luz</string>
+    <string name="constant_gravitational">Constante de gravitación</string>
+    <string name="constant_standard_gravity">Gravedad estándar</string>
+    <string name="constant_planck">Constante de Planck</string>
+    <string name="constant_reduced_planck">Constante de Planck reducida</string>
+    <string name="constant_elementary_charge">Carga elemental</string>
+    <string name="constant_coulomb">Constante de Coulomb</string>
+    <string name="constant_vacuum_permittivity">Permitividad del vacío</string>
+    <string name="constant_vacuum_permeability">Permeabilidad del vacío</string>
+    <string name="constant_vacuum_impedance">Impedancia del vacío</string>
+    <string name="constant_bohr_magneton">Magnetón de Bohr</string>
+    <string name="constant_electron_mass">Masa del electrón</string>
+    <string name="constant_proton_mass">Masa del protón</string>
+    <string name="constant_neutron_mass">Masa del neutrón</string>
+    <string name="constant_atomic_mass">Constante de masa atómica</string>
+    <string name="constant_bohr_radius">Radio de Bohr</string>
+    <string name="constant_rydberg">Constante de Rydberg</string>
+    <string name="constant_fine_structure">Constante de estructura fina</string>
+    <string name="constant_avogadro">Constante de Avogadro</string>
+    <string name="constant_gas">Constante de los gases</string>
+    <string name="constant_boltzmann">Constante de Boltzmann</string>
+    <string name="constant_faraday">Constante de Faraday</string>
+    <string name="constant_stefan_boltzmann">Constante de Stefan-Boltzmann</string>
+    <string name="constant_wien">Constante de desplazamiento de Wien</string>
+    <string name="constant_molar_volume">Volumen molar de un gas ideal</string>
+    <string name="constant_standard_atmosphere">Atmósfera estándar</string>
+    <string name="constant_astronomical_unit">Unidad astronómica</string>
+    <string name="constant_light_year">Año luz</string>
+    <string name="constant_parsec">Pársec</string>
 </resources>

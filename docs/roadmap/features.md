@@ -9,7 +9,7 @@ This document outlines planned features and potential improvements for **Calcula
 - [x] **Everyday Tools:** Split a bill, discounts and loan payments (EMI).
 - [ ] **Date Calculator:** Calculate duration between dates (done) or add/subtract time from a date.
 - [ ] **Equation Solver:** Solving linear and quadratic equations.
-- [ ] **Scientific Constants:** A library of constants (e.g., Planck's, Speed of Light) for physics and chemistry.
+- [x] **Scientific Constants:** A library of constants (e.g., Planck's, Speed of Light) for physics and chemistry.
 - [ ] **Programmer Mode:** A dedicated pad for bitwise operations (AND, OR, XOR, NOT, shifts) with base conversion between Binary, Octal, Decimal, and Hexadecimal.
 - [ ] **Statistical Functions:** Add `mean`, `median`, `mode`, `std dev`, and `variance` for a comma-separated list of numbers — useful for students and analysts.
 - [ ] **Expression Templates / Snippets:** Let users save frequently-used expressions (e.g., compound interest formula) and recall them with a single tap.

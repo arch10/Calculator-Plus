@@ -39,7 +39,7 @@ fun calculateTool(
         months = (getValue(ToolField.LOAN_TERM) * BigDecimal(termUnit.months))
             .setScale(0, RoundingMode.HALF_UP).toInt()
     )
-    Tool.UNIT_CONVERTER, Tool.DATE_DIFFERENCE -> emptyList()
+    Tool.UNIT_CONVERTER, Tool.DATE_DIFFERENCE, Tool.CONSTANTS -> emptyList()
 }
 
 private fun splitBill(

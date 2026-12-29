@@ -39,6 +39,9 @@ const val CLICK_TOOLS = "click_tools"
 //open a tool other than the unit converter
 const val OPEN_TOOL = "open_tool"
 
+//insert a scientific constant
+const val INSERT_CONSTANT = "insert_constant"
+
 //open a tool from the shortcuts of the app icon
 const val OPEN_SHORTCUT = "open_shortcut"
 

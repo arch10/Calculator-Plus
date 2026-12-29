@@ -47,6 +47,7 @@ ui/           → Activities, Fragments, ViewModels, custom Views
 ├── history/  → HistoryFragment (shown inside MainActivity), HistoryViewModel, HistoryAdapter
 ├── converter/ → ConverterActivity, ConverterViewModel, units and conversion helpers
 ├── tools/    → Tool (sheet and fields), NumberToolActivity, DateDifferenceActivity, calculations
+├── constants/ → ScientificConstant (values) and the sheet that inserts one into the calculation
 ├── tile/     → CalculatorTileService (Quick Settings tile)
 ├── settings/ → SettingsActivity, SettingsViewModel, SettingsHelper
 └── about/    → AboutActivity, fragments for About/Changelog/OpenSource
@@ -91,6 +92,7 @@ util/         → AppPreference, constants, extension functions, enums, Logger
 | `app/src/main/java/.../ui/main/helper/NumberInput.kt` | A number typed with the digit pad, for the converter and the tools |
 | `app/src/main/java/.../ui/tools/Tool.kt` | Every tool with its fields, and the sheet that lists them |
 | `app/src/main/java/.../ui/tools/helper/ToolCalculations.kt` | Split bill, discount and loan |
+| `app/src/main/java/.../ui/constants/ScientificConstant.kt` | Every scientific constant with its value, symbol and unit |
 | `app/src/main/java/.../ui/history/HistorySearch.kt` | Which entries a search finds |
 | `app/src/main/java/.../util/Clipboard.kt` | Clipboard access |
 | `app/src/main/java/.../util/NumberStyle.kt` | Groups digits and converts between internal and displayed numbers |
@@ -216,6 +218,13 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 - Kotlin's `/` on `BigDecimal` rounds to the scale of the number before it, so divide with a `MathContext` instead. Amounts are only rounded by `formatAmount`.
 - `java.time` needs Android 8, so `getDateDifference` uses `Calendar`. Its test compares it with `java.time.Period`.
 
+### Scientific constants
+
+- `Tool.CONSTANTS` has no screen (`getIntent` is null). `MainActivity` shows `showConstantSheet`, and a tap inserts the value at the cursor like recalling the memory does.
+- The value goes into the expression as a number and not as its symbol, because the evaluator reads letters such as `c` and `g` as parts of function names, and `e` as Euler's number.
+- Values are CODATA 2022 in SI units. Copy new ones from the NIST table, never from memory, and add a law that connects them to the others in `ScientificConstantTest`.
+- The font has no Greek letters besides `π`, so `ε`, `α`, `σ` and `Ω` come from the system font.
+
 ### Shortcuts and tile
 
 - `res/xml/shortcuts.xml` holds the shortcuts of the app icon. Launchers show four, so the most useful tools are listed and Date Difference is not. `ShortcutsTest` checks the class and tool names in it, which nothing else would notice.
@@ -257,6 +266,8 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 `ui/converter/helper/ConvertUnitsTest.kt` covers the units, conversions and result formatting of the converter.
 
 `ui/tools/helper/ToolCalculationsTest.kt` and `DateDifferenceTest.kt` cover the tools, and `ui/tools/ShortcutsTest.kt` the shortcuts of the app icon.
+
+`ui/constants/ScientificConstantTest.kt` checks the constants against physical laws and inserts each one into a calculation.
 
 `util/NumberStyleTest.kt` covers how numbers look with every pair of separators, and reading them back.
 
