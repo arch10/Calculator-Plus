@@ -49,6 +49,7 @@ import com.gigaworks.tech.calculator.ui.main.viewmodel.MainViewModel
 import com.gigaworks.tech.calculator.ui.settings.SettingsActivity
 import com.gigaworks.tech.calculator.ui.tools.Tool
 import com.gigaworks.tech.calculator.ui.tools.showToolSheet
+import com.gigaworks.tech.calculator.ui.constants.showConstantSheet
 import com.gigaworks.tech.calculator.ui.view.CalculatorEditText
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
 import com.gigaworks.tech.calculator.util.ADS_ENABLED
@@ -65,6 +66,7 @@ import com.gigaworks.tech.calculator.util.CLICK_TOOLS
 import com.gigaworks.tech.calculator.util.CLICK_TUTORIAL
 import com.gigaworks.tech.calculator.util.EVALUATE
 import com.gigaworks.tech.calculator.util.GoogleMobileAdsConsentManager
+import com.gigaworks.tech.calculator.util.INSERT_CONSTANT
 import com.gigaworks.tech.calculator.util.OPEN_TOOL
 import com.gigaworks.tech.calculator.util.SHARE_EXPRESSION
 import com.gigaworks.tech.calculator.util.SWIPE_HISTORY
@@ -564,6 +566,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
                 showToolSheet(this) { tool ->
                     if (tool == Tool.UNIT_CONVERTER) logEvent(CLICK_CONVERTER)
                     else logEvent(OPEN_TOOL) { param("tool", tool.name) }
+                    if (tool == Tool.CONSTANTS) showConstants()
                 }
             }
 
@@ -869,6 +872,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             setText(toDisplayed(expression))
             setSelection(cursor.coerceIn(0, expression.length))
         }
+    }
+
+    private fun showConstants() = showConstantSheet(this, viewModel.getNumberStyle()) { constant ->
+        editExpression { handleConstantClickAtCursor(it, constant.value, viewModel.isPrevResult) }
+        viewModel.isPrevResult = false
+        logEvent(INSERT_CONSTANT) { param("constant", constant.name) }
     }
 
     private fun editExpression(edit: (ExpressionInput) -> ExpressionInput) {

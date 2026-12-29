@@ -10,10 +10,11 @@
   - **Loan (EMI)**: the monthly payment, total interest and total payment, for a term in years or months
   - **Date Difference**: the days between two dates, also in years, months and weeks
 - **History search**: finds calculations and results, whether or not the digits are grouped (`HistorySearch.kt`). `*`, `/`, `sqrt` and `pi` find `×`, `÷`, `√` and `π`
+- **Scientific constants**: 29 constants in the Tools sheet, from the speed of light to the parsec (`ScientificConstant.kt`). A tap inserts the value at the cursor
 - **App shortcuts**: long-pressing the app icon opens the unit converter, Split Bill, Discount or Loan directly (`shortcuts.xml`, Android 7.1+)
 - **Quick Settings tile**: opens the calculator from the notification shade (`CalculatorTileService`)
 - The Light/Dark setting is applied when the app starts instead of in `MainActivity`, so it also reaches a tool that a shortcut opens
-- New analytics events: `click_tools`, `open_tool`, `search_history`, `open_shortcut` and `click_tile`
+- New analytics events: `click_tools`, `open_tool`, `search_history`, `open_shortcut`, `click_tile` and `insert_constant`
 
 ### Android 17 (API 37) Support
 - **targetSdk 36 → 37**: no code changes were needed. The app doesn't lock its orientation or size, which Android 17 no longer allows on large screens, and neither the app nor its libraries use the reflection on `MessageQueue` that Android 17 breaks

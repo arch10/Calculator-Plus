@@ -239,4 +239,41 @@
     <string name="search_history">Search history</string>
     <string name="no_search_results">Nothing found</string>
     <string name="no_search_results_desc">Try a number, or part of a calculation</string>
+
+    <!-- Scientific constants -->
+    <string name="tool_constants">Constants</string>
+    <string name="constants_general">General</string>
+    <string name="constants_electricity">Electricity and magnetism</string>
+    <string name="constants_atoms">Atoms and particles</string>
+    <string name="constants_chemistry">Heat and chemistry</string>
+    <string name="constants_astronomy">Astronomy</string>
+    <string name="constant_speed_of_light">Speed of light</string>
+    <string name="constant_gravitational">Gravitational constant</string>
+    <string name="constant_standard_gravity">Standard gravity</string>
+    <string name="constant_planck">Planck constant</string>
+    <string name="constant_reduced_planck">Reduced Planck constant</string>
+    <string name="constant_elementary_charge">Elementary charge</string>
+    <string name="constant_coulomb">Coulomb constant</string>
+    <string name="constant_vacuum_permittivity">Vacuum permittivity</string>
+    <string name="constant_vacuum_permeability">Vacuum permeability</string>
+    <string name="constant_vacuum_impedance">Vacuum impedance</string>
+    <string name="constant_bohr_magneton">Bohr magneton</string>
+    <string name="constant_electron_mass">Electron mass</string>
+    <string name="constant_proton_mass">Proton mass</string>
+    <string name="constant_neutron_mass">Neutron mass</string>
+    <string name="constant_atomic_mass">Atomic mass constant</string>
+    <string name="constant_bohr_radius">Bohr radius</string>
+    <string name="constant_rydberg">Rydberg constant</string>
+    <string name="constant_fine_structure">Fine-structure constant</string>
+    <string name="constant_avogadro">Avogadro constant</string>
+    <string name="constant_gas">Gas constant</string>
+    <string name="constant_boltzmann">Boltzmann constant</string>
+    <string name="constant_faraday">Faraday constant</string>
+    <string name="constant_stefan_boltzmann">Stefan–Boltzmann constant</string>
+    <string name="constant_wien">Wien’s displacement constant</string>
+    <string name="constant_molar_volume">Molar volume of an ideal gas</string>
+    <string name="constant_standard_atmosphere">Standard atmosphere</string>
+    <string name="constant_astronomical_unit">Astronomical unit</string>
+    <string name="constant_light_year">Light-year</string>
+    <string name="constant_parsec">Parsec</string>
 </resources>

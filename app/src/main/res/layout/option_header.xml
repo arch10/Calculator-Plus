@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:paddingHorizontal="@dimen/space_l"
+    android:paddingTop="@dimen/space_l"
+    android:paddingBottom="@dimen/space_sm"
+    android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
+    android:textColor="?attr/colorPrimary"
+    tools:targetApi="p"
+    tools:text="@string/constants_general" />

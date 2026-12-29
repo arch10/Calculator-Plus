@@ -21,22 +21,42 @@
         tools:src="@drawable/people"
         tools:visibility="visible" />
 
-    <TextView
-        android:id="@+id/name"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/space_l"
+        android:layout_marginVertical="@dimen/space_m"
         android:layout_weight="1"
-        android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
-        android:textColor="@color/converter_card_content"
-        tools:text="Kilometers" />
+        android:orientation="vertical">
 
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body1"
+            android:textColor="@color/converter_card_content"
+            tools:text="Planck constant" />
+
+        <TextView
+            android:id="@+id/detail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.CalculatorPlus.Body2"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone"
+            tools:text="6.62607015E-34 J·s"
+            tools:visibility="visible" />
+
+    </LinearLayout>
+
+    <!-- The padding is room for a subscript, so it grows with the text -->
     <TextView
         android:id="@+id/symbol"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:paddingVertical="4sp"
         android:textAppearance="@style/TextAppearance.CalculatorPlus.Subtitle1"
         android:textColor="@color/converter_card_content"
-        tools:text="km" />
+        tools:text="h" />
 
 </LinearLayout>

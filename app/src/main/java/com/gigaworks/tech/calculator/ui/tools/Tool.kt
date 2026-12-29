@@ -34,7 +34,10 @@ enum class TermUnit(@param:StringRes val label: Int, val months: Int) {
     MONTHS(R.string.term_months, 1)
 }
 
-/** Tools with [fields] share [NumberToolActivity], the others have a screen of their own. */
+/**
+ * Tools with [fields] share [NumberToolActivity]. The others have a screen of their own, except for
+ * the constants, which are picked in a sheet above the calculator.
+ */
 enum class Tool(
     @param:StringRes val title: Int,
     @param:DrawableRes val icon: Int,
@@ -44,11 +47,13 @@ enum class Tool(
     SPLIT_BILL(R.string.tool_split_bill, R.drawable.people, listOf(BILL, TIP, PEOPLE)),
     DISCOUNT(R.string.tool_discount, R.drawable.percent, listOf(PRICE, ToolField.DISCOUNT)),
     LOAN(R.string.tool_loan, R.drawable.bank, listOf(LOAN_AMOUNT, INTEREST_RATE, LOAN_TERM)),
-    DATE_DIFFERENCE(R.string.tool_date_difference, R.drawable.calendar);
+    DATE_DIFFERENCE(R.string.tool_date_difference, R.drawable.calendar),
+    CONSTANTS(R.string.tool_constants, R.drawable.atom);
 
-    fun getIntent(context: Context): Intent = when (this) {
+    fun getIntent(context: Context): Intent? = when (this) {
         UNIT_CONVERTER -> Intent(context, ConverterActivity::class.java)
         DATE_DIFFERENCE -> Intent(context, DateDifferenceActivity::class.java)
+        CONSTANTS -> null
         else -> Intent(context, NumberToolActivity::class.java)
             .putExtra(NumberToolActivity.EXTRA_TOOL, name)
     }
@@ -58,6 +63,6 @@ internal fun showToolSheet(context: Context, onOpen: (Tool) -> Unit) {
     val options = Tool.entries.map { Option(it, it.title, icon = it.icon) }
     showOptionSheet(context, R.string.tools, options) {
         onOpen(it)
-        context.startActivity(it.getIntent(context))
+        it.getIntent(context)?.let(context::startActivity)
     }
 }

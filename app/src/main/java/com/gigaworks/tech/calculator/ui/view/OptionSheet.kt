@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.view.doOnLayout
+import com.gigaworks.tech.calculator.databinding.OptionHeaderBinding
 import com.gigaworks.tech.calculator.databinding.OptionRowBinding
 import com.gigaworks.tech.calculator.databinding.OptionSheetBinding
 import com.gigaworks.tech.calculator.util.visible
@@ -14,8 +15,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 internal data class Option<T>(
     val value: T,
     @param:StringRes val name: Int,
-    val symbol: String = "",
-    @param:DrawableRes val icon: Int? = null
+    val symbol: CharSequence = "",
+    @param:DrawableRes val icon: Int? = null,
+    val detail: CharSequence = "",
+    /** Shown above the first of the options in a row that share it. */
+    @param:StringRes val header: Int? = null
 )
 
 /** Picking an option closes the sheet. */
@@ -30,10 +34,18 @@ internal fun <T> showOptionSheet(
     val inflater = LayoutInflater.from(dialog.context)
     val binding = OptionSheetBinding.inflate(inflater)
     binding.title.setText(title)
+    var header: Int? = null
     options.forEach { option ->
+        if (option.header != null && option.header != header) {
+            OptionHeaderBinding.inflate(inflater, binding.options, true)
+                .root.setText(option.header)
+        }
+        header = option.header
         val row = OptionRowBinding.inflate(inflater, binding.options, true)
         row.name.setText(option.name)
         row.symbol.text = option.symbol
+        row.detail.text = option.detail
+        row.detail.visible(option.detail.isNotEmpty())
         option.icon?.let {
             row.icon.setImageResource(it)
             row.icon.visible(true)
