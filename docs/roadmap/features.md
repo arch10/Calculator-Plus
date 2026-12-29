@@ -13,6 +13,7 @@ This document outlines planned features and potential improvements for **Calcula
 - [ ] **Programmer Mode:** A dedicated pad for bitwise operations (AND, OR, XOR, NOT, shifts) with base conversion between Binary, Octal, Decimal, and Hexadecimal.
 - [ ] **Statistical Functions:** Add `mean`, `median`, `mode`, `std dev`, and `variance` for a comma-separated list of numbers — useful for students and analysts.
 - [ ] **Expression Templates / Snippets:** Let users save frequently-used expressions (e.g., compound interest formula) and recall them with a single tap.
+- [x] **Quick Access:** App icon shortcuts for the tools and a Quick Settings tile.
 - [ ] **Home Screen Widget:** A compact widget showing the last result and a minimal input field so users can calculate without opening the app.
 - [ ] **Wear OS Companion:** A basic calculator face/tile for Android smartwatch users.
 - [ ] **Voice Input:** Accept spoken expressions via the device microphone and parse them into the expression field.

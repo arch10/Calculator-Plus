@@ -39,6 +39,12 @@ const val CLICK_TOOLS = "click_tools"
 //open a tool other than the unit converter
 const val OPEN_TOOL = "open_tool"
 
+//open a tool from the shortcuts of the app icon
+const val OPEN_SHORTCUT = "open_shortcut"
+
+//click the quick settings tile
+const val CLICK_TILE = "click_tile"
+
 //search the history
 const val SEARCH_HISTORY = "search_history"
 

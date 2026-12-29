@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.viewbinding.ViewBinding
 import com.gigaworks.tech.calculator.util.AccentTheme
 import com.gigaworks.tech.calculator.util.AppPreference
+import com.gigaworks.tech.calculator.util.OPEN_SHORTCUT
 import com.gigaworks.tech.calculator.util.getAccentTheme
 import com.google.android.material.color.DynamicColors
 import com.google.firebase.Firebase
@@ -44,6 +45,12 @@ abstract class BaseActivity<B : ViewBinding> : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(binding.root)
         firebaseAnalytics = Firebase.analytics
+        if (savedInstanceState == null) logShortcut()
+    }
+
+    private fun logShortcut() {
+        val shortcut = intent.getStringExtra(EXTRA_SHORTCUT) ?: return
+        logEvent(OPEN_SHORTCUT) { param("shortcut", shortcut) }
     }
 
     fun setupActionBar(toolbar: Toolbar, title: String = "", onBackIconClick: (View) -> Unit = {}) {
@@ -108,5 +115,10 @@ abstract class BaseActivity<B : ViewBinding> : AppCompatActivity() {
     }
 
     abstract fun getViewBinding(inflater: LayoutInflater): B
+
+    companion object {
+        /** Set in shortcuts.xml. */
+        private const val EXTRA_SHORTCUT = "shortcut"
+    }
 
 }

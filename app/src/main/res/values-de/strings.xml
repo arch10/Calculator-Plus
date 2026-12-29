@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tile_calculator">Rechner</string>
     <string name="title_activity_settings">die Einstellungen</string>
     <string name="title_activity_history">Geschichte</string>
     <string name="show_tutorial">Show Tutorial</string>

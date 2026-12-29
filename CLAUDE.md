@@ -47,6 +47,7 @@ ui/           → Activities, Fragments, ViewModels, custom Views
 ├── history/  → HistoryFragment (shown inside MainActivity), HistoryViewModel, HistoryAdapter
 ├── converter/ → ConverterActivity, ConverterViewModel, units and conversion helpers
 ├── tools/    → Tool (sheet and fields), NumberToolActivity, DateDifferenceActivity, calculations
+├── tile/     → CalculatorTileService (Quick Settings tile)
 ├── settings/ → SettingsActivity, SettingsViewModel, SettingsHelper
 └── about/    → AboutActivity, fragments for About/Changelog/OpenSource
 
@@ -175,7 +176,7 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 
 ## Themes & Accent Colors
 
-- **App theme** (Light/Dark/System): controlled by `AppTheme` enum, applied via `AppCompatDelegate.setDefaultNightMode()` in `MainActivity.setAppTheme()`.
+- **App theme** (Light/Dark/System): controlled by the `AppTheme` enum. `MainApplication` applies it, because shortcuts open tools without `MainActivity`, and `SettingsViewModel` when it changes.
 - **Accent themes** (`AccentTheme` enum): applied before `super.onCreate()` in `BaseActivity` using `setTheme(getAccentTheme(accentTheme))`. Available accents: `BLUE`, `TEAL`, `GREEN`, `OLIVE`, `AMBER`, `ORANGE`, `RED`, `PINK`, `MAGENTA`, `PURPLE`, `GREY`, `MONO`, and `DYNAMIC` (Material You, Android 12+, the default there).
 - Theme must be set **before** `super.onCreate()` — changing the order will break theme application.
 - All themes and styles live in `res/values/themes.xml` only. Light and dark differ through `res/values/colors.xml` and `res/values-night/colors.xml`, so there is no night copy of the theme to keep in sync.
@@ -215,6 +216,13 @@ The Privacy Settings menu item is only visible when `googleMobileAdsConsentManag
 - Kotlin's `/` on `BigDecimal` rounds to the scale of the number before it, so divide with a `MathContext` instead. Amounts are only rounded by `formatAmount`.
 - `java.time` needs Android 8, so `getDateDifference` uses `Calendar`. Its test compares it with `java.time.Period`.
 
+### Shortcuts and tile
+
+- `res/xml/shortcuts.xml` holds the shortcuts of the app icon. Launchers show four, so the most useful tools are listed and Date Difference is not. `ShortcutsTest` checks the class and tool names in it, which nothing else would notice.
+- A shortcut starts in a new task with only the tool created, and `MainActivity` below it for back. Nothing that a tool needs may be set up in `MainActivity`.
+- The icons of these tools are also the shortcut icons. Launchers draw them without the app's theme, so they are white instead of `?attr/textPrimary`, and need a tint inside the app.
+- `CalculatorTileService` starts `MainActivity` with the same intent as the app icon. Another action or category would open a second calculator in the task.
+
 ### Unit converter
 
 - `ConverterActivity` opens from the tools and types with the same digit pad as them (`digit_pad.xml`, `DigitPad.kt`). `ActivityConverterBinding.applyAccentColors()` colors its keys.
@@ -248,7 +256,7 @@ Unit tests are in `app/src/test/java/com/gigaworks/tech/calculator/ui/main/helpe
 
 `ui/converter/helper/ConvertUnitsTest.kt` covers the units, conversions and result formatting of the converter.
 
-`ui/tools/helper/ToolCalculationsTest.kt` and `DateDifferenceTest.kt` cover the tools.
+`ui/tools/helper/ToolCalculationsTest.kt` and `DateDifferenceTest.kt` cover the tools, and `ui/tools/ShortcutsTest.kt` the shortcuts of the app icon.
 
 `util/NumberStyleTest.kt` covers how numbers look with every pair of separators, and reading them back.
 
@@ -291,7 +299,7 @@ Framework: **JUnit 4**. No instrumentation or UI tests exist yet.
 
 1. **R8 minification + resource shrinking are enabled** in release builds (`minifyEnabled true`, `shrinkResources true`). Keep rules for BigMath, custom views, and enums are in `app/proguard-rules.pro`. If adding a new library that uses reflection, add a corresponding keep rule there.
 2. **Commented-out ad-disable feature** in `MainActivity.enableAds()` lines 154–163 — the `allow_disabling_ads` Remote Config key and `DISABLE_ADS` pref key are wired up but the UI toggle is not yet surfaced. Do not remove without also removing `AppPreference.DISABLE_ADS` and `MainViewModel.getDisableAds()`.
-3. **`MainActivity` is 824 lines** — ad management, animation, theme setup, and click handling are all in one class. New features should not add more responsibilities here; extract into helpers or managers instead.
+3. **`MainActivity` is over 900 lines** — ad management, animation, and click handling are all in one class. New features should not add more responsibilities here; extract into helpers or managers instead.
 4. **No Lint baseline** — `./gradlew lint` will report all issues. Do not suppress lint warnings globally; fix them or add targeted `@SuppressLint` annotations.
 
 ---

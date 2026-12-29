@@ -112,4 +112,7 @@
 
     <!-- Splash icon color -->
     <color name="splashIcon">#1A73E8</color>
+
+    <!-- App shortcuts on Android 7.1, in the blue of the app icon -->
+    <color name="shortcutBackground">#1D6EE3</color>
 </resources>

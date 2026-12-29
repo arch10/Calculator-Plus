@@ -25,7 +25,6 @@ import android.widget.Button
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.getkeepsafe.taptargetview.TapTarget
@@ -54,7 +53,6 @@ import com.gigaworks.tech.calculator.ui.view.CalculatorEditText
 import com.gigaworks.tech.calculator.util.ADS_DISABLED
 import com.gigaworks.tech.calculator.util.ADS_ENABLED
 import com.gigaworks.tech.calculator.util.AngleType
-import com.gigaworks.tech.calculator.util.AppTheme
 import com.gigaworks.tech.calculator.util.CHANGE_ANGLE
 import com.gigaworks.tech.calculator.util.CLICK_ABOUT
 import com.gigaworks.tech.calculator.util.CLICK_CLEAR
@@ -142,7 +140,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         setupView()
         setupObservers()
         setClickListener()
-        setAppTheme()
         setupEdgeToEdge(
             topInsetsView = binding.appBar,
             bottomInsetsView = binding.adViewContainer
@@ -857,26 +854,6 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         })
         mCurrentAnimator = animatorSet
         animatorSet.start()
-    }
-
-    private fun setAppTheme() {
-        val themeMode = when (getSelectedTheme()) {
-            AppTheme.DARK -> AppCompatDelegate.MODE_NIGHT_YES
-            AppTheme.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
-        AppCompatDelegate.setDefaultNightMode(themeMode)
-    }
-
-
-
-    private fun getSelectedTheme(): AppTheme {
-        val themeName = viewModel.getAppTheme()
-        return try {
-            AppTheme.valueOf(themeName)
-        } catch (_: IllegalArgumentException) {
-            AppTheme.SYSTEM_DEFAULT
-        }
     }
 
     private fun getExpressionEditText(): CalculatorEditText {
